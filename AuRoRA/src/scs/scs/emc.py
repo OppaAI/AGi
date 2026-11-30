@@ -336,6 +336,7 @@ class EncodingCycle:
                      
         # Inscription lock — only encoding cycle inscribes into episodes
         self._inscription_lock     = threading.RLock()                    # serializes engram writes — RLock allows re-entry
+        self._recovered_staging_ids: set[int] = set()                     # staged rows already loaded into the queue
                      
         # Set up encoding cycle
         self._encoder_running: bool         = False                       # encoding cycle not yet started
@@ -365,6 +366,10 @@ class EncodingCycle:
 
             with self._episodic_buffer_lock:                            # hold lock for binding stream append
                 for row in unencoded:                                   # iterate through each unencoded episode
+                    if len(self._episodic_buffer._binding_stream) >= EMC.BINDING_STREAM_LIMIT:
+                        break
+                    if row["id"] in self._recovered_staging_ids:
+                        continue
                     self._episodic_buffer._binding_stream.append(Episode(  # add the unencoded episode to the binding stream
                         staging_id = row["id"],                         # staging_id for decay after consolidation
                         user_id    = row["user_id"],                    # user id of episode
@@ -372,6 +377,7 @@ class EncodingCycle:
                         date       = row["date"],                       # preserved date from original PMT
                         trace      = row["trace"],                      # formatted interaction text pending encoding
                     ))
+                    self._recovered_staging_ids.add(row["id"])
 
             recovery_count  += len(unencoded)                           # accumulate total recovered count
             recovery_offset += EMC.RECOVERY_BATCH_SIZE                  # advance pagination offset
@@ -410,6 +416,8 @@ class EncodingCycle:
     
             if not self._encoder_running:                         # if the encoder is not running,
                 break                                             # clean exit if stopped while waiting
+
+            self._recover_staged_capacity()                       # refill from disk after each rhythm
     
             # Snapshot IDs at this moment — one rhythm, one defined window
             with self._episodic_buffer_lock:                      # hold lock for snapshot and drain
@@ -439,6 +447,7 @@ class EncodingCycle:
                             engram   = _translate_engram(episode),          # translate Episode → engram dict for staging — encoding excluded until consolidation
                             ecx_conn = encoder_conn,                        # connection to episodic buffer
                         )
+                        self._recovered_staging_ids.add(episode.staging_id)
       
                 # Encode the episode trace into a semantic vector
                 encoded_episode: list[float] = self._encoding_engine.encode_engram(episode.trace)  # encode trace into semantic vector
@@ -454,7 +463,14 @@ class EncodingCycle:
                 # Pack encoded episode vector as fp32 binary for engram storage
                 encoding_blob = pack_vector(encoded_episode)                        # pack float vector into fp32 binary blob
             
-                self._synaptic_consolidate(encoder_conn, episode, encoding_blob)    # consolidate the episode from episodic buffer into engram
+                try:
+                    self._synaptic_consolidate(encoder_conn, episode, encoding_blob)
+                except Exception as error:
+                    encoder_conn.rollback()
+                    self.logger.warning(f"EMC consolidation failed; retrying staged episode: {error}")
+                    with self._episodic_buffer_lock:
+                        self._episodic_buffer._binding_stream.appendleft(episode)
+                    continue
     
                 self.logger.debug(                                                  # log successful synaptic consolidation of the episode
                     f"EMC encoded → consolidated to engram (date={episode.date})"
@@ -462,6 +478,31 @@ class EncodingCycle:
     
         encoder_conn.close()                                                        # close the encoder connection
         self.logger.info("EMC encoding cycle stopped")                              # log the stop of the EMC encoding cycle
+
+    def _recover_staged_capacity(self) -> int:
+        """Load staged rows into free queue capacity without duplicating queued rows."""
+        with self._episodic_buffer_lock:
+            available = EMC.BINDING_STREAM_LIMIT - len(self._episodic_buffer._binding_stream)
+            if available <= 0:
+                return 0
+            rows = self._ecx.retrieve_staged_batch(
+                batch_size=max(EMC.RECOVERY_BATCH_SIZE, EMC.BINDING_STREAM_LIMIT * 2),
+                offset=0,
+            )
+            recovered = 0
+            for row in rows:
+                staging_id = row["id"]
+                if staging_id in self._recovered_staging_ids:
+                    continue
+                self._episodic_buffer._binding_stream.append(Episode(
+                    staging_id=staging_id, user_id=row["user_id"],
+                    timestamp=row["timestamp"], date=row["date"], trace=row["trace"],
+                ))
+                self._recovered_staging_ids.add(staging_id)
+                recovered += 1
+                if recovered >= available:
+                    break
+            return recovered
 
     def trigger_theta_rhythm(self) -> None:    
         """
@@ -484,29 +525,30 @@ class EncodingCycle:
             # Primary episodic record
             episode_id = self._ecx.inscribe_engram(                             # inscribe primary episodic record into emc_storage
                 engram=_translate_engram(episode, encoding=encoding_blob),      # translate Episode → engram dict for inscription — encoding included
-                ecx_conn=encoder_conn,                                          # connection to use for the operation
+                ecx_conn=encoder_conn, commit=False,                            # defer commit until all indexes are written
             )
 
             # Engram vector index (vec0 KNN for semantic search)
             self._ecx.inscribe_vector_index(                                    # inscribe encoding into vec0 KNN index — rowid matches episode_id
                 engram_id = episode_id,                                         # episode ID for which to insert the encoding
                 blob = encoding_blob,                                           # binary encoding data of the episode
-                ecx_conn = encoder_conn,                                        # connection to use for the operation
+                ecx_conn = encoder_conn, commit=False,                          # defer commit until all indexes are written
             )
      
             # Engram lexical index (FTS5 index for lexical search)
             self._ecx.inscribe_lexical_index(                                   # inscribe trace into FTS5 index — rowid matches episode_id
                 engram_id = episode_id,                                         # episode ID for which to insert the encoding
                 trace = episode.trace,                                          # formattted interactive text of the episode
-                ecx_conn = encoder_conn,                                        # connection to use for the operation
+                ecx_conn = encoder_conn, commit=False,                          # defer commit until all indexes are written
             )
      
             # Remove the entry in episodic buffer — synaptic consolidation is complete, staging row no longer needed
             if episode.staging_id is not None:                                  # staging_id present — episode was crash-recovered
                 self._ecx.decay_staged_engram(                                  # decay staging row — synaptic consolidation complete
                     staging_id = episode.staging_id,                            # episode ID for which to decay the encoding
-                    ecx_conn  = encoder_conn,                                   # connection to use for the operation
+                    ecx_conn  = encoder_conn, commit=False,                     # defer commit until all indexes are written
                 )
+            encoder_conn.commit()
     
     def stop_cycle(self) -> None:
         """Signal the encoding cycle to stop and wait for clean exit."""
@@ -598,6 +640,9 @@ class EpisodicMemoryCortex:
         )
 
         try:                                                                                    # attempt to bind the evicted PMT into episodic buffer
+            with self._inscription_lock:
+                episode.staging_id = self._ecx.stage_engram(_translate_engram(episode))
+                self._recovered_staging_ids.add(episode.staging_id)
             with self._episodic_buffer_lock:                                                    # hold lock for binding stream append
                 _binding_stream = self.episodic_buffer._binding_stream                          # reference for capacity check
                 if len(_binding_stream) >= EMC.BINDING_STREAM_LIMIT:                            # at capacity — oldest will be silently dropped by deque maxlen

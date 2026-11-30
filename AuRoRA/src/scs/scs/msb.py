@@ -336,7 +336,7 @@ class EngramComplex:
         """
         return self.inscribe_engram(engram, self._staging_schema, ecx_conn)         # wrap inscribe_engram with staging schema
 
-    def inscribe_engram(self, engram: dict, schema: str | None = None, ecx_conn: sqlite3.Connection | None = None) -> int:
+    def inscribe_engram(self, engram: dict, schema: str | None = None, ecx_conn: sqlite3.Connection | None = None, *, commit: bool = True) -> int:
         """
         Inscribe an engram into the target schema.
 
@@ -356,7 +356,8 @@ class EngramComplex:
             f"INSERT INTO {schema} ({labels}) VALUES ({slots})",            # trace content in same order as labels
             list(engram.values()),
         )
-        ecx_conn.commit()                                                   # commit before returning — permanent
+        if commit:
+            ecx_conn.commit()                                               # commit before returning — permanent
         return inscription.lastrowid                                        # return engram_id for vector and lexical indexing
 
     def retrieve_staged_batch(self, batch_size: int, offset: int) -> list:
@@ -376,7 +377,7 @@ class EngramComplex:
             [batch_size, offset]                                            # bind batch_size and offset to placeholders
         ).fetchall()                                                        # return all rows in the batch
 
-    def decay_staged_engram(self, staging_id: int, ecx_conn: sqlite3.Connection | None = None) -> None:
+    def decay_staged_engram(self, staging_id: int, ecx_conn: sqlite3.Connection | None = None, *, commit: bool = True) -> None:
         """
         Decay a staged engram from the buffer after processing.
 
@@ -389,9 +390,10 @@ class EngramComplex:
             f"DELETE FROM {self._staging_schema} WHERE id=?",               # match by staging_id — only decays the target engram
             [staging_id],                                                   # placeholder for staging_id
         )
-        ecx_conn.commit()                                                   # commit decay before returning
+        if commit:
+            ecx_conn.commit()                                               # commit decay before returning
 
-    def inscribe_vector_index(self, engram_id: int, blob: bytes, ecx_conn: sqlite3.Connection | None = None) -> None:
+    def inscribe_vector_index(self, engram_id: int, blob: bytes, ecx_conn: sqlite3.Connection | None = None, *, commit: bool = True) -> None:
         """
         Inscribe an engram encoding into the vector index for semantic recall.
         Only called if vector index is activated.
@@ -409,9 +411,10 @@ class EngramComplex:
             f"INSERT INTO {self._vector_schema} (rowid, {self._blueprint.semantic_traces}) VALUES (?,?)",
             [engram_id, blob],                                              # rowid must match engram_id for JOIN during recall
         )
-        ecx_conn.commit()                                                   # commit before returning
+        if commit:
+            ecx_conn.commit()                                               # commit before returning
 
-    def inscribe_lexical_index(self, engram_id: int, trace: str, ecx_conn: sqlite3.Connection | None = None) -> None:
+    def inscribe_lexical_index(self, engram_id: int, trace: str, ecx_conn: sqlite3.Connection | None = None, *, commit: bool = True) -> None:
         """
         Inscribe an engram into the lexical index for lexical recall.
 
@@ -425,7 +428,8 @@ class EngramComplex:
             f"INSERT INTO {self._lexical_schema} (rowid, {', '.join(self._blueprint.lexical_traces)}) VALUES (?,?)",
             [engram_id, trace],                                             # rowid must match engram_id for JOIN during recall
         )
-        ecx_conn.commit()                                                   # commit before returning
+        if commit:
+            ecx_conn.commit()                                               # commit before returning
 
     def recall_engram(self, user_id: str | None, cue: RecallCue, surface_limit: int, recall_depth: int, date_range: tuple[str, str] | None = None) -> list[dict]:
         """
