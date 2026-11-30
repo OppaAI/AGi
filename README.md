@@ -51,7 +51,7 @@ The goal: build an autonomous ground robot that can explore nature with me, powe
 - **FastAPI + Uvicorn** — authenticated HTTP ingress for PC health telemetry and homing requests; existing TIC/TOC WebSockets remain active
 - **ephem** — local moon phase calculation (no network)
 
-On the PC (AIVA), Grace's language stack runs on the **llama.cpp router**
+On the PC (AIVA), AIVA's language stack runs on the **llama.cpp router**
 (`aiva-brain`, port 8080). Its model roster is split between the front-end
 chat models and the back-end agentic models below. **voyage-4-nano** runs on
 CPU for embeddings. Router presets are in
@@ -61,7 +61,7 @@ CPU for embeddings. Router presets are in
 
 | Full model name | Router role |
 |---|---|
-| `Ministral-3-8B-Nymphaea-RP.i1-IQ4_XS.gguf` | Preloaded Grace chat frontend; uses the V7-Tekken template override |
+| `Ministral-3-8B-Nymphaea-RP.i1-IQ4_XS.gguf` | Preloaded AIVA chat frontend; uses the V7-Tekken template override |
 | `Ministral-3-8B-Instruct-2512-BF16-abliterated.i1-IQ4_XS.gguf` | On-demand alternate chat model; uses its embedded template |
 
 ### Back-end agentic models
