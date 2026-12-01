@@ -44,6 +44,7 @@ PATH_FIELDS = {
     "augmented_reality": "augmented_reality_connect",
     "telekinesis_source": "telekinesis_connect",
     "toolbox_source": "toolbox_connect",
+    "research_source": "research_connect",
     "scorecard_dir": "scorecard_connect",
     "python_venv": "python_environment",
     "ros_setup": "ros_setup",
