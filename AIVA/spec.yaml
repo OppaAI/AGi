@@ -11,14 +11,19 @@ tracts:
   shell_connect: shell
   cypher_connect: cypher
   telepathy_connect: telepathy
-  console_connect: console
+  console_connect: ../console
   interactive_connect: interactive
   health_connect: health
   memory_connect: mind/memory
   canvas_connect: capability/canvas
   imaging_connect: capability/imaging
+  augmented_reality_connect: ../augmented-reality
+  telekinesis_connect: ../capability/telekinesis
+  toolbox_connect: ../capability/toolbox
+  scorecard_connect: ../diagnostic/scorecard
   python_environment: .venv
   ros_setup: /opt/ros/jazzy/setup.bash
   llama_cpp_connect: ~/llama.cpp
-  llama_router_config: ../models/llama-router.ini
+  llama_router_config: ../models/llama.cpp/llama-router.ini
+  rustingstrata_config: ../models/rustingstrata
   moss_weights_connect: ../models/mossimage

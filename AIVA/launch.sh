@@ -64,6 +64,18 @@ DRAW_REASONING_EFFORT="${AIVA_DRAW_REASONING_EFFORT:-medium}"
 LLAMA_CPP_DIR="${LLAMA_CPP_DIR:-$(spec_path llama_cpp_dir)}"
 LLAMA_SERVER_BIN="${LLAMA_SERVER_BIN:-$LLAMA_CPP_DIR/build/bin/llama-server}"
 LLAMA_ROUTER_INI="${LLAMA_ROUTER_INI:-$(spec_path llama_router_ini)}"
+
+# --- RustingStrata (optional second backend) ---------------------------------
+# Runs alongside the llama.cpp router on its own port, so AIVA can call either
+# backend (different model, different speed/capability trade) as needed.
+# Enable with AIVA_STRATA_ENABLED=1; pick a model with AIVA_STRATA_PRESET=<file>.
+STRATA_ENABLED="${AIVA_STRATA_ENABLED:-0}"
+STRATA_BIN="${AIVA_STRATA_BIN:-$(dirname "$AGI_ROOT_DIR")/RustingStrata/target/release/rustingstrata}"
+STRATA_DIR="${AIVA_STRATA_DIR:-$(spec_path strata_preset_dir 2>/dev/null || echo "$AGI_ROOT_DIR/models/rustingstrata")}"
+STRATA_PRESET="${AIVA_STRATA_PRESET:-$STRATA_DIR/inkling-2-mini.toml}"
+STRATA_PORT="${AIVA_STRATA_PORT:-8081}"
+STRATA_BASE_URL="${AIVA_STRATA_BASE_URL:-http://127.0.0.1:${STRATA_PORT}/v1}"
+
 AGI_HOME="${AGI_HOME:-$(spec_path agi_home)}"
 LOG_DIR="${AIVA_LOG_DIR:-$AGI_HOME/log}"
 export AGI_HOME AGI_LOG_DIR="$LOG_DIR" ROS_LOG_DIR="$LOG_DIR/ros"
@@ -74,6 +86,8 @@ export AIVA_LLM_MODEL="$LLM_MODEL"
 export AIVA_DRAW_MODEL="$DRAW_MODEL"
 export AIVA_DRAW_REASONING_EFFORT="$DRAW_REASONING_EFFORT"
 export AIVA_EMBED_BASE_URL="$EMBED_BASE_URL"
+export AIVA_STRATA_ENABLED="$STRATA_ENABLED"
+export AIVA_STRATA_BASE_URL="$STRATA_BASE_URL"
 export MOSS_PAINT_WEIGHTS_ROOT="${MOSS_PAINT_WEIGHTS_ROOT:-$(spec_path moss_paint_weights_root)}"
 
 if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != "dumb" ]]; then
@@ -502,8 +516,30 @@ start_llama_backends() {
     fi
   fi
 }
+
+# Optional second backend. Off unless AIVA_STRATA_ENABLED=1. A running
+# RustingStrata on the port is reused and left untouched; otherwise this
+# launch starts it and cleanup stops it with the other child services.
+start_strata_backend() {
+  [[ "$STRATA_ENABLED" == "1" ]] || return 0
+  if [[ ! -x "$STRATA_BIN" ]]; then
+    warn "RustingStrata not found at $STRATA_BIN; skipping (set AIVA_STRATA_BIN)."
+    return 0
+  fi
+  if [[ ! -f "$STRATA_PRESET" ]]; then
+    error "RustingStrata preset not found: $STRATA_PRESET"
+    return 1
+  fi
+  if port_busy "$STRATA_PORT"; then
+    info "Port $STRATA_PORT already serves RustingStrata; reusing it."
+    return 0
+  fi
+  info "Starting RustingStrata  ${C_DIM}· preset: $STRATA_PRESET · :$STRATA_PORT${C_RESET}"
+  start_service strata "$STRATA_BIN" serve --preset "$STRATA_PRESET" --addr "127.0.0.1:$STRATA_PORT"
+}
 if [[ "$START_CHAT" == "1" ]]; then
   start_llama_backends
+  start_strata_backend
 fi
 
 start_service rosbridge ros2 launch rosbridge_server rosbridge_websocket_launch.xml address:=127.0.0.1
