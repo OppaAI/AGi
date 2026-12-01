@@ -61,13 +61,12 @@ models/**/*.gguf
 /models/ministral3-8b
 /models/inkling-2-mini
 /models/voyage-4-nano
-/models/swift15-qwen3.8-27b
 /models/bonsai-2.5-27b
 /models/occamy-1.0-apex
 /models/occamy-1.0-i1
 /models/agents-a1-35b
 /models/swift-1.5-qwen3.8-27b
-
+/models/occamy-1.0-miniplus-v2.1
 
 
 # These are separate Project-AGi repositories; commit within each repo.
