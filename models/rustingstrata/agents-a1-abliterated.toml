@@ -1,0 +1,19 @@
+# RustingStrata preset for Agents-A1 abliterated (Huihui Q4_K, 35B)
+# Mirrors the official sibling winner: chunk 4096... (abl v1: chunk2048? keep 4096 start)
+# v1: ngram-simple d8 n12, vrm6144,6144, kv q8, dev0,1, mtp0, short32, ctx16384.
+model = "/opt/agi/models/agents-a1-35b/Agents-A1-abliterated-Q4_K.gguf"
+mmproj = "/opt/agi/models/agents-a1-35b/mmproj-model-bf16.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 4096
+short = 32
+mtp = 0
+spec_type = "ngram-simple"
+spec_draft_n_max = 8
+spec_ngram_size_n = 12
+thinking_budget = 2048
+vram_margin = "6144,6144"
+kv = "q8"
+alias = "agents-a1-abl"
+addr = "127.0.0.1:8081"

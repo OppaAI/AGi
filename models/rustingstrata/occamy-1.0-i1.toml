@@ -1,0 +1,15 @@
+# RustingStrata preset for Occamy 1.0 i1 (abliterated safetensors Q4_K_M)
+# v1 winner: ngram-map-k4v+ngram-cache, vrm256, chunk2048, mtp0, short32.
+model = "/home/oppa-ai/Downloads/models/occamy-1.0-i1/occamy-1.0-abliterated-safetensors.i1-Q4_K_M.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/occamy-1.0-i1/occamy-1.0-abliterated-safetensors.mmproj-f16.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 2048
+short = 32
+mtp = 0
+spec_type = "ngram-map-k4v,ngram-cache"
+thinking_budget = 2048
+vram_margin = 256
+alias = "occamy-i1"
+addr = "127.0.0.1:8081"
