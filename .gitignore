@@ -87,3 +87,6 @@ models/**/*.gguf
 /console/
 /AIVA/.env
 /AIVA/.venv/
+models/agents-a1
+models/inkling-2-mini-ud-q4kxl
+models/occamy-abl-miniplus-v2.1
