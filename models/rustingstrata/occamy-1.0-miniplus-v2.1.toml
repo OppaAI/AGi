@@ -1,0 +1,16 @@
+# RustingStrata preset for Occamy 1.0 APEX-I MiniPlus V2.1 (Qwen35MoE, 256x2.6B)
+# Calibrated: chunk 512, short 32, mtp 0, spec ngram-mod, vrm 256, dev 0,1, f16 KV
+# Baseline to beat was occamy-i1 (103.5 tok/s @8K); winner = 147.5 tok/s @8K.
+model = "/opt/agi/models/occamy-1.0-miniplus-v2.1/Occamy-1.0.APEX-I-MiniPlus-V2.1.gguf"
+mmproj = "/opt/agi/models/occamy-1.0-miniplus-v2.1/mmproj-Accio-Lab_occamy-1.0-Q8_0.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 512
+short = 32
+mtp = 0
+spec_type = "ngram-mod"
+thinking_budget = 2048
+vram_margin = 256
+alias = "occamy-miniplus-v2.1"
+addr = "127.0.0.1:8081"
