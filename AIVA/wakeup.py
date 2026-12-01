@@ -41,10 +41,15 @@ PATH_FIELDS = {
     "memory_connect": "memory_connect",
     "canvas_source": "canvas_connect",
     "imaging_source": "imaging_connect",
+    "augmented_reality": "augmented_reality_connect",
+    "telekinesis_source": "telekinesis_connect",
+    "toolbox_source": "toolbox_connect",
+    "scorecard_dir": "scorecard_connect",
     "python_venv": "python_environment",
     "ros_setup": "ros_setup",
     "llama_cpp_dir": "llama_cpp_connect",
     "llama_router_ini": "llama_router_config",
+    "strata_preset_dir": "rustingstrata_config",
     "moss_paint_weights_root": "moss_weights_connect",
 }
 

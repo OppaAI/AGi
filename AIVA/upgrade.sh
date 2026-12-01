@@ -14,7 +14,7 @@ SEARXNG_PORT="8888:8080"
 LLAMA_DIR="$HOME/llama.cpp"
 CUDA_ARCH="86"                 				# RTX 3060 = sm_86
 BUILD_JOBS="4"                 				# lower to 4 if the build gets "Killed" "$(nproc)"
-LLAMA_SERVICE="user:aiva-brain"       # if aiva-brain is what runs llama-server
+LLAMA_SERVICE=""                      # leave empty: don't auto-restart aiva-brain after rebuild; restart it yourself
 
 # RustingStrata (native)
 RUSTING_DIR="$HOME/RustingStrata"
