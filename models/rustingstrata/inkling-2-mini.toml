@@ -5,7 +5,7 @@
 #   chunk 256, short 32, mtp 0, spec ngram-simple n=6
 # Single GPU (device 0); the 15.4 GiB weights spill ~5 GiB to system RAM.
 model = "/home/oppa-ai/AGi/models/inkling-2-mini/Inkling-2-Mini-Uncensored-AD-Q4_K.gguf"
-mmproj = "/home/oppa-ai/AGi/models/inkling-2-mini/mmproj-Inkling-2-Mini-Uncensored-BF16.gguf"
+mmproj = "/home/oppa-ai/AGi/models/inkling-2-mini/mmproj-BF16.gguf"
 gpu = true
 device = 0
 ctx = 16384
