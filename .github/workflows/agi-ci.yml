@@ -30,7 +30,7 @@ jobs:
           repository: Project-AGi/console
           ref: ${{ env.CONSOLE_REF }}
           persist-credentials: false
-          path: AGi/AIVA/console
+          path: AGi/console
       - name: Check out shared Cypher package
         uses: actions/checkout@v4
         with:
@@ -63,9 +63,9 @@ jobs:
       - name: Check AuRoRA launch script syntax
         run: bash -n AuRoRA/launch.sh
       - name: Verify the sibling Telepathy checkout link
-        run: test "$(readlink -f AuRoRA/src/telepathic_management)" = "$(readlink -f AIVA/console)"
+        run: test "$(readlink -f AuRoRA/src/telepathic_management)" = "$(readlink -f console)"
       - name: Verify Console package contents
-        run: test -f AIVA/console/package.xml && test -f AIVA/console/telepathic_management/telepathic_console/backend/static/drawing.js
+        run: test -f console/package.xml && test -f console/telepathic_management/telepathic_console/backend/static/drawing.js
       - name: Check console JavaScript and canvas behavior
         run: |
           node --check AuRoRA/src/telepathic_management/telepathic_management/telepathic_console/backend/static/drawing.js
@@ -96,7 +96,7 @@ jobs:
           repository: Project-AGi/console
           ref: ${{ env.CONSOLE_REF }}
           persist-credentials: false
-          path: AGi/AIVA/console
+          path: AGi/console
       - name: Check out shared Cypher package
         uses: actions/checkout@v4
         with:
@@ -144,7 +144,7 @@ jobs:
       - name: Build shared ROS message and console packages
         run: |
           source /opt/ros/jazzy/setup.bash
-          test "$(readlink -f AuRoRA/src/telepathic_management)" = "$(readlink -f AIVA/console)"
+          test "$(readlink -f AuRoRA/src/telepathic_management)" = "$(readlink -f console)"
           test "$(readlink -f AuRoRA/src/cryptic_signal_core)" = "$(readlink -f AIVA/cypher)"
           colcon build --base-paths AuRoRA/src/cryptic_signal_core AuRoRA/src/telepathic_management AIVA/telepathy AIVA/shell/src/central_neural_system/aiva_cryptic_signal_core --packages-up-to telepathic_management --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
       - name: Verify the built ROS packages
