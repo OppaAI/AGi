@@ -1,0 +1,16 @@
+[submodule "AIVA/mind/agentic"]
+	path = AIVA/mind/agentic
+	url = https://github.com/Project-AGi/agentic.git
+	branch = dev
+[submodule "capability/research"]
+	path = capability/research
+	url = https://github.com/Project-AGi/research.git
+	branch = dev
+[submodule "capability/telekinesis"]
+	path = capability/telekinesis
+	url = https://github.com/Project-AGi/telekinesis.git
+	branch = dev
+[submodule "capability/toolbox"]
+	path = capability/toolbox
+	url = https://github.com/Project-AGi/toolbox.git
+	branch = dev
