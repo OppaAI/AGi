@@ -2,8 +2,8 @@
 # Calibrated: chunk 256 (engine-capped), ngram-simple, dev 0,1, f16 KV,
 # vrm 128, ctx 16384. Winner = 52.6 tok/s @8K, ~11.4 GB total VRAM.
 # Rejected: DSpark-draft (28.5). Single-GPU = 43.5 @8K (slower, but frees GPU1).
-model = "/home/oppa-ai/Downloads/models/inkling-gsq-rco-iq3s/Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-IQ3_S.gguf"
-mmproj = "/home/oppa-ai/Downloads/models/inkling-gsq-rco-iq3s/mmproj-Inkling-2-Mini-BF16.gguf"
+model = "/opt/agi/models/inkling-2-mini/Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-IQ3_S.gguf"
+mmproj = "/opt/agi/models/inkling-2-mini/mmproj-Inkling-2-Mini-BF16.gguf"
 gpu = true
 device = "0,1"
 ctx = 16384
