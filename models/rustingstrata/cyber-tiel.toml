@@ -1,0 +1,17 @@
+# RustingStrata preset for Cyber-Tiel Coder 35B-A3B MTP (UD-Q4_K_XL)
+# New candidate; calibration in progress. GGUF metadata names it
+# "Huihui Ornith 1.5 35B A3B Abliterated" (qwen35moe, 256 experts / 8 active).
+model = "/home/oppa-ai/Downloads/models/cyber-tiel-coder-35b-a3b-mtp/Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/cyber-tiel-coder-35b-a3b-mtp/mmproj-BF16.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "ngram-simple"
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "cyber-tiel"
+addr = "127.0.0.1:8081"

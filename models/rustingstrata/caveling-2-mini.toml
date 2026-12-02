@@ -1,0 +1,17 @@
+# RustingStrata preset for Caveling 2 Mini (Q4_K_M)
+# New candidate; calibration in progress. inkling2_loop, no MTP head;
+# speculation uses the companion DSpark draft via --draft-model.
+model = "/home/oppa-ai/Downloads/models/caveling-2-mini/Caveling-2-Mini-Q4_K_M.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/caveling-2-mini/mmproj-Caveling-2-Mini-BF16.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "ngram-simple"
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "caveling"
+addr = "127.0.0.1:8081"
