@@ -1,0 +1,18 @@
+# RustingStrata preset for Swift Qwen3.8 Flash-Next GSQ-RCO abliterated Q2_0
+# New candidate; calibration in progress. qwen4exp, 512 experts / 10 active,
+# 48 blocks, 2 split shards, built-in PLE table, companion MTP head.
+model = "/home/oppa-ai/Downloads/models/swift-qwen3.8-flash-next-gsq-rco-abliterated-q2-0/Swift-Qwen3.8-Flash-Next-GSQ-RCO-abliterated-Q2_0-00001-of-00002.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/swift-qwen3.8-flash-next-gsq-rco-abliterated-q2-0/mmproj-Qwen3.8-Flash-Next-BF16.gguf"
+mtp_model = "/home/oppa-ai/Downloads/models/swift-qwen3.8-flash-next-gsq-rco-abliterated-q2-0/mtp-q2_0.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "none"
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "swift-flash-next"
+addr = "127.0.0.1:8081"
