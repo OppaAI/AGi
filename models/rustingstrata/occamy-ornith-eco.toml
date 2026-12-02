@@ -1,0 +1,20 @@
+# RustingStrata preset for Occamy Ornith 35B-A3B MTP (Q4_K_M) — ECO.
+# Single-GPU daily driver: winner chain on device 0, f16 KV.
+# Calibrated 2026-12-02: 135.9 tok/s decode @8K, ~10.8 GB VRAM (GPU0 only,
+# GPU1 free). Costs -27% vs MAX (185.4) for half the GPUs.
+# Rejected eco variant: device0+q8 (125.2).
+model = "/home/oppa-ai/Downloads/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-35b-a3b-mtp-Q4_K_M.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-mmproj-F16.gguf"
+gpu = true
+device = "0"
+ctx = 16384
+chunk = 128
+short = 32
+mtp = 0
+spec_type = "ngram-mod"
+spec_ngram_size_n = 16
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "occamy-ornith"
+addr = "127.0.0.1:8081"
