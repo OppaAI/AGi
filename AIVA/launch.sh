@@ -301,6 +301,8 @@ pids=()
 service_names=()
 service_has_session=()
 LLM_UNITS_STARTED=0
+DOCKER_STARTED_BRAIN=0
+DOCKER_STARTED_STRATA=0
 start_service() {
   local name="$1"
   shift
@@ -388,6 +390,17 @@ cleanup() {
     systemctl --user stop aiva-brain.service 2>/dev/null || true
   fi
 
+  # Stop Docker backends this launch started; containers already running
+  # beforehand (or created always-on) are left alone.
+  if [[ "${DOCKER_STARTED_BRAIN:-0}" == "1" ]] && command -v docker >/dev/null 2>&1; then
+    info "Unloading AIVA's models (Docker container)."
+    docker stop aiva-brain >/dev/null 2>&1 || true
+  fi
+  if [[ "${DOCKER_STARTED_STRATA:-0}" == "1" ]] && command -v docker >/dev/null 2>&1; then
+    info "Stopping RustingStrata (Docker container)."
+    docker stop strata >/dev/null 2>&1 || true
+  fi
+
   # Confirm rosbridge has released its fixed local WebSocket port as well.
   if ! "$AIVA_ROS_PYTHON" - <<'PY'
 import socket
@@ -472,9 +485,33 @@ start_llama_backends() {
     return 0
   fi
 
+  # Docker backend (setup.sh creates the aiva-brain container with
+  # --restart no, so the GPUs stay free between sessions): start the
+  # existing container and wait for it, tracking it for cleanup.
+  if command -v docker >/dev/null 2>&1 && \
+     docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx aiva-brain; then
+    if ! docker inspect -f '{{.State.Running}}' aiva-brain 2>/dev/null | grep -q true; then
+      info "Starting AIVA's models via Docker  ${C_DIM}· container aiva-brain :$LLM_PORT${C_RESET}"
+      docker start aiva-brain >/dev/null
+      DOCKER_STARTED_BRAIN=1
+    else
+      info "aiva-brain container already running; reusing it."
+    fi
+    if ! wait_llama_health "$LLM_PORT" 240; then
+      error "llama.cpp router did not become healthy; check: docker logs aiva-brain"
+      return 1
+    fi
+    success "Router ready  ${C_DIM}(Docker · :$LLM_PORT)${C_RESET}"
+    return 0
+  fi
+
   if [[ ! -x "$LLAMA_SERVER_BIN" ]]; then
     error "llama-server not found at $LLAMA_SERVER_BIN."
-    info "Build it: cmake -B $LLAMA_CPP_DIR/build -S $LLAMA_CPP_DIR && cmake --build $LLAMA_CPP_DIR/build -j"
+    if command -v docker >/dev/null 2>&1; then
+      info "Create the aiva-brain container with: AIVA/setup.sh (Docker LLM backends leg)."
+    else
+      info "Build it: cmake -B $LLAMA_CPP_DIR/build -S $LLAMA_CPP_DIR && cmake --build $LLAMA_CPP_DIR/build -j"
+    fi
     return 1
   fi
 
@@ -533,6 +570,26 @@ start_strata_backend() {
   fi
   if port_busy "$STRATA_PORT"; then
     info "Port $STRATA_PORT already serves RustingStrata; reusing it."
+    return 0
+  fi
+  # Docker backend (setup.sh builds the image but does not create the
+  # container): start the existing container and wait for it, tracking it
+  # for cleanup. With no container yet, fall through to the native
+  # binary; setup.sh prints the docker run command for creating one.
+  if command -v docker >/dev/null 2>&1 && \
+     docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx strata; then
+    if ! docker inspect -f '{{.State.Running}}' strata 2>/dev/null | grep -q true; then
+      info "Starting RustingStrata via Docker  ${C_DIM}· container strata :$STRATA_PORT${C_RESET}"
+      docker start strata >/dev/null
+      DOCKER_STARTED_STRATA=1
+    else
+      info "strata container already running; reusing it."
+    fi
+    if ! wait_llama_health "$STRATA_PORT" 240; then
+      error "RustingStrata did not become healthy; check: docker logs strata"
+      return 1
+    fi
+    success "RustingStrata ready  ${C_DIM}(Docker · :$STRATA_PORT)${C_RESET}"
     return 0
   fi
   info "Starting RustingStrata  ${C_DIM}· preset: $STRATA_PRESET · :$STRATA_PORT${C_RESET}"
