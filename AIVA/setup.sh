@@ -121,27 +121,82 @@ sed \
 (cd "$SHELL_DIR" && rosdep install --from-paths src --ignore-src -r -y)
 (cd "$SHELL_DIR" && colcon build --cmake-args "-DPython3_EXECUTABLE=$VENV_DIR/bin/python")
 
-# ---- LLM backends: first install (llama.cpp + RustingStrata) ----
-# AIVA links to LLMs through these two native builds. setup.sh used to
-# leave them out: spec.yaml points at them (llama_cpp_connect,
-# rustingstrata_config) and models/ holds their configs, but the checkouts
-# and builds were manual — a fresh install had no LLM backend at all.
-# Clone them if missing, then build with AIVA/upgrade.sh (the same build
-# it runs for upgrades), so the build flags live in one place. Set
-# AIVA_SKIP_LLM=1 to skip this leg (e.g. a machine with no NVIDIA GPU:
-# the llama.cpp build assumes CUDA, like upgrade.sh does).
+# ---- LLM backends: first install (llama.cpp + RustingStrata, in Docker) ----
+# AIVA links to LLMs through these two backends, both in containers on the
+# PC. setup.sh used to leave them out: spec.yaml points at them
+# (llama_cpp_connect, rustingstrata_config) and models/ holds their
+# configs, but the checkouts and builds were manual — a fresh install had
+# no LLM backend at all. Now it pulls the official llama.cpp server image
+# (no build) and builds the RustingStrata image from its repo Dockerfile,
+# then starts the llama.cpp router container (the aiva-brain backend on
+# :8080; launch.sh reuses the busy port and never starts the native
+# binary). RustingStrata's image is built but its container is NOT started
+# here — it is the optional second backend (launch.sh only starts it with
+# AIVA_STRATA_ENABLED=1); the run command is printed below. Set
+# AIVA_SKIP_LLM=1 to skip this leg (e.g. a machine with no NVIDIA GPU).
 if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
-  command -v cmake >/dev/null 2>&1 || fail "cmake is missing. Install it first (needed to build llama.cpp)."
-  command -v cargo >/dev/null 2>&1 || fail "cargo is missing. Install Rust first (needed to build RustingStrata)."
-  # Paths match AIVA/upgrade.sh (it assigns these unconditionally).
-  LLAMA_DIR="$HOME/llama.cpp"
+  # install.sh installs Docker + the NVIDIA Container Toolkit; setup.sh
+  # can also run on its own, so fail clearly when Docker is unusable.
+  # Docker group membership only applies on the next login, so fall back
+  # to sudo for this run when plain docker is not yet usable.
+  if docker info >/dev/null 2>&1; then
+    DOCKER=(docker)
+  elif sudo docker info >/dev/null 2>&1; then
+    DOCKER=(sudo docker)
+  else
+    fail "Docker is missing or not running. Install Docker and the NVIDIA Container Toolkit first (AIVA/install.sh does this), then rerun setup."
+  fi
+  LLAMA_IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda"
   RUSTING_DIR="$HOME/RustingStrata"
-  clone_or_check https://github.com/ggerganov/llama.cpp.git "$LLAMA_DIR" master
+  # The router preset (models/llama.cpp/llama-router.ini) lists model
+  # paths as absolute host paths (/home/oppa-ai/AGi/models/...), so the
+  # models directory is mounted to that exact path inside the container.
+  MODELS_HOST_DIR="$AGI_ROOT_DIR/models"
+  MODELS_CONTAINER_DIR="/home/oppa-ai/AGi/models"
+  # llama.cpp: pull the official CUDA server image (no build, no checkout),
+  # then verify GPU passthrough works before starting anything. A failure
+  # here means the NVIDIA driver or Container Toolkit is not set up.
+  "${DOCKER[@]}" pull "$LLAMA_IMAGE"
+  "${DOCKER[@]}" run --rm --gpus all "$LLAMA_IMAGE" --list-devices >/dev/null 2>&1 \
+    || fail "Docker cannot see the GPU (--gpus all failed). Check the NVIDIA driver and the NVIDIA Container Toolkit, then rerun setup."
+  # RustingStrata: the repo has no published image, so build it from its
+  # Dockerfile (cargo build runs inside the image; layer-cached on reruns).
   clone_or_check https://github.com/RustingStudio/RustingStrata.git "$RUSTING_DIR" main
-  "$SCRIPT_DIR/upgrade.sh" llama
-  "$SCRIPT_DIR/upgrade.sh" rustingstrata
+  "${DOCKER[@]}" build -t rustingstrata "$RUSTING_DIR"
+  # Start the llama.cpp router (aiva-brain) on :8080, always on. Flags
+  # mirror launch.sh's direct spawn (--models-preset, --models-max,
+  # --models-memory-margin); the image already binds 0.0.0.0 inside the
+  # container (LLAMA_ARG_HOST), and -p binds it to loopback on the host.
+  # Reruns reuse the existing container (docker start) instead of
+  # creating a duplicate; recreate it by hand if its args must change.
+  if "${DOCKER[@]}" ps -a --format '{{.Names}}' | grep -qx aiva-brain; then
+    "${DOCKER[@]}" start aiva-brain >/dev/null
+  else
+    "${DOCKER[@]}" run -d --name aiva-brain --gpus all --restart unless-stopped \
+      -p 127.0.0.1:8080:8080 \
+      -v "$MODELS_HOST_DIR:$MODELS_CONTAINER_DIR" \
+      "$LLAMA_IMAGE" \
+      --models-preset "$MODELS_CONTAINER_DIR/llama.cpp/llama-router.ini" \
+      --models-max 3 --models-memory-margin 512 \
+      --reasoning-effort medium --port 8080
+  fi
+  # A container that exits at once (bad flags, missing preset) is a setup
+  # failure, not a slow model load — catch it now, not at launch time.
+  [[ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' aiva-brain)" == "true" ]] \
+    || fail "aiva-brain container exited right after starting; inspect it with: ${DOCKER[*]} logs aiva-brain"
+  # RustingStrata: image built, container not started (optional backend).
+  # Its presets list model paths as /opt/agi/models/..., so that is the
+  # mount target; the preset's own addr is overridden to 0.0.0.0:8081
+  # (a container's 127.0.0.1 is unreachable from the host). /cache holds
+  # the calibration and compiled kernels — without the mount every new
+  # container starts uncalibrated.
+  STRATA_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata"
+  mkdir -p "$STRATA_CACHE_DIR"
+  printf 'RustingStrata image built (not started — it is the optional second backend).\n'
+  printf 'Start it with: %s run -d --name strata --gpus all --restart unless-stopped -p 127.0.0.1:8081:8081 -v %s:/opt/agi/models -v %s:/cache -e XDG_CACHE_HOME=/cache rustingstrata serve --preset /opt/agi/models/rustingstrata/agents-a1.toml --addr 0.0.0.0:8081\n' \
+    "${DOCKER[*]}" "$MODELS_HOST_DIR" "$STRATA_CACHE_DIR"
 else
-  printf 'Skipping LLM backends (AIVA_SKIP_LLM=1); AIVA will have no local LLM until llama.cpp and RustingStrata are built.\n'
+  printf 'Skipping LLM backends (AIVA_SKIP_LLM=1); AIVA will have no local LLM until the llama.cpp and RustingStrata containers are up.\n'
 fi
 
 printf '\nAIVA setup completed. Start with: %q\n' "$SCRIPT_DIR/launch.sh"
