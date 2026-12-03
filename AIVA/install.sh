@@ -4,18 +4,20 @@
 # Usage (pretend-main: the nested layout is designed as if main is done;
 # until the merge, use the dev URL):
 #   curl -LsSf https://raw.githubusercontent.com/OppaAI/AGi/main/AIVA/install.sh | sh
-#   AGI_BRANCH=dev curl -LsSf https://raw.githubusercontent.com/OppaAI/AGi/dev/AIVA/install.sh | sh
+#   curl -LsSf https://raw.githubusercontent.com/OppaAI/AGi/dev/AIVA/install.sh | AGI_BRANCH=dev sh
 #
 # With his own subdomain (GitHub Pages serves the file directly):
-#   AGI_BRANCH=dev curl -LsSf https://agi.oppa-ai.is-not-a.dev/AIVA/install.sh | sh
-#   (Pages source is dev for now — drop the AGI_BRANCH=dev prefix after the
+#   curl -LsSf https://agi.oppa-ai.is-not-a.dev/AIVA/install.sh | AGI_BRANCH=dev sh
+#   (Pages source is dev for now — drop the AGI_BRANCH=dev override after the
 #    dev → main merge; the same URL then serves the main-branch script.)
 #
 # What it does — front door only:
 #   1. Checks Ubuntu 24.04 + sudo; installs ROS 2 Jazzy via apt if
-#      /opt/ros/jazzy is missing.
+#      /opt/ros/jazzy is missing, and ros-dev-tools (colcon, rosdep) when
+#      they are missing — even if ROS is already installed.
 #   2. Clones OppaAI/AGi ($AGI_BRANCH, default main) to ~/AGi (skip if there).
-#   3. Runs: bash ~/AGi/AIVA/setup.sh
+#   3. Initializes rosdep sources (when absent) and updates its cache, then
+#      runs: bash ~/AGi/AIVA/setup.sh
 #      setup.sh + spec.yaml do the heavy lifting: cloning/linking every
 #      component checkout into its mapped path, venv, rosdep, colcon.
 #      This script deliberately does NOT clone the org repos itself and
@@ -76,6 +78,15 @@ else
     say "ROS 2 Jazzy installed. Source it in new shells: source /opt/ros/jazzy/setup.bash"
 fi
 
+# setup.sh needs colcon and rosdep; ros-jazzy-desktop does not include them —
+# they come from ros-dev-tools. Install when missing, even if ROS was already
+# installed (safe to skip on reruns: both tools present means nothing to do).
+if ! have colcon || ! have rosdep; then
+    say "Installing ROS development tools (colcon, rosdep)..."
+    sudo apt-get update
+    sudo apt-get install -y ros-dev-tools
+fi
+
 # --- 2. Clone AGi -----------------------------------------------------------
 if [ -d "$AGI_DIR/.git" ]; then
     say "Skipping AGi clone — already checked out at $AGI_DIR."
@@ -90,10 +101,32 @@ fi
 # setup.sh (AIVA/) + spec.yaml own the rest: component checkouts in their
 # mapped paths, venv, rosdep, colcon. No org-repo cloning here.
 [ -f "$AGI_DIR/AIVA/setup.sh" ] || die "AIVA/setup.sh not found in $AGI_DIR — is this the AGi checkout (branch $BRANCH)?"
+
+# setup.sh runs `rosdep install`, which needs initialized sources and an
+# updated cache. Initialize only when absent (reruns keep their sources);
+# update as the normal user (no sudo — the cache lives under ~/.ros).
+if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then
+    say "Initializing rosdep sources..."
+    sudo rosdep init
+fi
+say "Updating rosdep cache..."
+rosdep update || say "Warning: rosdep update failed — setup may fail if the cache is empty."
+
+# setup.sh creates .env and exits 0 on first run, before installing. Remember
+# whether .env existed, so a fresh .env afterwards means "paused to review",
+# not "done" — never print completion for a pause.
+ENV_FILE="${AIVA_ENV_FILE:-$AGI_DIR/AIVA/.env}"
+ENV_EXISTED=0
+[ -f "$ENV_FILE" ] && ENV_EXISTED=1
 say "Running AIVA/setup.sh — it does the install from here."
 say "Note: on first run setup.sh creates .env and stops so you can review"
 say "it. If it stops there, review the .env, then re-run this installer."
 if bash "$AGI_DIR/AIVA/setup.sh"; then
+    if [ "$ENV_EXISTED" -eq 0 ] && [ -f "$ENV_FILE" ]; then
+        say "setup.sh created $ENV_FILE and stopped so you can review it."
+        say "Review its local settings, then re-run this installer to continue."
+        exit 1
+    fi
     say "setup.sh finished."
 else
     say "setup.sh stopped. If it just created .env, review it, then re-run"
@@ -103,8 +136,17 @@ else
 fi
 
 # --- 4. Next steps (no auto-launch) -----------------------------------------
+# setup.sh builds the shell workspace (spec.yaml shell_workspace, resolved the
+# same way setup.sh resolves it via wakeup.py). Point at that overlay, not
+# $AGI_DIR — no colcon build runs at the repo root. Falls back to the
+# default workspace if the resolver is unavailable.
+SHELL_DIR="${AIVA_SHELL_DIR:-}"
+if [ -z "$SHELL_DIR" ]; then
+    SHELL_DIR=$("${AIVA_PYTHON:-python3}" "$AGI_DIR/AIVA/wakeup.py" --spec "$AGI_DIR/AIVA/spec.yaml" resolve shell_workspace 2>/dev/null) || SHELL_DIR="$AGI_DIR/AIVA/shell"
+    [ -n "$SHELL_DIR" ] || SHELL_DIR="$AGI_DIR/AIVA/shell"
+fi
 say "AGi install done."
 say "Next steps:"
 say "  source /opt/ros/jazzy/setup.bash"
-say "  source $AGI_DIR/install/setup.bash   # after the colcon build, if setup.sh built it"
+say "  source $SHELL_DIR/install/setup.bash   # the shell workspace overlay"
 say "Then start inference (Ollama/vLLM) and Grace separately — see the README."
