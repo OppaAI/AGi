@@ -1,0 +1,17 @@
+# RustingStrata preset for Caveling 2 Mini GSQ-RCO IQ3_S (attn Q8_0)
+# New candidate; calibration in progress. inkling2_loop, no MTP head;
+# speculation uses the companion DSpark draft via --draft-model.
+model = "/opt/agi/models/caveling-2-mini/Inkling-2-Mini-Caveling-GSQ-RCO-IQ3_S-attnQ8_0.gguf"
+mmproj = "/opt/agi/models/caveling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "ngram-simple"
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "caveling-gsq"
+addr = "127.0.0.1:8081"
