@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bootstrap local component checkouts, the Python environment, and ROS packages.
+# Bootstrap local component checkouts, the Python environment, ROS packages, and the LLM backends.
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -41,13 +41,13 @@ CANVAS_DIR="${AGI_CANVAS_SOURCE_DIR:-$(spec_path canvas_source)}"
 IMAGING_DIR="${AGI_IMAGING_SOURCE_DIR:-$(spec_path imaging_source)}"
 
 clone_or_check() {
-  local url="$1" destination="$2"
+  local url="$1" destination="$2" branch="${3:-$AGI_BRANCH}"
   if [[ -d "$destination/.git" || -f "$destination/.git" ]]; then
     return
   fi
   [[ ! -e "$destination" ]] || fail "$destination exists but is not a Git checkout; move it aside and retry."
   mkdir -p "$(dirname -- "$destination")"
-  git clone --branch "$AGI_BRANCH" "$url" "$destination"
+  git clone --branch "$branch" "$url" "$destination"
 }
 
 link_component() {
@@ -120,6 +120,29 @@ sed \
 
 (cd "$SHELL_DIR" && rosdep install --from-paths src --ignore-src -r -y)
 (cd "$SHELL_DIR" && colcon build --cmake-args "-DPython3_EXECUTABLE=$VENV_DIR/bin/python")
+
+# ---- LLM backends: first install (llama.cpp + RustingStrata) ----
+# AIVA links to LLMs through these two native builds. setup.sh used to
+# leave them out: spec.yaml points at them (llama_cpp_connect,
+# rustingstrata_config) and models/ holds their configs, but the checkouts
+# and builds were manual — a fresh install had no LLM backend at all.
+# Clone them if missing, then build with AIVA/upgrade.sh (the same build
+# it runs for upgrades), so the build flags live in one place. Set
+# AIVA_SKIP_LLM=1 to skip this leg (e.g. a machine with no NVIDIA GPU:
+# the llama.cpp build assumes CUDA, like upgrade.sh does).
+if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
+  command -v cmake >/dev/null 2>&1 || fail "cmake is missing. Install it first (needed to build llama.cpp)."
+  command -v cargo >/dev/null 2>&1 || fail "cargo is missing. Install Rust first (needed to build RustingStrata)."
+  # Paths match AIVA/upgrade.sh (it assigns these unconditionally).
+  LLAMA_DIR="$HOME/llama.cpp"
+  RUSTING_DIR="$HOME/RustingStrata"
+  clone_or_check https://github.com/ggerganov/llama.cpp.git "$LLAMA_DIR" master
+  clone_or_check https://github.com/RustingStudio/RustingStrata.git "$RUSTING_DIR" main
+  "$SCRIPT_DIR/upgrade.sh" llama
+  "$SCRIPT_DIR/upgrade.sh" rustingstrata
+else
+  printf 'Skipping LLM backends (AIVA_SKIP_LLM=1); AIVA will have no local LLM until llama.cpp and RustingStrata are built.\n'
+fi
 
 printf '\nAIVA setup completed. Start with: %q\n' "$SCRIPT_DIR/launch.sh"
 printf 'Component branch: %s (existing checkouts were left unchanged).\n' "$AGI_BRANCH"
