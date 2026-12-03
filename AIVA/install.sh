@@ -1,0 +1,110 @@
+#!/bin/sh
+# AGi one-line installer — OppaAI/AGi, lives at AIVA/install.sh
+#
+# Usage (pretend-main: the nested layout is designed as if main is done;
+# until the merge, use the dev URL):
+#   curl -LsSf https://raw.githubusercontent.com/OppaAI/AGi/main/AIVA/install.sh | sh
+#   AGI_BRANCH=dev curl -LsSf https://raw.githubusercontent.com/OppaAI/AGi/dev/AIVA/install.sh | sh
+#
+# With his own subdomain (GitHub Pages serves the file directly):
+#   AGI_BRANCH=dev curl -LsSf https://agi.oppa-ai.is-not-a.dev/AIVA/install.sh | sh
+#   (Pages source is dev for now — drop the AGI_BRANCH=dev prefix after the
+#    dev → main merge; the same URL then serves the main-branch script.)
+#
+# What it does — front door only:
+#   1. Checks Ubuntu 24.04 + sudo; installs ROS 2 Jazzy via apt if
+#      /opt/ros/jazzy is missing.
+#   2. Clones OppaAI/AGi ($AGI_BRANCH, default main) to ~/AGi (skip if there).
+#   3. Runs: bash ~/AGi/AIVA/setup.sh
+#      setup.sh + spec.yaml do the heavy lifting: cloning/linking every
+#      component checkout into its mapped path, venv, rosdep, colcon.
+#      This script deliberately does NOT clone the org repos itself and
+#      does NOT build AuRoRA — setup.sh owns that.
+#   4. Prints the next steps and stops — it does NOT launch Ollama, vLLM,
+#      or Grace.
+#
+# First-run note: setup.sh creates .env and exits so settings can be
+# reviewed before it does anything. This installer surfaces that: if
+# setup.sh stops at .env creation, review the .env it created, then
+# re-run this installer to continue.
+#
+# Rules (uv-style): POSIX sh only (no bashisms — this is piped to `sh`),
+# idempotent (safe to run twice; existing checkouts are skipped, never
+# re-cloned or wiped), and every failure says what is missing.
+set -eu
+
+AGI_DIR="${AGI_DIR:-$HOME/AGi}"
+BRANCH="${AGI_BRANCH:-main}"
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'installer: %s\n' "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# --- 0. Preconditions -------------------------------------------------------
+[ "$(id -u)" != "0" ] || die "do not run as root — run as your normal user (sudo is used where needed)."
+have sudo || die "sudo is required but not found."
+have curl || die "curl is required but not found."
+have git || {
+    say "Installing git..."
+    sudo apt-get update && sudo apt-get install -y git
+}
+
+# ROS 2 Jazzy targets Ubuntu 24.04; warn (don't die) elsewhere.
+if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    case "${VERSION_ID:-}" in
+        24.04) ;;
+        *) say "Warning: this installer targets Ubuntu 24.04 (found ${PRETTY_NAME:-unknown}); ROS Jazzy setup may differ." ;;
+    esac
+fi
+
+# --- 1. ROS 2 Jazzy ---------------------------------------------------------
+if [ -d /opt/ros/jazzy ]; then
+    say "ROS 2 Jazzy found at /opt/ros/jazzy — skipping ROS install."
+else
+    say "ROS 2 Jazzy not found — installing..."
+    sudo apt-get update
+    sudo apt-get install -y software-properties-common curl gnupg lsb-release
+    sudo add-apt-repository -y universe
+    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
+        -o /usr/share/keyrings/ros-archive-keyring.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo "$UBUNTU_CODENAME") main" \
+        | sudo tee /etc/apt/sources.list.d/ros2.list >/dev/null
+    sudo apt-get update
+    sudo apt-get install -y ros-jazzy-desktop
+    say "ROS 2 Jazzy installed. Source it in new shells: source /opt/ros/jazzy/setup.bash"
+fi
+
+# --- 2. Clone AGi -----------------------------------------------------------
+if [ -d "$AGI_DIR/.git" ]; then
+    say "Skipping AGi clone — already checked out at $AGI_DIR."
+elif [ -e "$AGI_DIR" ]; then
+    die "$AGI_DIR exists but is not a git checkout — move it aside and re-run."
+else
+    say "Cloning OppaAI/AGi ($BRANCH) -> $AGI_DIR ..."
+    git clone --branch "$BRANCH" https://github.com/OppaAI/AGi.git "$AGI_DIR"
+fi
+
+# --- 3. Hand over to setup.sh ----------------------------------------------
+# setup.sh (AIVA/) + spec.yaml own the rest: component checkouts in their
+# mapped paths, venv, rosdep, colcon. No org-repo cloning here.
+[ -f "$AGI_DIR/AIVA/setup.sh" ] || die "AIVA/setup.sh not found in $AGI_DIR — is this the AGi checkout (branch $BRANCH)?"
+say "Running AIVA/setup.sh — it does the install from here."
+say "Note: on first run setup.sh creates .env and stops so you can review"
+say "it. If it stops there, review the .env, then re-run this installer."
+if bash "$AGI_DIR/AIVA/setup.sh"; then
+    say "setup.sh finished."
+else
+    say "setup.sh stopped. If it just created .env, review it, then re-run"
+    say "this installer to continue. If it failed for another reason, the"
+    say "error above is the place to look."
+    exit 1
+fi
+
+# --- 4. Next steps (no auto-launch) -----------------------------------------
+say "AGi install done."
+say "Next steps:"
+say "  source /opt/ros/jazzy/setup.bash"
+say "  source $AGI_DIR/install/setup.bash   # after the colcon build, if setup.sh built it"
+say "Then start inference (Ollama/vLLM) and Grace separately — see the README."
