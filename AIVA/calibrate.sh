@@ -19,7 +19,7 @@ Usage:
   Examples:
     AIVA/calibrate.sh --model=cyber-tiel
     AIVA/calibrate.sh --model=caveling-2-mini --no-mtp \
-        --draft-model /opt/agi/models/caveling-gsq/dspark.gguf
+        --draft-model /opt/agi/models/caveling-gsq-iq3s/dspark-Inkling-2-Mini-Q8_0.gguf
     AIVA/calibrate.sh --model=occamy-ornith --dry-run
 
   Resume is automatic: finished labels are skipped, so re-running the same
