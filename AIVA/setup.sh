@@ -190,7 +190,7 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
     fi
   else
     "${DOCKER[@]}" run -d --name aiva-brain --gpus all --restart no \
-      -p 127.0.0.1:8080:8080 \
+      -p 127.0.0.1:${AIVA_LLM_PORT:-8080}:8080 \
       "${BRAIN_MOUNTS[@]}" \
       "$LLAMA_IMAGE" \
       --models-preset "$MODELS_CONTAINER_DIR/llama.cpp/llama-router.ini" \
