@@ -484,6 +484,16 @@ gateway as proposed.
 ---
  
 ## Quick Start (AuRoRA / Jetson)
+
+One-line install (Ubuntu 24.04, ROS 2 Jazzy) — installs ROS if needed, clones AGi, and runs `AIVA/setup.sh`, which places every component checkout in its mapped path:
+
+```bash
+curl -LsSf https://agi.oppa-ai.is-not-a.dev/AIVA/install.sh | AGI_BRANCH=dev sh
+```
+
+Until the dev → main merge, run it with `AGI_BRANCH=dev` (the installer defaults to `main`). On first run, `setup.sh` creates `.env` and stops so you can review settings — re-run the installer to continue.
+
+Or install manually:
  
 ```bash
 # 1. Clone
