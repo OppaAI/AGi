@@ -1,0 +1,60 @@
+# Deploy the AGi front door (landing page + installer) to GitHub Pages.
+#
+# Why a custom workflow: the built-in "pages build and deployment" flow
+# archives the whole repo, and tar dies on three symlinks whose targets only
+# exist after AIVA/setup.sh populates the component checkouts (or on Oppa's
+# own PC):
+#   models/inkling-gsq-rco-iq3s       -> /home/oppa-ai/Downloads/...
+#   AuRoRA/src/telepathic_management  -> ../../console
+#   AuRoRA/src/cryptic_signal_core    -> ../../AIVA/cypher
+# ("tar: ...: File removed before we read it", then exit code 1.)
+# This workflow publishes only the front door, so those links are never
+# archived. The repo layout itself is untouched.
+#
+# After merging: Settings -> Pages -> Build and deployment -> Source:
+# "GitHub Actions" (one flip; the branch-based deployer is what archives
+# the whole tree). The workflow triggers on push to dev and on manual dispatch.
+# When dev merges to main, change `branches: [dev]` to [main] below.
+name: Deploy AGi front door to Pages
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out AGi
+        uses: actions/checkout@v4
+
+      - name: Stage the front door
+        run: |
+          mkdir -p _site/AIVA _site/assets
+          cp index.html _site/
+          cp AIVA/install.sh _site/AIVA/
+          cp assets/aiva-bg.jpg _site/assets/
+          cp .nojekyll _site/
+          [ -f CNAME ] && cp CNAME _site/
+
+      - name: Upload front door
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
