@@ -7,7 +7,7 @@
 #   curl -LsSf https://raw.githubusercontent.com/OppaAI/AGi/dev/AIVA/install.sh | AGI_BRANCH=dev sh
 #
 # With his own subdomain (GitHub Pages serves the file directly):
-#   curl -LsSf https://agi.oppa-ai.is-not-a.dev/AIVA/install.sh | AGI_BRANCH=dev sh
+#   curl -LsSf https://oppa-ai.is-not-a.dev/AIVA/install.sh | AGI_BRANCH=dev sh
 #   (Pages source is dev for now — drop the AGI_BRANCH=dev override after the
 #    dev → main merge; the same URL then serves the main-branch script.)
 #
