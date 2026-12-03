@@ -59,6 +59,9 @@ EMBED_BASE_URL="${AIVA_EMBED_BASE_URL:-$LLM_BASE_URL}"
 LLM_MODEL="${AIVA_LLM_MODEL:-nymphaea-rp}"
 DRAW_MODEL="${AIVA_DRAW_MODEL:-swift15-qwen3.8-27b}"
 DRAW_REASONING_EFFORT="${AIVA_DRAW_REASONING_EFFORT:-medium}"
+# Drawing requests default to the chat endpoint; point them at the
+# RustingStrata backend with AIVA_DRAW_BASE_URL to draw with another model.
+DRAW_BASE_URL="${AIVA_DRAW_BASE_URL:-$LLM_BASE_URL}"
 
 # --- llama.cpp router binaries and model presets ------------------------------
 LLAMA_CPP_DIR="${LLAMA_CPP_DIR:-$(spec_path llama_cpp_dir)}"
@@ -85,6 +88,7 @@ export AIVA_LLM_BASE_URL="$LLM_BASE_URL"
 export AIVA_LLM_MODEL="$LLM_MODEL"
 export AIVA_DRAW_MODEL="$DRAW_MODEL"
 export AIVA_DRAW_REASONING_EFFORT="$DRAW_REASONING_EFFORT"
+export AIVA_DRAW_BASE_URL="$DRAW_BASE_URL"
 export AIVA_EMBED_BASE_URL="$EMBED_BASE_URL"
 export AIVA_STRATA_ENABLED="$STRATA_ENABLED"
 export AIVA_STRATA_BASE_URL="$STRATA_BASE_URL"
@@ -301,6 +305,33 @@ pids=()
 service_names=()
 service_has_session=()
 LLM_UNITS_STARTED=0
+DOCKER_STARTED_BRAIN=0
+DOCKER_STARTED_STRATA=0
+
+DOCKER=()
+# Select the Docker command for this launch, lazily: plain `docker` when the
+# user can use it, else `sudo docker` (setup.sh creates containers the same
+# way when the user is not yet in the docker group, so a container created
+# via sudo is discoverable here too). Only called from the local-backend
+# paths, so a remote endpoint or a chat-disabled launch never triggers a
+# sudo password prompt. All Docker calls go through DOCKER.
+select_docker() {
+  if (( ${#DOCKER[@]} > 0 )); then return 0; fi
+  if docker info >/dev/null 2>&1; then
+    DOCKER=(docker)
+  elif sudo docker info >/dev/null 2>&1; then
+    DOCKER=(sudo docker)
+  else
+    DOCKER=(docker)
+  fi
+}
+
+# Published host port of a container's 8080/tcp (the router's port), or empty
+# when it cannot be determined. Used to check a container matches the
+# configured LLM_PORT before selecting it.
+container_host_port() {
+  "${DOCKER[@]}" inspect -f '{{(index (index .HostConfig.PortBindings "8080/tcp") 0).HostPort}}' "$1" 2>/dev/null || true
+}
 start_service() {
   local name="$1"
   shift
@@ -388,6 +419,17 @@ cleanup() {
     systemctl --user stop aiva-brain.service 2>/dev/null || true
   fi
 
+  # Stop Docker backends this launch started; containers already running
+  # beforehand (or created always-on) are left alone.
+  if [[ "${DOCKER_STARTED_BRAIN:-0}" == "1" ]] && command -v docker >/dev/null 2>&1; then
+    info "Unloading AIVA's models (Docker container)."
+    "${DOCKER[@]}" stop aiva-brain >/dev/null 2>&1 || true
+  fi
+  if [[ "${DOCKER_STARTED_STRATA:-0}" == "1" ]] && command -v docker >/dev/null 2>&1; then
+    info "Stopping RustingStrata (Docker container)."
+    "${DOCKER[@]}" stop strata >/dev/null 2>&1 || true
+  fi
+
   # Confirm rosbridge has released its fixed local WebSocket port as well.
   if ! "$AIVA_ROS_PYTHON" - <<'PY'
 import socket
@@ -449,7 +491,7 @@ port_busy() {
 wait_llama_health() {
   local port="$1" timeout="$2" started=$SECONDS
   while true; do
-    curl -sf "http://127.0.0.1:$port/health" >/dev/null 2>&1 && return 0
+    curl -sf --connect-timeout 1 --max-time 2 "http://127.0.0.1:$port/health" >/dev/null 2>&1 && return 0
     (( SECONDS - started < timeout )) || return 1
     sleep 1
   done
@@ -463,9 +505,52 @@ start_llama_backends() {
     return 0
   fi
 
+  # A running router (e.g. the aiva-brain container on a Docker-only
+  # install) is reused as-is. Check the port BEFORE requiring the native
+  # binary: the old order failed the binary check first, and set -e ended
+  # the launch before the reuse logic could run.
+  if port_busy "$LLM_PORT"; then
+    info "Port $LLM_PORT already serves the router; reusing it."
+    return 0
+  fi
+
+  # Docker backend (setup.sh creates the aiva-brain container with
+  # --restart no, so the GPUs stay free between sessions): start the
+  # existing container and wait for it, tracking it for cleanup.
+  select_docker
+  if command -v docker >/dev/null 2>&1 && \
+     "${DOCKER[@]}" ps -a --format '{{.Names}}' 2>/dev/null | grep -qx aiva-brain; then
+    # The container was provisioned on a fixed host port; if it does not
+    # match the configured LLM_PORT, starting it and polling LLM_PORT would
+    # fail after the full health timeout. Fail fast with a clear message.
+    local brain_port
+    brain_port="$(container_host_port aiva-brain)"
+    if [[ "$brain_port" =~ ^[0-9]+$ && "$brain_port" != "$LLM_PORT" ]]; then
+      error "aiva-brain is published on :$brain_port but LLM_PORT is $LLM_PORT. Recreate it on the configured port (rerun AIVA/setup.sh with AIVA_LLM_PORT=$LLM_PORT) or set AIVA_LLM_PORT to $brain_port."
+      return 1
+    fi
+    if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' aiva-brain 2>/dev/null | grep -q true; then
+      info "Starting AIVA's models via Docker  ${C_DIM}· container aiva-brain :$LLM_PORT${C_RESET}"
+      DOCKER_STARTED_BRAIN=1
+      "${DOCKER[@]}" start aiva-brain >/dev/null
+    else
+      info "aiva-brain container already running; reusing it."
+    fi
+    if ! wait_llama_health "$LLM_PORT" "${AIVA_HEALTH_TIMEOUT:-240}"; then
+      error "llama.cpp router did not become healthy; check: ${DOCKER[*]} logs aiva-brain"
+      return 1
+    fi
+    success "Router ready  ${C_DIM}(Docker · :$LLM_PORT)${C_RESET}"
+    return 0
+  fi
+
   if [[ ! -x "$LLAMA_SERVER_BIN" ]]; then
     error "llama-server not found at $LLAMA_SERVER_BIN."
-    info "Build it: cmake -B $LLAMA_CPP_DIR/build -S $LLAMA_CPP_DIR && cmake --build $LLAMA_CPP_DIR/build -j"
+    if command -v docker >/dev/null 2>&1; then
+      info "Create the aiva-brain container with: AIVA/setup.sh (Docker LLM backends leg)."
+    else
+      info "Build it: cmake -B $LLAMA_CPP_DIR/build -S $LLAMA_CPP_DIR && cmake --build $LLAMA_CPP_DIR/build -j"
+    fi
     return 1
   fi
 
@@ -480,10 +565,6 @@ start_llama_backends() {
   fi
 
   if [[ "$have_units" == 1 ]]; then
-    if port_busy "$LLM_PORT"; then
-      info "Port $LLM_PORT already serves the router; reusing it."
-      return 0
-    fi
     if [[ ! -f "$LLAMA_ROUTER_INI" ]]; then
       error "Router preset not found: $LLAMA_ROUTER_INI"
       return 1
@@ -491,7 +572,7 @@ start_llama_backends() {
     info "Loading AIVA's models via systemd  ${C_DIM}· router :$LLM_PORT${C_RESET}"
     systemctl --user start aiva-brain.service
     LLM_UNITS_STARTED=1
-    if ! wait_llama_health "$LLM_PORT" 240; then
+    if ! wait_llama_health "$LLM_PORT" "${AIVA_HEALTH_TIMEOUT:-240}"; then
       error "llama.cpp router did not become healthy; check: journalctl --user -u aiva-brain"
       return 1
     fi
@@ -500,21 +581,17 @@ start_llama_backends() {
   fi
 
   # Fallback when the systemd unit is absent: spawn the router directly
-  # as a child service so cleanup still tears it down.
-  if [[ "$LLM_BASE_URL" == "http://127.0.0.1:${LLM_PORT}/v1" ]]; then
-    if port_busy "$LLM_PORT"; then
-      info "Port $LLM_PORT already serves the router; reusing it."
-    else
-      if [[ ! -f "$LLAMA_ROUTER_INI" ]]; then
-        error "Router preset not found: $LLAMA_ROUTER_INI"
-        return 1
-      fi
-      info "Router preset: $LLAMA_ROUTER_INI  ${C_DIM}· port: $LLM_PORT${C_RESET}"
-      start_service llama-router "$LLAMA_SERVER_BIN" \
-        --models-preset "$LLAMA_ROUTER_INI" --models-max 3 --models-memory-margin 512 \
-        --reasoning-effort "$DRAW_REASONING_EFFORT" --port "$LLM_PORT"
-    fi
+  # as a child service so cleanup still tears it down. (The port was
+  # already checked above, and the local-endpoint case is the only one
+  # that reaches here.)
+  if [[ ! -f "$LLAMA_ROUTER_INI" ]]; then
+    error "Router preset not found: $LLAMA_ROUTER_INI"
+    return 1
   fi
+  info "Router preset: $LLAMA_ROUTER_INI  ${C_DIM}· port: $LLM_PORT${C_RESET}"
+  start_service llama-router "$LLAMA_SERVER_BIN" \
+    --models-preset "$LLAMA_ROUTER_INI" --models-max 3 --models-memory-margin 512 \
+    --reasoning-effort "$DRAW_REASONING_EFFORT" --port "$LLM_PORT"
 }
 
 # Optional second backend. Off unless AIVA_STRATA_ENABLED=1. A running
@@ -522,6 +599,33 @@ start_llama_backends() {
 # launch starts it and cleanup stops it with the other child services.
 start_strata_backend() {
   [[ "$STRATA_ENABLED" == "1" ]] || return 0
+  if port_busy "$STRATA_PORT"; then
+    info "Port $STRATA_PORT already serves RustingStrata; reusing it."
+    return 0
+  fi
+  # Docker backend (setup.sh builds the image but does not create the
+  # container): start the existing container and wait for it, tracking it
+  # for cleanup. Checked before the native prerequisites so a Docker-only
+  # install (no native binary) still works; with no container yet, fall
+  # through to the native binary, for which setup.sh prints a docker run
+  # command for creating one.
+  select_docker
+  if command -v docker >/dev/null 2>&1 && \
+     "${DOCKER[@]}" ps -a --format '{{.Names}}' 2>/dev/null | grep -qx strata; then
+    if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' strata 2>/dev/null | grep -q true; then
+      info "Starting RustingStrata via Docker  ${C_DIM}· container strata :$STRATA_PORT${C_RESET}"
+      DOCKER_STARTED_STRATA=1
+      "${DOCKER[@]}" start strata >/dev/null
+    else
+      info "strata container already running; reusing it."
+    fi
+    if ! wait_llama_health "$STRATA_PORT" "${AIVA_HEALTH_TIMEOUT:-240}"; then
+      error "RustingStrata did not become healthy; check: ${DOCKER[*]} logs strata"
+      return 1
+    fi
+    success "RustingStrata ready  ${C_DIM}(Docker · :$STRATA_PORT)${C_RESET}"
+    return 0
+  fi
   if [[ ! -x "$STRATA_BIN" ]]; then
     warn "RustingStrata not found at $STRATA_BIN; skipping (set AIVA_STRATA_BIN)."
     return 0
@@ -529,10 +633,6 @@ start_strata_backend() {
   if [[ ! -f "$STRATA_PRESET" ]]; then
     error "RustingStrata preset not found: $STRATA_PRESET"
     return 1
-  fi
-  if port_busy "$STRATA_PORT"; then
-    info "Port $STRATA_PORT already serves RustingStrata; reusing it."
-    return 0
   fi
   info "Starting RustingStrata  ${C_DIM}· preset: $STRATA_PRESET · :$STRATA_PORT${C_RESET}"
   start_service strata "$STRATA_BIN" serve --preset "$STRATA_PRESET" --addr "127.0.0.1:$STRATA_PORT"
