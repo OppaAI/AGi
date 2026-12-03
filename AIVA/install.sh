@@ -15,11 +15,15 @@
 #   1. Checks Ubuntu 24.04 + sudo; installs ROS 2 Jazzy via apt if
 #      /opt/ros/jazzy is missing, and ros-dev-tools (colcon, rosdep) when
 #      they are missing — even if ROS is already installed.
+#      Docker + the NVIDIA Container Toolkit are installed the same way
+#      when missing, so the LLM backends can run in containers with GPU access.
 #   2. Clones OppaAI/AGi ($AGI_BRANCH, default main) to ~/AGi (skip if there).
 #   3. Initializes rosdep sources (when absent) and updates its cache, then
 #      runs: bash ~/AGi/AIVA/setup.sh
 #      setup.sh + spec.yaml do the heavy lifting: cloning/linking every
 #      component checkout into its mapped path, venv, rosdep, colcon.
+#      setup.sh also pulls/builds the LLM backend images (llama.cpp,
+#      RustingStrata) and starts their containers.
 #      This script deliberately does NOT clone the org repos itself and
 #      does NOT build AuRoRA — setup.sh owns that.
 #   4. Prints the next steps and stops — it does NOT launch Ollama, vLLM,
@@ -85,6 +89,37 @@ if ! have colcon || ! have rosdep; then
     say "Installing ROS development tools (colcon, rosdep)..."
     sudo apt-get update
     sudo apt-get install -y ros-dev-tools
+fi
+
+# --- 1b. Docker + NVIDIA Container Toolkit ----------------------------------
+# The LLM backends run in Docker (llama.cpp's official image, RustingStrata
+# built from its repo Dockerfile) — setup.sh pulls/builds the images and
+# starts the containers. Install Docker and the NVIDIA Container Toolkit
+# when missing, so GPU passthrough (--gpus all) works.
+if ! have docker; then
+    say "Installing Docker..."
+    sudo apt-get update
+    sudo apt-get install -y docker.io
+fi
+# Let the normal user run docker without sudo in future sessions. Group
+# membership only takes effect on the next login — setup.sh falls back to
+# `sudo docker` for this run if plain docker is not yet usable.
+if ! id -nG | grep -qw docker; then
+    sudo usermod -aG docker "$USER" || say "Warning: could not add $USER to the docker group — docker commands may need sudo."
+fi
+if ! have nvidia-ctk; then
+    say "Installing NVIDIA Container Toolkit (GPU access inside containers)..."
+    sudo curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
+        -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+    curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
+        | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#' \
+        | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list >/dev/null
+    sudo apt-get update
+    sudo apt-get install -y nvidia-container-toolkit
+    # Register the NVIDIA runtime with Docker and restart it so the
+    # runtime takes effect. Brief interruption if containers are running.
+    sudo nvidia-ctk runtime configure --runtime=docker
+    sudo systemctl restart docker || say "Warning: could not restart docker — restart it by hand and re-run this installer."
 fi
 
 # --- 2. Clone AGi -----------------------------------------------------------
