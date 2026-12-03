@@ -66,16 +66,21 @@ git_update() {   # git_update DIR -> pulls, prints old -> new
 
 # wait_container_healthy NAME HEALTH_URL TIMEOUT -> 0 when /health answers.
 # Fails fast if the container stops while starting (bad image/flags), so a
-# crash does not burn the whole timeout before the rollback.
+# crash does not burn the whole timeout before the rollback. Each request
+# is capped so a stalled response cannot block container-state checks.
 wait_container_healthy() {
-  local name="$1" url="$2" timeout="$3" waited=0
-  while (( waited < timeout )); do
-    if curl -fsS -o /dev/null "$url" 2>/dev/null; then return 0; fi
+  local name="$1" url="$2" timeout="$3" started=$SECONDS remaining max_wait
+  while true; do
+    remaining=$(( timeout - (SECONDS - started) ))
+    if (( remaining <= 0 )); then break; fi
+    if (( remaining < 10 )); then max_wait=$remaining; else max_wait=10; fi
+    if (( max_wait < 1 )); then max_wait=1; fi
+    if curl -fsS -o /dev/null --max-time "$max_wait" "$url" 2>/dev/null; then return 0; fi
     if [[ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' "$name")" != "true" ]]; then
       warn "$name stopped while starting; see: ${DOCKER[*]} logs $name"
       return 1
     fi
-    sleep 2; waited=$(( waited + 2 ))
+    sleep 2
   done
   warn "$name did not become healthy at $url within ${timeout}s"
   return 1
@@ -157,8 +162,15 @@ svc_llama() {
   local mount_args=(-v "$AGI_ROOT_DIR/models:/home/oppa-ai/AGi/models")
   if [ -d /opt/agi/models ]; then mount_args+=(-v /opt/agi/models:/opt/agi/models:ro); fi
   if [ -d "$HOME/Downloads" ]; then mount_args+=(-v "$HOME/Downloads:$HOME/Downloads:ro"); fi
-  "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null
-  "${DOCKER[@]}" rename "$LLAMA_NAME" "$LLAMA_NAME-old"
+  # Refuse to proceed when a stale backup is present: rename would fail
+  # after the stop below, and the rollback would then delete the working
+  # original while restoring the stale backup.
+  if "${DOCKER[@]}" inspect "$LLAMA_NAME-old" >/dev/null 2>&1; then
+    warn "backup container '$LLAMA_NAME-old' already exists — a previous upgrade may have been interrupted. Inspect it ('${DOCKER[*]} logs $LLAMA_NAME-old'), remove it ('${DOCKER[*]} rm $LLAMA_NAME-old'), and rerun."
+    return 1
+  fi
+  "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null || return 1
+  "${DOCKER[@]}" rename "$LLAMA_NAME" "$LLAMA_NAME-old" || return 1
   "${DOCKER[@]}" run -d --name "$LLAMA_NAME" --gpus all --restart no \
     -p "127.0.0.1:$LLAMA_PORT:$LLAMA_PORT" \
     "${mount_args[@]}" \
@@ -171,7 +183,13 @@ svc_llama() {
     log "llama.cpp is healthy, removing old container"
     "${DOCKER[@]}" rm "$LLAMA_NAME-old" >/dev/null
   else
-    rollback_container "$LLAMA_NAME"
+    # Only roll back when the rename actually happened; otherwise the
+    # original is untouched (still stopped) and there is nothing to restore.
+    if "${DOCKER[@]}" inspect "$LLAMA_NAME-old" >/dev/null 2>&1; then
+      rollback_container "$LLAMA_NAME"
+    else
+      warn "no backup container to restore (rename never completed); original untouched"
+    fi
     if ! $was_running; then "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null || true; fi
     return 1
   fi
@@ -197,11 +215,12 @@ svc_rustingstrata() {
 
   # Replay the old container's serve command (it carries the preset the
   # user chose); fall back to the default preset when it has none.
-  local cmd_str old_cmd=()
-  cmd_str=$("${DOCKER[@]}" inspect -f '{{range .Config.Cmd}}{{.}} {{end}}' "$RUSTING_NAME")
-  if [ -n "${cmd_str// }" ]; then
-    read -ra old_cmd <<< "$cmd_str"
-  else
+  # Config.Cmd is a JSON array: decode it losslessly so preset paths
+  # with spaces survive as single arguments.
+  local old_cmd=()
+  mapfile -t old_cmd < <("${DOCKER[@]}" inspect -f '{{json .Config.Cmd}}' "$RUSTING_NAME" \
+    | python3 -c 'import json,sys; print("\n".join(json.loads(sys.stdin.read() or "null") or []))') || old_cmd=()
+  if [ "${#old_cmd[@]}" -eq 0 ]; then
     old_cmd=(serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8081)
   fi
 
@@ -218,8 +237,15 @@ svc_rustingstrata() {
                        -v "${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata:/cache")
   if [ -d /opt/agi/models ]; then strata_mounts+=(-v /opt/agi/models:/opt/agi/models); fi
   if [ -d "$HOME/Downloads/models" ]; then strata_mounts+=(-v "$HOME/Downloads/models:/home/oppa-ai/Downloads/models"); fi
-  "${DOCKER[@]}" stop "$RUSTING_NAME" >/dev/null
-  "${DOCKER[@]}" rename "$RUSTING_NAME" "$RUSTING_NAME-old"
+  # Refuse to proceed when a stale backup is present: rename would fail
+  # after the stop below, and the rollback would then delete the working
+  # original while restoring the stale backup.
+  if "${DOCKER[@]}" inspect "$RUSTING_NAME-old" >/dev/null 2>&1; then
+    warn "backup container '$RUSTING_NAME-old' already exists — a previous upgrade may have been interrupted. Inspect it ('${DOCKER[*]} logs $RUSTING_NAME-old'), remove it ('${DOCKER[*]} rm $RUSTING_NAME-old'), and rerun."
+    return 1
+  fi
+  "${DOCKER[@]}" stop "$RUSTING_NAME" >/dev/null || return 1
+  "${DOCKER[@]}" rename "$RUSTING_NAME" "$RUSTING_NAME-old" || return 1
   "${DOCKER[@]}" run -d --name "$RUSTING_NAME" --gpus all --restart no \
     -p "127.0.0.1:$RUSTING_PORT:$RUSTING_PORT" \
     "${strata_mounts[@]}" \
@@ -230,7 +256,13 @@ svc_rustingstrata() {
     log "RustingStrata is healthy, removing old container"
     "${DOCKER[@]}" rm "$RUSTING_NAME-old" >/dev/null
   else
-    rollback_container "$RUSTING_NAME"
+    # Only roll back when the rename actually happened; otherwise the
+    # original is untouched (still stopped) and there is nothing to restore.
+    if "${DOCKER[@]}" inspect "$RUSTING_NAME-old" >/dev/null 2>&1; then
+      rollback_container "$RUSTING_NAME"
+    else
+      warn "no backup container to restore (rename never completed); original untouched"
+    fi
     if ! $was_running; then "${DOCKER[@]}" stop "$RUSTING_NAME" >/dev/null || true; fi
     return 1
   fi

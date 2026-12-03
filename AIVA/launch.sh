@@ -560,22 +560,16 @@ start_llama_backends() {
 # launch starts it and cleanup stops it with the other child services.
 start_strata_backend() {
   [[ "$STRATA_ENABLED" == "1" ]] || return 0
-  if [[ ! -x "$STRATA_BIN" ]]; then
-    warn "RustingStrata not found at $STRATA_BIN; skipping (set AIVA_STRATA_BIN)."
-    return 0
-  fi
-  if [[ ! -f "$STRATA_PRESET" ]]; then
-    error "RustingStrata preset not found: $STRATA_PRESET"
-    return 1
-  fi
   if port_busy "$STRATA_PORT"; then
     info "Port $STRATA_PORT already serves RustingStrata; reusing it."
     return 0
   fi
   # Docker backend (setup.sh builds the image but does not create the
   # container): start the existing container and wait for it, tracking it
-  # for cleanup. With no container yet, fall through to the native
-  # binary; setup.sh prints the docker run command for creating one.
+  # for cleanup. Checked before the native prerequisites so a Docker-only
+  # install (no native binary) still works; with no container yet, fall
+  # through to the native binary, for which setup.sh prints a docker run
+  # command for creating one.
   if command -v docker >/dev/null 2>&1 && \
      docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx strata; then
     if ! docker inspect -f '{{.State.Running}}' strata 2>/dev/null | grep -q true; then
@@ -591,6 +585,14 @@ start_strata_backend() {
     fi
     success "RustingStrata ready  ${C_DIM}(Docker · :$STRATA_PORT)${C_RESET}"
     return 0
+  fi
+  if [[ ! -x "$STRATA_BIN" ]]; then
+    warn "RustingStrata not found at $STRATA_BIN; skipping (set AIVA_STRATA_BIN)."
+    return 0
+  fi
+  if [[ ! -f "$STRATA_PRESET" ]]; then
+    error "RustingStrata preset not found: $STRATA_PRESET"
+    return 1
   fi
   info "Starting RustingStrata  ${C_DIM}· preset: $STRATA_PRESET · :$STRATA_PORT${C_RESET}"
   start_service strata "$STRATA_BIN" serve --preset "$STRATA_PRESET" --addr "127.0.0.1:$STRATA_PORT"

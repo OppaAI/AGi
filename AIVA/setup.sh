@@ -178,8 +178,15 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
   BRAIN_MOUNTS=(-v "$MODELS_HOST_DIR:$MODELS_CONTAINER_DIR")
   if [ -d /opt/agi/models ]; then BRAIN_MOUNTS+=(-v /opt/agi/models:/opt/agi/models:ro); fi
   if [ -d "$HOME/Downloads" ]; then BRAIN_MOUNTS+=(-v "$HOME/Downloads:$HOME/Downloads:ro"); fi
+  # Remember whether this run started the router: setup only proves the
+  # container starts, it does not own the session lifecycle, so a router
+  # this leg started is stopped again below for launch.sh to own.
+  setup_started_brain=false
   if "${DOCKER[@]}" ps -a --format '{{.Names}}' | grep -qx aiva-brain; then
-    "${DOCKER[@]}" start aiva-brain >/dev/null
+    if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' aiva-brain 2>/dev/null | grep -q true; then
+      "${DOCKER[@]}" start aiva-brain >/dev/null
+      setup_started_brain=true
+    fi
   else
     "${DOCKER[@]}" run -d --name aiva-brain --gpus all --restart no \
       -p 127.0.0.1:8080:8080 \
@@ -188,11 +195,16 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
       --models-preset "$MODELS_CONTAINER_DIR/llama.cpp/llama-router.ini" \
       --models-max 3 --models-memory-margin 512 \
       --reasoning-effort medium --port 8080
+    setup_started_brain=true
   fi
   # A container that exits at once (bad flags, missing preset) is a setup
   # failure, not a slow model load — catch it now, not at launch time.
   [[ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' aiva-brain)" == "true" ]] \
     || fail "aiva-brain container exited right after starting; inspect it with: ${DOCKER[*]} logs aiva-brain"
+  if $setup_started_brain; then
+    log "aiva-brain verified; stopping it (launch.sh starts it per session)"
+    "${DOCKER[@]}" stop aiva-brain >/dev/null
+  fi
   # RustingStrata: image built, container not started (optional backend).
   # Its presets list model paths as /opt/agi/models/..., so that is the
   # mount target; the preset's own addr is overridden to 0.0.0.0:8081
