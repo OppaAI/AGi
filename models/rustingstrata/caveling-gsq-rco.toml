@@ -1,0 +1,22 @@
+# RustingStrata preset for Caveling 2 Mini GSQ-RCO IQ3_S (attn Q8_0)
+# Calibrated 2026-12-02 (21 configs): chunk 2048, short 32, mtp 0,
+# spec ngram-mod n6, vrm 512, dev 0,1, f16 KV, ctx 16384.
+# Winner = 65.5 tok/s decode @8K. inkling2_loop, no MTP head.
+# Rejected: DSpark draft (42.7), single-GPU (did not fit), kvq8 (51.4),
+# vrm128/256 (50.6/62.2), spec ngram-simple (52.3), chunk 1024/4096
+# (47.5/50.9), short 16/64 (52.0/50.7), n8/n16 (59.4/54.1).
+model = "/opt/agi/models/caveling-gsq-iq3s/Inkling-2-Mini-Caveling-Abliterated-GSQ-RCO-IQ3_S-attnQ8_0.gguf"
+mmproj = "/opt/agi/models/caveling-gsq-iq3s/mmproj-Inkling-2-Mini-Q8_0.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 2048
+short = 32
+mtp = 0
+spec_type = "ngram-mod"
+spec_ngram_size_n = 6
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "caveling-gsq"
+addr = "127.0.0.1:8081"
