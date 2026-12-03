@@ -307,6 +307,18 @@ service_has_session=()
 LLM_UNITS_STARTED=0
 DOCKER_STARTED_BRAIN=0
 DOCKER_STARTED_STRATA=0
+
+# Docker access: plain `docker` when the user can use it, else `sudo docker`
+# (setup.sh creates containers the same way when the user is not yet in the
+# docker group, so a container created via sudo is discoverable here too).
+# All Docker calls below go through DOCKER.
+if docker info >/dev/null 2>&1; then
+  DOCKER=(docker)
+elif sudo docker info >/dev/null 2>&1; then
+  DOCKER=(sudo docker)
+else
+  DOCKER=(docker)
+fi
 start_service() {
   local name="$1"
   shift
@@ -398,11 +410,11 @@ cleanup() {
   # beforehand (or created always-on) are left alone.
   if [[ "${DOCKER_STARTED_BRAIN:-0}" == "1" ]] && command -v docker >/dev/null 2>&1; then
     info "Unloading AIVA's models (Docker container)."
-    docker stop aiva-brain >/dev/null 2>&1 || true
+    "${DOCKER[@]}" stop aiva-brain >/dev/null 2>&1 || true
   fi
   if [[ "${DOCKER_STARTED_STRATA:-0}" == "1" ]] && command -v docker >/dev/null 2>&1; then
     info "Stopping RustingStrata (Docker container)."
-    docker stop strata >/dev/null 2>&1 || true
+    "${DOCKER[@]}" stop strata >/dev/null 2>&1 || true
   fi
 
   # Confirm rosbridge has released its fixed local WebSocket port as well.
@@ -466,7 +478,7 @@ port_busy() {
 wait_llama_health() {
   local port="$1" timeout="$2" started=$SECONDS
   while true; do
-    curl -sf "http://127.0.0.1:$port/health" >/dev/null 2>&1 && return 0
+    curl -sf --connect-timeout 1 --max-time 2 "http://127.0.0.1:$port/health" >/dev/null 2>&1 && return 0
     (( SECONDS - started < timeout )) || return 1
     sleep 1
   done
@@ -493,16 +505,16 @@ start_llama_backends() {
   # --restart no, so the GPUs stay free between sessions): start the
   # existing container and wait for it, tracking it for cleanup.
   if command -v docker >/dev/null 2>&1 && \
-     docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx aiva-brain; then
-    if ! docker inspect -f '{{.State.Running}}' aiva-brain 2>/dev/null | grep -q true; then
+     "${DOCKER[@]}" ps -a --format '{{.Names}}' 2>/dev/null | grep -qx aiva-brain; then
+    if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' aiva-brain 2>/dev/null | grep -q true; then
       info "Starting AIVA's models via Docker  ${C_DIM}· container aiva-brain :$LLM_PORT${C_RESET}"
-      docker start aiva-brain >/dev/null
+      "${DOCKER[@]}" start aiva-brain >/dev/null
       DOCKER_STARTED_BRAIN=1
     else
       info "aiva-brain container already running; reusing it."
     fi
     if ! wait_llama_health "$LLM_PORT" 240; then
-      error "llama.cpp router did not become healthy; check: docker logs aiva-brain"
+      error "llama.cpp router did not become healthy; check: ${DOCKER[*]} logs aiva-brain"
       return 1
     fi
     success "Router ready  ${C_DIM}(Docker · :$LLM_PORT)${C_RESET}"
@@ -575,16 +587,16 @@ start_strata_backend() {
   # through to the native binary, for which setup.sh prints a docker run
   # command for creating one.
   if command -v docker >/dev/null 2>&1 && \
-     docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx strata; then
-    if ! docker inspect -f '{{.State.Running}}' strata 2>/dev/null | grep -q true; then
+     "${DOCKER[@]}" ps -a --format '{{.Names}}' 2>/dev/null | grep -qx strata; then
+    if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' strata 2>/dev/null | grep -q true; then
       info "Starting RustingStrata via Docker  ${C_DIM}· container strata :$STRATA_PORT${C_RESET}"
-      docker start strata >/dev/null
+      "${DOCKER[@]}" start strata >/dev/null
       DOCKER_STARTED_STRATA=1
     else
       info "strata container already running; reusing it."
     fi
     if ! wait_llama_health "$STRATA_PORT" 240; then
-      error "RustingStrata did not become healthy; check: docker logs strata"
+      error "RustingStrata did not become healthy; check: ${DOCKER[*]} logs strata"
       return 1
     fi
     success "RustingStrata ready  ${C_DIM}(Docker · :$STRATA_PORT)${C_RESET}"
