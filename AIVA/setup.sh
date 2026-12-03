@@ -165,8 +165,9 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
   # Dockerfile (cargo build runs inside the image; layer-cached on reruns).
   clone_or_check https://github.com/RustingStudio/RustingStrata.git "$RUSTING_DIR" main
   "${DOCKER[@]}" build -t rustingstrata "$RUSTING_DIR"
-  # Start the llama.cpp router (aiva-brain) on :8080, always on. Flags
-  # mirror launch.sh's direct spawn (--models-preset, --models-max,
+  # Start the llama.cpp router (aiva-brain) on :8080 to verify it, then
+  # stop it again (launch.sh starts it per session). Flags mirror
+  # launch.sh's direct spawn (--models-preset, --models-max,
   # --models-memory-margin); the image already binds 0.0.0.0 inside the
   # container (LLAMA_ARG_HOST), and -p binds it to loopback on the host.
   # Reruns reuse the existing container (docker start) instead of
@@ -202,7 +203,7 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
   [[ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' aiva-brain)" == "true" ]] \
     || fail "aiva-brain container exited right after starting; inspect it with: ${DOCKER[*]} logs aiva-brain"
   if $setup_started_brain; then
-    log "aiva-brain verified; stopping it (launch.sh starts it per session)"
+    printf '%s\n' "aiva-brain verified; stopping it (launch.sh starts it per session)"
     "${DOCKER[@]}" stop aiva-brain >/dev/null
   fi
   # RustingStrata: image built, container not started (optional backend).
