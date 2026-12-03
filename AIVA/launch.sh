@@ -308,17 +308,30 @@ LLM_UNITS_STARTED=0
 DOCKER_STARTED_BRAIN=0
 DOCKER_STARTED_STRATA=0
 
-# Docker access: plain `docker` when the user can use it, else `sudo docker`
-# (setup.sh creates containers the same way when the user is not yet in the
-# docker group, so a container created via sudo is discoverable here too).
-# All Docker calls below go through DOCKER.
-if docker info >/dev/null 2>&1; then
-  DOCKER=(docker)
-elif sudo docker info >/dev/null 2>&1; then
-  DOCKER=(sudo docker)
-else
-  DOCKER=(docker)
-fi
+DOCKER=()
+# Select the Docker command for this launch, lazily: plain `docker` when the
+# user can use it, else `sudo docker` (setup.sh creates containers the same
+# way when the user is not yet in the docker group, so a container created
+# via sudo is discoverable here too). Only called from the local-backend
+# paths, so a remote endpoint or a chat-disabled launch never triggers a
+# sudo password prompt. All Docker calls go through DOCKER.
+select_docker() {
+  if (( ${#DOCKER[@]} > 0 )); then return 0; fi
+  if docker info >/dev/null 2>&1; then
+    DOCKER=(docker)
+  elif sudo docker info >/dev/null 2>&1; then
+    DOCKER=(sudo docker)
+  else
+    DOCKER=(docker)
+  fi
+}
+
+# Published host port of a container's 8080/tcp (the router's port), or empty
+# when it cannot be determined. Used to check a container matches the
+# configured LLM_PORT before selecting it.
+container_host_port() {
+  "${DOCKER[@]}" inspect -f '{{(index (index .HostConfig.PortBindings "8080/tcp") 0).HostPort}}' "$1" 2>/dev/null || true
+}
 start_service() {
   local name="$1"
   shift
@@ -504,16 +517,26 @@ start_llama_backends() {
   # Docker backend (setup.sh creates the aiva-brain container with
   # --restart no, so the GPUs stay free between sessions): start the
   # existing container and wait for it, tracking it for cleanup.
+  select_docker
   if command -v docker >/dev/null 2>&1 && \
      "${DOCKER[@]}" ps -a --format '{{.Names}}' 2>/dev/null | grep -qx aiva-brain; then
+    # The container was provisioned on a fixed host port; if it does not
+    # match the configured LLM_PORT, starting it and polling LLM_PORT would
+    # fail after the full health timeout. Fail fast with a clear message.
+    local brain_port
+    brain_port="$(container_host_port aiva-brain)"
+    if [[ "$brain_port" =~ ^[0-9]+$ && "$brain_port" != "$LLM_PORT" ]]; then
+      error "aiva-brain is published on :$brain_port but LLM_PORT is $LLM_PORT. Recreate it on the configured port (rerun AIVA/setup.sh with AIVA_LLM_PORT=$LLM_PORT) or set AIVA_LLM_PORT to $brain_port."
+      return 1
+    fi
     if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' aiva-brain 2>/dev/null | grep -q true; then
       info "Starting AIVA's models via Docker  ${C_DIM}· container aiva-brain :$LLM_PORT${C_RESET}"
-      "${DOCKER[@]}" start aiva-brain >/dev/null
       DOCKER_STARTED_BRAIN=1
+      "${DOCKER[@]}" start aiva-brain >/dev/null
     else
       info "aiva-brain container already running; reusing it."
     fi
-    if ! wait_llama_health "$LLM_PORT" 240; then
+    if ! wait_llama_health "$LLM_PORT" "${AIVA_HEALTH_TIMEOUT:-240}"; then
       error "llama.cpp router did not become healthy; check: ${DOCKER[*]} logs aiva-brain"
       return 1
     fi
@@ -549,7 +572,7 @@ start_llama_backends() {
     info "Loading AIVA's models via systemd  ${C_DIM}· router :$LLM_PORT${C_RESET}"
     systemctl --user start aiva-brain.service
     LLM_UNITS_STARTED=1
-    if ! wait_llama_health "$LLM_PORT" 240; then
+    if ! wait_llama_health "$LLM_PORT" "${AIVA_HEALTH_TIMEOUT:-240}"; then
       error "llama.cpp router did not become healthy; check: journalctl --user -u aiva-brain"
       return 1
     fi
@@ -586,16 +609,17 @@ start_strata_backend() {
   # install (no native binary) still works; with no container yet, fall
   # through to the native binary, for which setup.sh prints a docker run
   # command for creating one.
+  select_docker
   if command -v docker >/dev/null 2>&1 && \
      "${DOCKER[@]}" ps -a --format '{{.Names}}' 2>/dev/null | grep -qx strata; then
     if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' strata 2>/dev/null | grep -q true; then
       info "Starting RustingStrata via Docker  ${C_DIM}· container strata :$STRATA_PORT${C_RESET}"
-      "${DOCKER[@]}" start strata >/dev/null
       DOCKER_STARTED_STRATA=1
+      "${DOCKER[@]}" start strata >/dev/null
     else
       info "strata container already running; reusing it."
     fi
-    if ! wait_llama_health "$STRATA_PORT" 240; then
+    if ! wait_llama_health "$STRATA_PORT" "${AIVA_HEALTH_TIMEOUT:-240}"; then
       error "RustingStrata did not become healthy; check: ${DOCKER[*]} logs strata"
       return 1
     fi
