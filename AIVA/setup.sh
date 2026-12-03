@@ -130,7 +130,9 @@ sed \
 # (no build) and builds the RustingStrata image from its repo Dockerfile,
 # then starts the llama.cpp router container (the aiva-brain backend on
 # :8080; launch.sh reuses the busy port and never starts the native
-# binary). RustingStrata's image is built but its container is NOT started
+# binary). The container uses --restart no: the GPUs stay free between
+# AIVA sessions; launch.sh starts the stopped container and stops it
+# again on exit. RustingStrata's image is built but its container is NOT started
 # here — it is the optional second backend (launch.sh only starts it with
 # AIVA_STRATA_ENABLED=1); the run command is printed below. Set
 # AIVA_SKIP_LLM=1 to skip this leg (e.g. a machine with no NVIDIA GPU).
@@ -169,12 +171,19 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
   # container (LLAMA_ARG_HOST), and -p binds it to loopback on the host.
   # Reruns reuse the existing container (docker start) instead of
   # creating a duplicate; recreate it by hand if its args must change.
+  # The checkout's models/ entries are symlinks to the real weight dirs;
+  # mount those too or the links dangle inside the container. Skip a
+  # mount whose host dir is absent instead of letting Docker create an
+  # empty one. Weights are read-only; the router writes nothing to them.
+  BRAIN_MOUNTS=(-v "$MODELS_HOST_DIR:$MODELS_CONTAINER_DIR")
+  if [ -d /opt/agi/models ]; then BRAIN_MOUNTS+=(-v /opt/agi/models:/opt/agi/models:ro); fi
+  if [ -d "$HOME/Downloads" ]; then BRAIN_MOUNTS+=(-v "$HOME/Downloads:$HOME/Downloads:ro"); fi
   if "${DOCKER[@]}" ps -a --format '{{.Names}}' | grep -qx aiva-brain; then
     "${DOCKER[@]}" start aiva-brain >/dev/null
   else
-    "${DOCKER[@]}" run -d --name aiva-brain --gpus all --restart unless-stopped \
+    "${DOCKER[@]}" run -d --name aiva-brain --gpus all --restart no \
       -p 127.0.0.1:8080:8080 \
-      -v "$MODELS_HOST_DIR:$MODELS_CONTAINER_DIR" \
+      "${BRAIN_MOUNTS[@]}" \
       "$LLAMA_IMAGE" \
       --models-preset "$MODELS_CONTAINER_DIR/llama.cpp/llama-router.ini" \
       --models-max 3 --models-memory-margin 512 \
@@ -189,12 +198,15 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
   # mount target; the preset's own addr is overridden to 0.0.0.0:8081
   # (a container's 127.0.0.1 is unreachable from the host). /cache holds
   # the calibration and compiled kernels — without the mount every new
-  # container starts uncalibrated.
+  # container starts uncalibrated. The repo presets live in
+  # models/rustingstrata/, so that dir is mounted where the --preset path
+  # points; /opt/agi/models and ~/Downloads/models carry the real weights
+  # (the checkout's models/ entries are symlinks there).
   STRATA_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata"
   mkdir -p "$STRATA_CACHE_DIR"
   printf 'RustingStrata image built (not started — it is the optional second backend).\n'
-  printf 'Start it with: %s run -d --name strata --gpus all --restart unless-stopped -p 127.0.0.1:8081:8081 -v %s:/opt/agi/models -v %s:/cache -e XDG_CACHE_HOME=/cache rustingstrata serve --preset /opt/agi/models/rustingstrata/agents-a1.toml --addr 0.0.0.0:8081\n' \
-    "${DOCKER[*]}" "$MODELS_HOST_DIR" "$STRATA_CACHE_DIR"
+  printf 'Start it with: %s run -d --name strata --gpus all --restart no -p 127.0.0.1:8081:8081 -v %s/rustingstrata:/opt/agi/models/rustingstrata -v /opt/agi/models:/opt/agi/models -v %s/Downloads/models:/home/oppa/ai/Downloads/models -v %s:/cache -e XDG_CACHE_HOME=/cache rustingstrata serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8081\n' \
+    "${DOCKER[*]}" "$MODELS_HOST_DIR" "$HOME" "$STRATA_CACHE_DIR"
 else
   printf 'Skipping LLM backends (AIVA_SKIP_LLM=1); AIVA will have no local LLM until the llama.cpp and RustingStrata containers are up.\n'
 fi

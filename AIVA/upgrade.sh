@@ -145,12 +145,23 @@ svc_llama() {
 
   # The router preset lists model paths as absolute host paths
   # (/home/oppa-ai/AGi/models/...), so the models dir is mounted to that
-  # exact path. Server flags mirror setup.sh and launch.sh.
+  # exact path. The checkout's models/ entries are symlinks to the real
+  # weight dirs; mount those too or the links dangle inside the
+  # container. Server flags mirror setup.sh and launch.sh. --restart no
+  # keeps the GPUs free between sessions; launch.sh starts the stopped
+  # container and stops it again on exit.
+  local was_running=false
+  if [[ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' "$LLAMA_NAME")" == "true" ]]; then
+    was_running=true
+  fi
+  local mount_args=(-v "$AGI_ROOT_DIR/models:/home/oppa-ai/AGi/models")
+  if [ -d /opt/agi/models ]; then mount_args+=(-v /opt/agi/models:/opt/agi/models:ro); fi
+  if [ -d "$HOME/Downloads" ]; then mount_args+=(-v "$HOME/Downloads:$HOME/Downloads:ro"); fi
   "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null
   "${DOCKER[@]}" rename "$LLAMA_NAME" "$LLAMA_NAME-old"
-  "${DOCKER[@]}" run -d --name "$LLAMA_NAME" --gpus all --restart unless-stopped \
+  "${DOCKER[@]}" run -d --name "$LLAMA_NAME" --gpus all --restart no \
     -p "127.0.0.1:$LLAMA_PORT:$LLAMA_PORT" \
-    -v "$AGI_ROOT_DIR/models:/home/oppa-ai/AGi/models" \
+    "${mount_args[@]}" \
     "$LLAMA_IMAGE" \
     --models-preset /home/oppa-ai/AGi/models/llama.cpp/llama-router.ini \
     --models-max 3 --models-memory-margin 512 \
@@ -161,7 +172,12 @@ svc_llama() {
     "${DOCKER[@]}" rm "$LLAMA_NAME-old" >/dev/null
   else
     rollback_container "$LLAMA_NAME"
+    if ! $was_running; then "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null || true; fi
     return 1
+  fi
+  if ! $was_running; then
+    log "aiva-brain was stopped before the upgrade; leaving it stopped (GPUs free)"
+    "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null
   fi
 }
 
@@ -186,17 +202,27 @@ svc_rustingstrata() {
   if [ -n "${cmd_str// }" ]; then
     read -ra old_cmd <<< "$cmd_str"
   else
-    old_cmd=(serve --preset /opt/agi/models/rustingstrata/agents-a1.toml --addr 0.0.0.0:8081)
+    old_cmd=(serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8081)
   fi
 
-  # Presets list model paths as /opt/agi/models/..., so that is the mount
-  # target; /cache holds the calibration and compiled kernels.
+  # The repo presets mount where --preset points; the real weight dirs
+  # mount at their own paths (the checkout's models/ entries are symlinks
+  # there, and mounting them over /opt/agi/models would shadow the real
+  # weights or loop). /cache holds calibration and compiled kernels.
+  # --restart no keeps the GPUs free between sessions.
+  local was_running=false
+  if [[ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' "$RUSTING_NAME")" == "true" ]]; then
+    was_running=true
+  fi
+  local strata_mounts=(-v "$AGI_ROOT_DIR/models/rustingstrata:/opt/agi/models/rustingstrata"
+                       -v "${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata:/cache")
+  if [ -d /opt/agi/models ]; then strata_mounts+=(-v /opt/agi/models:/opt/agi/models); fi
+  if [ -d "$HOME/Downloads/models" ]; then strata_mounts+=(-v "$HOME/Downloads/models:/home/oppa-ai/Downloads/models"); fi
   "${DOCKER[@]}" stop "$RUSTING_NAME" >/dev/null
   "${DOCKER[@]}" rename "$RUSTING_NAME" "$RUSTING_NAME-old"
-  "${DOCKER[@]}" run -d --name "$RUSTING_NAME" --gpus all --restart unless-stopped \
+  "${DOCKER[@]}" run -d --name "$RUSTING_NAME" --gpus all --restart no \
     -p "127.0.0.1:$RUSTING_PORT:$RUSTING_PORT" \
-    -v "$AGI_ROOT_DIR/models:/opt/agi/models" \
-    -v "${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata:/cache" \
+    "${strata_mounts[@]}" \
     -e XDG_CACHE_HOME=/cache \
     "$RUSTING_IMAGE" "${old_cmd[@]}" >/dev/null
 
@@ -205,7 +231,12 @@ svc_rustingstrata() {
     "${DOCKER[@]}" rm "$RUSTING_NAME-old" >/dev/null
   else
     rollback_container "$RUSTING_NAME"
+    if ! $was_running; then "${DOCKER[@]}" stop "$RUSTING_NAME" >/dev/null || true; fi
     return 1
+  fi
+  if ! $was_running; then
+    log "strata was stopped before the upgrade; leaving it stopped (GPUs free)"
+    "${DOCKER[@]}" stop "$RUSTING_NAME" >/dev/null
   fi
 }
 
