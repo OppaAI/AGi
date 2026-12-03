@@ -1,0 +1,2 @@
+# Tells GitHub Pages to skip Jekyll entirely (a symlink under models/ breaks
+# the Jekyll build, so nothing ever deploys). Files are served as-is.
