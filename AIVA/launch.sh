@@ -59,6 +59,9 @@ EMBED_BASE_URL="${AIVA_EMBED_BASE_URL:-$LLM_BASE_URL}"
 LLM_MODEL="${AIVA_LLM_MODEL:-nymphaea-rp}"
 DRAW_MODEL="${AIVA_DRAW_MODEL:-swift15-qwen3.8-27b}"
 DRAW_REASONING_EFFORT="${AIVA_DRAW_REASONING_EFFORT:-medium}"
+# Drawing requests default to the chat endpoint; point them at the
+# RustingStrata backend with AIVA_DRAW_BASE_URL to draw with another model.
+DRAW_BASE_URL="${AIVA_DRAW_BASE_URL:-$LLM_BASE_URL}"
 
 # --- llama.cpp router binaries and model presets ------------------------------
 LLAMA_CPP_DIR="${LLAMA_CPP_DIR:-$(spec_path llama_cpp_dir)}"
@@ -85,6 +88,7 @@ export AIVA_LLM_BASE_URL="$LLM_BASE_URL"
 export AIVA_LLM_MODEL="$LLM_MODEL"
 export AIVA_DRAW_MODEL="$DRAW_MODEL"
 export AIVA_DRAW_REASONING_EFFORT="$DRAW_REASONING_EFFORT"
+export AIVA_DRAW_BASE_URL="$DRAW_BASE_URL"
 export AIVA_EMBED_BASE_URL="$EMBED_BASE_URL"
 export AIVA_STRATA_ENABLED="$STRATA_ENABLED"
 export AIVA_STRATA_BASE_URL="$STRATA_BASE_URL"
