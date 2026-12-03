@@ -463,6 +463,15 @@ start_llama_backends() {
     return 0
   fi
 
+  # A running router (e.g. the aiva-brain container on a Docker-only
+  # install) is reused as-is. Check the port BEFORE requiring the native
+  # binary: the old order failed the binary check first, and set -e ended
+  # the launch before the reuse logic could run.
+  if port_busy "$LLM_PORT"; then
+    info "Port $LLM_PORT already serves the router; reusing it."
+    return 0
+  fi
+
   if [[ ! -x "$LLAMA_SERVER_BIN" ]]; then
     error "llama-server not found at $LLAMA_SERVER_BIN."
     info "Build it: cmake -B $LLAMA_CPP_DIR/build -S $LLAMA_CPP_DIR && cmake --build $LLAMA_CPP_DIR/build -j"
@@ -480,10 +489,6 @@ start_llama_backends() {
   fi
 
   if [[ "$have_units" == 1 ]]; then
-    if port_busy "$LLM_PORT"; then
-      info "Port $LLM_PORT already serves the router; reusing it."
-      return 0
-    fi
     if [[ ! -f "$LLAMA_ROUTER_INI" ]]; then
       error "Router preset not found: $LLAMA_ROUTER_INI"
       return 1
@@ -500,21 +505,17 @@ start_llama_backends() {
   fi
 
   # Fallback when the systemd unit is absent: spawn the router directly
-  # as a child service so cleanup still tears it down.
-  if [[ "$LLM_BASE_URL" == "http://127.0.0.1:${LLM_PORT}/v1" ]]; then
-    if port_busy "$LLM_PORT"; then
-      info "Port $LLM_PORT already serves the router; reusing it."
-    else
-      if [[ ! -f "$LLAMA_ROUTER_INI" ]]; then
-        error "Router preset not found: $LLAMA_ROUTER_INI"
-        return 1
-      fi
-      info "Router preset: $LLAMA_ROUTER_INI  ${C_DIM}· port: $LLM_PORT${C_RESET}"
-      start_service llama-router "$LLAMA_SERVER_BIN" \
-        --models-preset "$LLAMA_ROUTER_INI" --models-max 3 --models-memory-margin 512 \
-        --reasoning-effort "$DRAW_REASONING_EFFORT" --port "$LLM_PORT"
-    fi
+  # as a child service so cleanup still tears it down. (The port was
+  # already checked above, and the local-endpoint case is the only one
+  # that reaches here.)
+  if [[ ! -f "$LLAMA_ROUTER_INI" ]]; then
+    error "Router preset not found: $LLAMA_ROUTER_INI"
+    return 1
   fi
+  info "Router preset: $LLAMA_ROUTER_INI  ${C_DIM}· port: $LLM_PORT${C_RESET}"
+  start_service llama-router "$LLAMA_SERVER_BIN" \
+    --models-preset "$LLAMA_ROUTER_INI" --models-max 3 --models-memory-margin 512 \
+    --reasoning-effort "$DRAW_REASONING_EFFORT" --port "$LLM_PORT"
 }
 
 # Optional second backend. Off unless AIVA_STRATA_ENABLED=1. A running

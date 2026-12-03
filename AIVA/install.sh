@@ -109,15 +109,26 @@ if ! id -nG | grep -qw docker; then
 fi
 if ! have nvidia-ctk; then
     say "Installing NVIDIA Container Toolkit (GPU access inside containers)..."
-    sudo curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
-        -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+    # NVIDIA publishes an ASCII-armored key; APT expects binary OpenPGP
+    # data in a .gpg file, so dearmor it before saving.
+    curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
+        | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
     curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
         | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#' \
         | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list >/dev/null
     sudo apt-get update
     sudo apt-get install -y nvidia-container-toolkit
-    # Register the NVIDIA runtime with Docker and restart it so the
-    # runtime takes effect. Brief interruption if containers are running.
+fi
+# Register the NVIDIA runtime with Docker as a separate step from the
+# toolkit install: the toolkit may already exist (e.g. for containerd, or
+# from a run that failed after installing it) while Docker is newly
+# installed or was never configured, and the later --gpus all probe fails
+# without it. Only restart Docker when the runtime was missing, so reruns
+# do not interrupt running containers.
+if sudo docker info --format '{{json .Runtimes}}' 2>/dev/null | grep -q nvidia; then
+    say "NVIDIA runtime already registered with Docker — skipping."
+else
+    say "Registering the NVIDIA runtime with Docker..."
     sudo nvidia-ctk runtime configure --runtime=docker
     sudo systemctl restart docker || say "Warning: could not restart docker — restart it by hand and re-run this installer."
 fi
