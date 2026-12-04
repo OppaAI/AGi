@@ -1,7 +1,7 @@
 # RustingStrata preset for Swift 1.5 Qwen3.8 27B (UD-IQ3_S Dynamic MTP)
 # v1 winner: ngram-mod d4 n12, vrm512, chunk256, mtp0, short32, kv q8, dev0,1.
-model = "/opt/agi/models/swift-1.5-qwen3.8-27b/Swift-1.5-Qwen3.8-27B-Uncensored-Dynamic-MTP-UD-IQ3_S.gguf"
-mmproj = "/opt/agi/models/swift-1.5-qwen3.8-27b/mmproj-BF16.gguf"
+model = "/home/oppa-ai/Downloads/models/swift-1.5-qwen3.8-27b/Swift-1.5-Qwen3.8-27B-Uncensored-Dynamic-MTP-UD-IQ3_S.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/swift-1.5-qwen3.8-27b/mmproj-BF16.gguf"
 gpu = true
 device = "0,1"
 ctx = 16384

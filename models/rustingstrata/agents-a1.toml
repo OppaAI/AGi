@@ -4,8 +4,8 @@
 # Rejected: chunk4096 (84.9), chunk1024 (88.7), chunk512 (89.9),
 # chunk256+simple (94.1), chunk256+mod (109.6), n6 (99.8), n16 (82.5).
 # VRAM ~11.1 GB total (both GPUs).
-model = "/opt/agi/models/agents-a1/Agents-A1-Q4_K_M.gguf"
-mmproj = "/opt/agi/models/agents-a1/Agents-A1-mmproj.gguf"
+model = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-Q4_K_M.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-mmproj.gguf"
 gpu = true
 device = "0,1"
 ctx = 16384

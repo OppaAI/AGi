@@ -3,7 +3,8 @@
 # 41 blocks (40 + 1 nextn), built-in PLE n-gram table in shard 2, 1M native
 # context, qwen3vl vision (mmproj). Weights are ~33.7 GiB total, so experts
 # spill to CPU on 2x12 GB; expect well below the 35B-A3B Q4 models that fit.
-# Flags below mirror swift-flash-next.toml (same family) until calibrated.
+# Flags are uncalibrated defaults until the Qwen4 sweep runs (blocked on the
+# upstream `qwen4` pre-tokenizer alias).
 model = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/mmproj-BF16.gguf"
 gpu = true
