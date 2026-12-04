@@ -1,0 +1,20 @@
+# RustingStrata preset for Qwen4-35B-A3B (UD-Q4_K_XL, 2 split shards).
+# New candidate; calibration pending. qwen4exp, 256 experts / 8 active,
+# 41 blocks (40 + 1 nextn), built-in PLE n-gram table in shard 2, 1M native
+# context, qwen3vl vision (mmproj). Weights are ~33.7 GiB total, so experts
+# spill to CPU on 2x12 GB; expect well below the 35B-A3B Q4 models that fit.
+# Flags below mirror swift-flash-next.toml (same family) until calibrated.
+model = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+mmproj = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/mmproj-BF16.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "none"
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "qwen4"
+addr = "127.0.0.1:8081"

@@ -28,6 +28,8 @@ LLAMA_PORT="8080"
 
 # RustingStrata (Docker) — the optional second backend on :8081.
 RUSTING_DIR="$HOME/RustingStrata"
+RUSTING_REPO="https://github.com/RustingStudio/RustingStrata.git"
+RUSTING_BRANCH="main"
 RUSTING_NAME="strata"
 RUSTING_IMAGE="rustingstrata"
 RUSTING_PORT="8081"
@@ -62,6 +64,21 @@ git_update() {   # git_update DIR -> pulls, prints old -> new
   git pull --ff-only || return 1
   new=$(git rev-parse --short HEAD)
   if [ "$old" = "$new" ]; then log "already at $new"; else log "$old -> $new"; fi
+}
+
+# git_sync DIR URL BRANCH -> pulls an existing checkout, or clones a shallow
+# one when the build context was removed (e.g. a Docker-only machine where the
+# native checkout is no longer kept). The Dockerfile builds inside the image,
+# so a source-only checkout is all `docker build` needs.
+git_sync() {
+  local dir="$1" url="$2" branch="$3"
+  if [ -d "$dir/.git" ]; then
+    git_update "$dir" || return 1
+    return 0
+  fi
+  [ ! -e "$dir" ] || { warn "$dir exists but is not a Git checkout; move it aside and retry"; return 1; }
+  log "cloning $url -> $dir"
+  git clone --depth 1 --branch "$branch" "$url" "$dir" || return 1
 }
 
 # wait_container_healthy NAME HEALTH_URL TIMEOUT -> 0 when /health answers.
@@ -201,7 +218,7 @@ svc_llama() {
 
 svc_rustingstrata() {
   log "Upgrading RustingStrata (Docker)"
-  git_update "$RUSTING_DIR" || return 1
+  git_sync "$RUSTING_DIR" "$RUSTING_REPO" "$RUSTING_BRANCH" || return 1
   "${DOCKER[@]}" build -t "$RUSTING_IMAGE" "$RUSTING_DIR" || return 1
 
   # Optional backend: no container yet means nothing to recreate — the
