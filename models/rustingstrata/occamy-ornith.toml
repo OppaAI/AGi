@@ -3,11 +3,14 @@
 # spec ngram-mod (n16), vrm 512, dev 0,1, f16 KV, ctx 16384.
 # Winner = 185.4 tok/s decode @8K, ~547 prefill, ~21.2 GB VRAM.
 # Rejected: mtp2 172.3 (close 2nd), kvq8 169.1, spec-none (103.5).
+# 1.5.1 recalibration (queued): single-card ~11 GB footprint (GPU1 idle).
+# The v2 winner above used both cards at ~21 GB; this run keeps the same
+# chunk/spec but targets the smaller footprint.
 # qwen35moe, 256 experts / 8 active.
 model = "/home/oppa-ai/Downloads/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-35b-a3b-mtp-Q4_K_M.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-mmproj-F16.gguf"
 gpu = true
-device = "0,1"
+device = "0"
 ctx = 16384
 chunk = 128
 short = 32

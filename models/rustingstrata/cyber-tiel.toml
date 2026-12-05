@@ -3,12 +3,15 @@
 # spec ngram-mod (n6), vrm 512, dev 0,1, f16 KV, ctx 16384.
 # Winner = 150.5 tok/s decode @8K, ~980 prefill, ~21.7 GB VRAM.
 # Rejected: MTP (mtp1 116.9, mtp2 129.0), spec-none (82.1), kvq8 (126.5).
+# 1.5.1 recalibration (queued): single-card ~11 GB footprint (GPU1 idle).
+# The v2 winner above used both cards at ~21 GB; this run keeps the same
+# chunk/spec but targets the smaller footprint.
 # GGUF metadata names it "Huihui Ornith 1.5 35B A3B Abliterated"
 # (qwen35moe, 256 experts / 8 active).
 model = "/home/oppa-ai/Downloads/models/cyber-tiel-coder-35b-a3b-mtp/Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/cyber-tiel-coder-35b-a3b-mtp/mmproj-BF16.gguf"
 gpu = true
-device = "0,1"
+device = "0"
 ctx = 16384
 chunk = 512
 short = 64
