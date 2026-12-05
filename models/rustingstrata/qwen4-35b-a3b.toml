@@ -1,14 +1,19 @@
 # RustingStrata preset for Qwen4-35B-A3B (UD-Q4_K_XL, 2 split shards).
-# New candidate; calibration pending. qwen4exp, 256 experts / 8 active,
-# 41 blocks (40 + 1 nextn), built-in PLE n-gram table in shard 2, 1M native
-# context, qwen3vl vision (mmproj). Weights are ~33.7 GiB total, so experts
-# spill to CPU on 2x12 GB; expect well below the 35B-A3B Q4 models that fit.
-# Flags are uncalibrated defaults until the Qwen4 sweep runs (blocked on the
-# upstream `qwen4` pre-tokenizer alias).
+# qwen4exp, 256 experts / 8 active, 41 blocks (40 + 1 nextn), built-in PLE
+# n-gram table in shard 2, 1M native context, qwen3vl vision (mmproj).
+# Weights are ~33.7 GiB total, so experts spill to CPU on 2x12 GB. Loads on
+# RustingStrata 1.5.1 (qwen4 pre-tokenizer + template are implemented).
 model = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/mmproj-BF16.gguf"
+# LoRA is deliberately NOT in this preset. At ~4 tok/s decode / ~5 tok/s
+# prefill it makes the sweep impractical, and a full uncensored GGUF is being
+# sourced to compare. 1.5.1 also cannot read this adapter's token_embd entry
+# (lora_a [1, 248320] vs lora_b [1, 2048]); the `-no-token-embd` copy renames
+# those two tensors so the other 121 sites load if the adapter is used manually.
 gpu = true
-device = "0,1"
+# Single card by request: ~11 GB VRAM total (GPU1 idle), rest of the 33.7 GiB
+# spills to CPU. The 2-GPU split used ~22 GB and is not the target footprint.
+device = "0"
 ctx = 16384
 chunk = 256
 short = 32
