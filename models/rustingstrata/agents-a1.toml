@@ -4,6 +4,8 @@
 # Rejected: chunk4096 (84.9), chunk1024 (88.7), chunk512 (89.9),
 # chunk256+simple (94.1), chunk256+mod (109.6), n6 (99.8), n16 (82.5).
 # VRAM ~11.1 GB total (both GPUs).
+# Calibrated 2026-12-05 (recal -151 sweep, applied): winner agents-a1-151-spec-ngram-mod cfg={'chunk': 2048, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 12, 'mtp': 0, 'vram_margin': 512, 'device': '0,1', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
+# Reverted 2026-12-05 to <=11GB baseline (144.77 tg / 2270.3 pp @8K, ~11.5GB GPU0): vrm 6144,6144, kv q8.
 model = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-Q4_K_M.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-mmproj.gguf"
 gpu = true
