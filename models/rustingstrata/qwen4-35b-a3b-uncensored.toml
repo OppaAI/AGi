@@ -5,16 +5,17 @@
 # spills to CPU. Baseline starts at the Qwen4 (censored) sweep leader:
 # chunk 512, ngram-mod n12; the sweep re-tests every stage.
 # Calibrated 2026-12-05 (RustingStrata 1.5.1, single-card ~11GB, mmproj on): winner qwen4-uncensored-vrm512 cfg={'chunk': 256, 'short': 16, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 6, 'mtp': 0, 'vram_margin': 512, 'device': '0', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
+# Calibrated 2026-12-05 (recal -151 sweep): winner qwen4-uncensored-151-spec-ngram-mod cfg={'chunk': 256, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 12, 'mtp': 0, 'vram_margin': 512, 'device': '0,1', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
 model = "/opt/agi/models/qwen4-35b-a3b-uncensored/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf"
 mmproj = "/opt/agi/models/qwen4-35b-a3b-uncensored/mmproj-BF16.gguf"
 gpu = true
-device = "0"
+device = "0,1"
 ctx = 16384
 chunk = 256
-short = 16
+short = 32
 mtp = 0
 spec_type = "ngram-mod"
-spec_ngram_size_n = 6
+spec_ngram_size_n = 12
 thinking_budget = 2048
 vram_margin = 512
 kv = "f16"
