@@ -53,20 +53,20 @@ qtcreator-*
 # Catkin custom files
 CATKIN_IGNORE
 
-# llama.cpp models (large binaries)
+# Model weights (large binaries)
 models/**/*.gguf
 
-# MOSS-Image weights (large binaries)
-/models/mossimage
-/models/ministral3-8b
-/models/inkling-2-mini
-/models/voyage-4-nano
-/models/bonsai-2.5-27b
-/models/occamy-1.0-apex
-/models/occamy-1.0-i1
-/models/agents-a1-35b
-/models/swift-1.5-qwen3.8-27b
-/models/occamy-1.0-miniplus-v2.1
+# Model directories and machine-specific symlinks
+models/agents-a1
+models/inkling-2-mini
+models/ministral3-8b
+models/mossimage
+models/occamy-abl-miniplus-v2.1
+models/occamy-ornith-35b-a3b-mtp
+models/qwen4-35b-a3b-uncensored
+models/smollm2-135m
+models/swift-1.5-qwen3.8-27b
+models/voyage-4-nano
 
 
 # These are separate Project-AGi repositories; commit within each repo.
@@ -87,9 +87,3 @@ models/**/*.gguf
 /console/
 /AIVA/.env
 /AIVA/.venv/
-models/agents-a1
-models/inkling-2-mini-ud-q4kxl
-models/inkling-gsq-rco-iq3s
-models/occamy-abl-miniplus-v2.1
-models/smollm2-135m
-models/occamy-ornith-35b-a3b-mtp
