@@ -13,14 +13,21 @@ mmproj = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/mmproj-BF16.gguf"
 gpu = true
 # Single card by request: ~11 GB VRAM total (GPU1 idle), rest of the 33.7 GiB
 # spills to CPU. The 2-GPU split used ~22 GB and is not the target footprint.
+# Calibrated 2026-12-04 (RustingStrata 1.5.1, no LoRA, mmproj on): chunk 512,
+# short 32, ngram-mod n8, mtp 1, vrm 512, dev 0, q8 KV, ctx 16384.
+# Winner = 70.1 tok/s decode @8K, 455.8 prefill, 11,086 MiB peak VRAM.
+# Baseline was 57.9/283.8. Rejected: chunk128/1024/2048/4096, short16/64,
+# spec none/suffix/ngram-simple/ngram-map-k4v, sp-n6/12/16, mtp2, vrm256/768
+# (all slower at 8K). ctx32768 smoke = 76.5 tok/s @8K (11118 MiB).
 device = "0"
 ctx = 16384
-chunk = 256
+chunk = 512
 short = 32
-mtp = 0
-spec_type = "none"
+mtp = 1
+spec_type = "ngram-mod"
+spec_ngram_size_n = 8
 thinking_budget = 2048
 vram_margin = 512
-kv = "f16"
+kv = "q8"
 alias = "qwen4"
 addr = "127.0.0.1:8081"
