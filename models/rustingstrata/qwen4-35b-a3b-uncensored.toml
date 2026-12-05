@@ -1,0 +1,21 @@
+# RustingStrata preset for Qwen4-35B-A3B Uncensored (AD-Q4_K_M, single shard).
+# qwen4exp, 256 experts / 8 active, 41 blocks (40 + 1 nextn), built-in PLE
+# n-gram table, 1M native context, qwen3vl vision (mmproj).
+# Single 35.9 GiB shard; calibrated on one card at the ~11 GB target, rest
+# spills to CPU. Baseline starts at the Qwen4 (censored) sweep leader:
+# chunk 512, ngram-mod n12; the sweep re-tests every stage.
+model = "/opt/agi/models/qwen4-35b-a3b-uncensored/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf"
+mmproj = "/opt/agi/models/qwen4-35b-a3b-uncensored/mmproj-BF16.gguf"
+gpu = true
+device = "0"
+ctx = 16384
+chunk = 512
+short = 32
+mtp = 0
+spec_type = "ngram-mod"
+spec_ngram_size_n = 12
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "qwen4-uncensored"
+addr = "127.0.0.1:8081"
