@@ -1,0 +1,19 @@
+# RustingStrata preset for Occamy 1.0 Abliterated APEX-I-QUALITY Q6_K.
+# Uncalibrated baseline: single-GPU ~11 GB target (same as occamy-ornith 1.5.1
+# recalibration). Swept by AIVA/calibrate.sh.
+# Calibrated 2026-12-05 (fast/auto sweep): winner occamy-1.0-apex-fast-baseline cfg={'chunk': 256, 'short': 32, 'spec_type': 'ngram-simple', 'spec_ngram_size_n': 12, 'mtp': 0, 'vram_margin': 512, 'device': '0', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
+model = "/home/oppa-ai/Downloads/models/occamy-1.0-abliterated-apex-q6k/occamy-1.0-abliterated-APEX-I-QUALITY-Q6_K.gguf"
+mmproj = "/home/oppa-ai/Downloads/mmproj-occamy-1.0-abliterated-BF16.gguf"
+gpu = true
+device = "0"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "ngram-simple"
+spec_ngram_size_n = 12
+thinking_budget = 2048
+vram_margin = 512
+kv = "f16"
+alias = "occamy-apex"
+addr = "127.0.0.1:8081"

@@ -4,16 +4,17 @@
 # Single 35.9 GiB shard; calibrated on one card at the ~11 GB target, rest
 # spills to CPU. Baseline starts at the Qwen4 (censored) sweep leader:
 # chunk 512, ngram-mod n12; the sweep re-tests every stage.
+# Calibrated 2026-12-05 (RustingStrata 1.5.1, single-card ~11GB, mmproj on): winner qwen4-uncensored-vrm512 cfg={'chunk': 256, 'short': 16, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 6, 'mtp': 0, 'vram_margin': 512, 'device': '0', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
 model = "/opt/agi/models/qwen4-35b-a3b-uncensored/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf"
 mmproj = "/opt/agi/models/qwen4-35b-a3b-uncensored/mmproj-BF16.gguf"
 gpu = true
 device = "0"
 ctx = 16384
-chunk = 512
-short = 32
+chunk = 256
+short = 16
 mtp = 0
 spec_type = "ngram-mod"
-spec_ngram_size_n = 12
+spec_ngram_size_n = 6
 thinking_budget = 2048
 vram_margin = 512
 kv = "f16"
