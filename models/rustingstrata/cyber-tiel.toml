@@ -11,18 +11,19 @@
 # sp-n8/n16, mtp1/mtp2, vrm256/1024, f16 KV (all slower at 8K).
 # GGUF metadata names it "Huihui Ornith 1.5 35B A3B Abliterated"
 # (qwen35moe, 256 experts / 8 active).
+# Pick 2026-12-05 (un-reject trial): chunk4096-q4 101.8/1825/4.5s @11080 dev0; must prove out in Archie/WebGame finals.
 model = "/home/oppa-ai/Downloads/models/cyber-tiel-coder-35b-a3b-mtp/Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/cyber-tiel-coder-35b-a3b-mtp/mmproj-BF16.gguf"
 gpu = true
 device = "0"
 ctx = 16384
-chunk = 128
+chunk = 4096
 short = 32
 mtp = 0
-spec_type = "ngram-mod"
-spec_ngram_size_n = 6
+spec_type = "ngram-simple"
+spec_ngram_size_n = 12
 thinking_budget = 2048
-vram_margin = 768
-kv = "q8"
+vram_margin = 512
+kv = "q4"
 alias = "cyber-tiel"
 addr = "127.0.0.1:8081"

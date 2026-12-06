@@ -3,6 +3,9 @@
 # n-gram table in shard 2, 1M native context, qwen3vl vision (mmproj).
 # Weights are ~33.7 GiB total, so experts spill to CPU on 2x12 GB. Loads on
 # RustingStrata 1.5.1 (qwen4 pre-tokenizer + template are implemented).
+# Calibrated 2026-12-05 (prefill-first rule <=16GB, 1.5.2): winner qwen4-chunk4096-152 cfg={'chunk': 4096, 'short': 32, 'spec_type': 'none', 'spec_ngram_size_n': 12, 'mtp': 0, 'vram_margin': 512, 'device': '0', 'kv': 'f16', 'ctx': 16384, 'prefill_cpu': False}
+# Calibrated 2026-12-05 (prefill-first <=16GB, 1.5.2): winner qwen4-chunk4096-hybrid cfg={'chunk': 4096, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 8, 'mtp': 1, 'vram_margin': 512, 'device': '0', 'kv': 'q8', 'ctx': 16384, 'prefill_cpu': False}
+# KV flipped to q4 2026-12-05 (16K q4 beat q8/f16 on both; 129K/256K validation queued): qwen4-chunk4096-hybrid-kvq4 69.8/1244 @10862
 model = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/qwen4-35b-a3b/mmproj-BF16.gguf"
 # LoRA is deliberately NOT in this preset. At ~4 tok/s decode / ~5 tok/s
@@ -21,13 +24,14 @@ gpu = true
 # (all slower at 8K). ctx32768 smoke = 76.5 tok/s @8K (11118 MiB).
 device = "0"
 ctx = 16384
-chunk = 512
+chunk = 4096
 short = 32
 mtp = 1
 spec_type = "ngram-mod"
 spec_ngram_size_n = 8
 thinking_budget = 2048
 vram_margin = 512
-kv = "q8"
+kv = "q4"
 alias = "qwen4"
 addr = "127.0.0.1:8081"
+prefill_cpu = false

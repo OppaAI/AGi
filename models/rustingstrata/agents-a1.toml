@@ -5,20 +5,26 @@
 # chunk256+simple (94.1), chunk256+mod (109.6), n6 (99.8), n16 (82.5).
 # VRAM ~11.1 GB total (both GPUs).
 # Calibrated 2026-12-05 (recal -151 sweep, applied): winner agents-a1-151-spec-ngram-mod cfg={'chunk': 2048, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 12, 'mtp': 0, 'vram_margin': 512, 'device': '0,1', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
-# Reverted 2026-12-05 to <=11GB baseline (144.77 tg / 2270.3 pp @8K, ~11.5GB GPU0): vrm 6144,6144, kv q8.
+# Reverted 2026-12-05 to <=11GB baseline config (vrm 6144,6144, kv q8).
+# NOTE 2026-12-05: the surviving baseline measurement (Dec-4 partial run,
+# 2/3 ok @8K, 0/3 @2048) is only 84.6 tg / 538 pp @8K — an earlier
+# 144.77/2270 claim for this config is NOT in the surviving data and is
+# withdrawn. Best surviving <=16GB rows are vrm7168/vrm5632/ctx32768
+# below; a fresh constrained sweep is recommended for a trustworthy pick.
+# Pick 2026-12-05 (prefill-first, single-card active): chunk4096-dev0 106/1927/4.3s @11400; q4 long-ctx queued, kv revisited then.
 model = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-Q4_K_M.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-mmproj.gguf"
 gpu = true
-device = "0,1"
+device = "0"
 ctx = 16384
-chunk = 2048
+chunk = 4096
 short = 32
 mtp = 0
-spec_type = "ngram-mod"
+spec_type = "ngram-simple"
 spec_draft_n_max = 8
 spec_ngram_size_n = 12
 thinking_budget = 2048
-vram_margin = "6144,6144"
-kv = "q8"
+vram_margin = 512
+kv = "f16"
 alias = "agents-a1"
 addr = "127.0.0.1:8081"

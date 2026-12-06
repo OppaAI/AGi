@@ -2,12 +2,13 @@
 # Uncalibrated baseline: copied from agents-a1 (Q4_K_M) 1.5.1 recalibration
 # target footprint (~11 GB total on 2 GPUs). Swept by AIVA/calibrate.sh.
 # Calibrated 2026-12-05 (fast/auto sweep): winner agents-a1-apex-loose-mtp2 cfg={'chunk': 2048, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 8, 'mtp': 2, 'vram_margin': 512, 'device': '0,1', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
+# Pick-A 2026-12-05 (prefill-first <=16GB): chunk4096 own-recipe 120.7/1523 @11118 dev0; 129K/256K q4 queued.
 model = "/opt/agi/models/agents-a1-mtp-apex-i-quality/Agents-A1-MTP-APEX-I-Quality.gguf"
 mmproj = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-mmproj.gguf"
 gpu = true
 device = "0,1"
 ctx = 16384
-chunk = 2048
+chunk = 4096
 short = 32
 mtp = 2
 spec_type = "ngram-mod"
