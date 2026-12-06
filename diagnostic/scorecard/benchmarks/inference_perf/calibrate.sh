@@ -3,24 +3,24 @@
 # Protocol: diagnostic/scorecard/benchmarks/inference_perf/CALIBRATION.md
 set -Eeuo pipefail
 
-AIVA_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-AGI_ROOT="$(cd -- "$AIVA_DIR/.." && pwd)"
-SCORECARD_DIR="$AGI_ROOT/diagnostic/scorecard"
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCORECARD_DIR="$(cd -- "$HERE/../.." && pwd)"
+AGI_ROOT="$(cd -- "$SCORECARD_DIR/../.." && pwd)"
 
 usage() {
   cat <<'EOF'
 Usage:
-  AIVA/calibrate.sh --model=<name> [calibrate.py options]
+  benchmarks/inference_perf/calibrate.sh --model=<name> [calibrate.py options]
 
   Runs the full documented sweep (baseline -> chunk -> short -> spec ->
   n-gram -> MTP/draft -> vram -> device -> kv -> ctx) for one preset.
   <name> is the preset stem in AGi/models/rustingstrata/ (e.g. cyber-tiel).
 
   Examples:
-    AIVA/calibrate.sh --model=cyber-tiel
-    AIVA/calibrate.sh --model=caveling-2-mini --no-mtp \
+    benchmarks/inference_perf/calibrate.sh --model=cyber-tiel
+    benchmarks/inference_perf/calibrate.sh --model=caveling-2-mini --no-mtp \
         --draft-model /home/oppa-ai/Downloads/models/caveling-gsq-iq3s/dspark-Inkling-2-Mini-Q8_0.gguf
-    AIVA/calibrate.sh --model=occamy-ornith --dry-run
+    benchmarks/inference_perf/calibrate.sh --model=occamy-ornith --dry-run
 
   Resume is automatic: finished labels are skipped, so re-running the same
   command continues after a crash. Presets are NOT modified; the winner is
