@@ -83,7 +83,7 @@ separate work.
 Scorecard-only settings stay in Scorecard rather than AIVA's runtime
 environment. AuRoRA keeps its own separate configuration.
 
-Run the Scorecard launcher from any working directory with `diagnostic/scorecard/scorecard.sh`;
+Run the Scorecard launcher from any working directory with `AIVA/scorecard.sh`;
 it forwards arguments to `diagnostic/scorecard/launch.sh`.
 
 The current Console Settings page is **read-only** for runtime values. Its theme
