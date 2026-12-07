@@ -241,9 +241,10 @@ svc_rustingstrata() {
     old_cmd=(serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8081)
   fi
 
-  # The repo presets mount where --preset points; the real weight dirs
-  # mount at their own paths (the checkout's models/ entries are symlinks
-  # there, and mounting them over /opt/agi/models would shadow the real
+  # The repo presets mount where --preset points; presets reference weights
+  # via the checkout's models/ symlinks (/home/oppa-ai/AGi/models/<dir>/...),
+  # so that tree mounts at its host path plus the real weight dirs behind
+  # the links (mounting the links over /opt/agi/models would shadow the real
   # weights or loop). /cache holds calibration and compiled kernels.
   # --restart no keeps the GPUs free between sessions.
   local was_running=false
@@ -251,6 +252,7 @@ svc_rustingstrata() {
     was_running=true
   fi
   local strata_mounts=(-v "$AGI_ROOT_DIR/models/rustingstrata:/opt/agi/models/rustingstrata"
+                       -v "$AGI_ROOT_DIR/models:/home/oppa-ai/AGi/models"
                        -v "${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata:/cache")
   if [ -d /opt/agi/models ]; then strata_mounts+=(-v /opt/agi/models:/opt/agi/models); fi
   if [ -d "$HOME/Downloads/models" ]; then strata_mounts+=(-v "$HOME/Downloads/models:/home/oppa-ai/Downloads/models"); fi

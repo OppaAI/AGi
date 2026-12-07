@@ -207,19 +207,20 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
     "${DOCKER[@]}" stop aiva-brain >/dev/null
   fi
   # RustingStrata: image built, container not started (optional backend).
-  # Its presets list model paths as /opt/agi/models/..., so that is the
-  # mount target; the preset's own addr is overridden to 0.0.0.0:8081
+  # Presets list model paths via the checkout's models/ symlinks
+  # (/home/oppa-ai/AGi/models/<dir>/...), so that tree is mounted at its
+  # host path; the preset's own addr is overridden to 0.0.0.0:8081
   # (a container's 127.0.0.1 is unreachable from the host). /cache holds
   # the calibration and compiled kernels — without the mount every new
   # container starts uncalibrated. The repo presets live in
   # models/rustingstrata/, so that dir is mounted where the --preset path
   # points; /opt/agi/models and ~/Downloads/models carry the real weights
-  # (the checkout's models/ entries are symlinks there).
+  # behind the checkout's models/ symlinks.
   STRATA_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata"
   mkdir -p "$STRATA_CACHE_DIR"
   printf 'RustingStrata image built (not started — it is the optional second backend).\n'
-  printf 'Start it with: %s run -d --name strata --gpus all --restart no -p 127.0.0.1:8081:8081 -v %s/rustingstrata:/opt/agi/models/rustingstrata -v /opt/agi/models:/opt/agi/models -v %s/Downloads/models:/home/oppa-ai/Downloads/models -v %s:/cache -e XDG_CACHE_HOME=/cache rustingstrata serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8081\n' \
-    "${DOCKER[*]}" "$MODELS_HOST_DIR" "$HOME" "$STRATA_CACHE_DIR"
+  printf 'Start it with: %s run -d --name strata --gpus all --restart no -p 127.0.0.1:8081:8081 -v %s/rustingstrata:/opt/agi/models/rustingstrata -v %s:/home/oppa-ai/AGi/models -v /opt/agi/models:/opt/agi/models -v %s/Downloads/models:/home/oppa-ai/Downloads/models -v %s:/cache -e XDG_CACHE_HOME=/cache rustingstrata serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8081\n' \
+    "${DOCKER[*]}" "$MODELS_HOST_DIR" "$MODELS_HOST_DIR" "$HOME" "$STRATA_CACHE_DIR"
 else
   printf 'Skipping LLM backends (AIVA_SKIP_LLM=1); AIVA will have no local LLM until the llama.cpp and RustingStrata containers are up.\n'
 fi
