@@ -10,8 +10,8 @@
 # Weights live under ~/Downloads/models (moved back from /opt).
 # Calibrated 2026-12-05 (recal -151 sweep, applied): winner occamy-ornith-151-baseline cfg={'chunk': 256, 'short': 32, 'spec_type': 'ngram-simple', 'spec_ngram_size_n': 12, 'mtp': 0, 'vram_margin': 512, 'device': '0', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
 # Pick-B 2026-12-05 (prefill-first, single-card): chunk4096 105/1892/4.3s @11382 (1.5.2 confirm); q4 long-ctx queued.
-model = "/home/oppa-ai/Downloads/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-35b-a3b-mtp-Q4_K_M.gguf"
-mmproj = "/home/oppa-ai/Downloads/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-mmproj-F16.gguf"
+model = "/home/oppa-ai/AGi/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-35b-a3b-mtp-Q4_K_M.gguf"
+mmproj = "/home/oppa-ai/AGi/models/occamy-ornith-35b-a3b-mtp/occamy-ornith-mmproj-F16.gguf"
 gpu = true
 device = "0"
 ctx = 16384

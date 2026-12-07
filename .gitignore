@@ -69,6 +69,11 @@ models/swift-1.5-qwen3.8-27b
 models/voyage-4-nano
 models/qwen4-35b-udq4kxl
 models/qwen4-35b-gsq-iq3xxs
+models/agents-a1-mtp-apex-i-quality
+models/caveling-gsq-iq3s
+models/cyber-tiel-coder-35b-a3b-mtp
+models/occamy-1.0-abliterated-apex-q6k
+
 
 
 # These are separate Project-AGi repositories; commit within each repo.
@@ -89,4 +94,3 @@ models/qwen4-35b-gsq-iq3xxs
 /console/
 /AIVA/.env
 /AIVA/.venv/
-

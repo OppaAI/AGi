@@ -6,8 +6,8 @@
 # Calibrated 2026-12-05 (prefill-first rule <=16GB, 1.5.2): winner qwen4-chunk4096-152 cfg={'chunk': 4096, 'short': 32, 'spec_type': 'none', 'spec_ngram_size_n': 12, 'mtp': 0, 'vram_margin': 512, 'device': '0', 'kv': 'f16', 'ctx': 16384, 'prefill_cpu': False}
 # Calibrated 2026-12-05 (prefill-first <=16GB, 1.5.2): winner qwen4-chunk4096-hybrid cfg={'chunk': 4096, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 8, 'mtp': 1, 'vram_margin': 512, 'device': '0', 'kv': 'q8', 'ctx': 16384, 'prefill_cpu': False}
 # KV flipped to q4 2026-12-05 (16K q4 beat q8/f16 on both; 129K/256K validation queued): qwen4-chunk4096-hybrid-kvq4 69.8/1244 @10862
-model = "/opt/agi/models/qwen4-35b-udq4kxl/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf"
-mmproj = "/opt/agi/models/qwen4-35b-udq4kxl/mmproj-BF16.gguf"
+model = "/home/oppa-ai/AGi/models/qwen4-35b-udq4kxl/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf"
+mmproj = "/home/oppa-ai/AGi/models/qwen4-35b-udq4kxl/mmproj-BF16.gguf"
 # LoRA is deliberately NOT in this preset. At ~4 tok/s decode / ~5 tok/s
 # prefill it makes the sweep impractical, and a full uncensored GGUF is being
 # sourced to compare. 1.5.1 also cannot read this adapter's token_embd entry

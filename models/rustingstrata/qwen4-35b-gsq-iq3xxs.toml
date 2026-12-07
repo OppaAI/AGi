@@ -1,0 +1,20 @@
+# RustingStrata preset for Qwen4-35B-A3B GSQ-RCO IQ3_XXS (Abiray uncensored abliterated)
+# Base: ISTA-DASLab GSQ-RCO + ablit delta; 2-split GGUF (00001 weights + 00002 ngram Q8_0).
+# Calibration: PENDING (this preset is the pre-calibration baseline).
+model = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/Qwen4-35B-A3B-Uncensored-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+mmproj = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf"
+gpu = true
+# Single card target (~11GB class, 1x3060 12GB), match udq4kxl calibration envelope.
+device = "0"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "ngram-simple"
+spec_ngram_size_n = 12
+thinking_budget = 2048
+vram_margin = 512
+kv = "q4"
+alias = "qwen4-gsq-iq3xxs"
+addr = "127.0.0.1:8081"
+prefill_cpu = false

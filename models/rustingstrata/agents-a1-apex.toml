@@ -4,8 +4,8 @@
 # Calibrated 2026-12-05 (fast/auto sweep): winner agents-a1-apex-loose-mtp2 cfg={'chunk': 2048, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 8, 'mtp': 2, 'vram_margin': 512, 'device': '0,1', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
 # Pick-A 2026-12-05 (prefill-first <=16GB): chunk4096 own-recipe 120.7/1523 @11118 dev0; 129K/256K q4 queued.
 # Weights moved to ~/Downloads/models (2026-12-06) to relieve /opt.
-model = "/home/oppa-ai/Downloads/models/agents-a1-mtp-apex-i-quality/Agents-A1-MTP-APEX-I-Quality.gguf"
-mmproj = "/home/oppa-ai/Downloads/models/agents-a1-mtp-apex-i-quality/mmproj-Agents-A1-Uncensored-MTP-BF16.gguf"
+model = "/home/oppa-ai/AGi/models/agents-a1-mtp-apex-i-quality/Agents-A1-MTP-APEX-I-Quality.gguf"
+mmproj = "/home/oppa-ai/AGi/models/agents-a1-mtp-apex-i-quality/mmproj-Agents-A1-Uncensored-MTP-BF16.gguf"
 gpu = true
 device = "0,1"
 ctx = 16384

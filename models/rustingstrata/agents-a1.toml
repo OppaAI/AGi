@@ -12,8 +12,8 @@
 # withdrawn. Best surviving <=16GB rows are vrm7168/vrm5632/ctx32768
 # below; a fresh constrained sweep is recommended for a trustworthy pick.
 # Pick 2026-12-05 (prefill-first, single-card active): chunk4096-dev0 106/1927/4.3s @11400; q4 long-ctx queued, kv revisited then.
-model = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-Q4_K_M.gguf"
-mmproj = "/home/oppa-ai/Downloads/models/agents-a1/Agents-A1-mmproj.gguf"
+model = "/home/oppa-ai/AGi/models/agents-a1/Agents-A1-Q4_K_M.gguf"
+mmproj = "/home/oppa-ai/AGi/models/agents-a1/Agents-A1-mmproj.gguf"
 gpu = true
 device = "0"
 ctx = 16384
