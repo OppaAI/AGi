@@ -67,6 +67,8 @@ models/qwen4-35b-a3b-uncensored
 models/smollm2-135m
 models/swift-1.5-qwen3.8-27b
 models/voyage-4-nano
+models/qwen4-35b-udq4kxl
+models/qwen4-35b-gsq-iq3xxs
 
 
 # These are separate Project-AGi repositories; commit within each repo.
@@ -87,3 +89,4 @@ models/voyage-4-nano
 /console/
 /AIVA/.env
 /AIVA/.venv/
+
