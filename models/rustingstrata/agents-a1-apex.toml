@@ -1,11 +1,10 @@
-# RustingStrata preset for Agents-A1 MTP APEX-I-Quality (GGUF).
-# Uncalibrated baseline: copied from agents-a1 (Q4_K_M) 1.5.1 recalibration
-# target footprint (~11 GB total on 2 GPUs). Swept by AIVA/calibrate.sh.
-# Calibrated 2026-12-05 (fast/auto sweep): winner agents-a1-apex-loose-mtp2 cfg={'chunk': 2048, 'short': 32, 'spec_type': 'ngram-mod', 'spec_ngram_size_n': 8, 'mtp': 2, 'vram_margin': 512, 'device': '0,1', 'kv': 'f16', 'ctx': 16384, 'draft_model': None}
-# Pick-A 2026-12-05 (prefill-first <=16GB): chunk4096 own-recipe 120.7/1523 @11118 dev0; 129K/256K q4 queued.
-# Weights moved to ~/Downloads/models (2026-12-06) to relieve /opt.
+# RustingStrata preset for Agents-A1 Uncensored MTP APEX-I (SC117, GGUF).
 # 2026-12-06: swapped in the CORRECT uncensored SC117 weights (previous file
 # was the censored "Agents A1" official build). Single-card (~11GB) class.
+# 2026-12-08: recalibrated on RustingStrata 1.8.1 (uncensored weights,
+# label-prefix agents-a1-apex-unc, dev0, 8K x2, warmup 0). Winner:
+# chunk=512 short=32 spec=ngram-mod n=12 mtp=2 vrm=256 dev=0 kv=f16 ctx=16k
+# (median@8192 89.56 tok/s; vrm128 OOM; kvq8 88.90 < f16). Preset updated by
 model = "/home/oppa-ai/AGi/models/agents-a1-mtp-apex-i-quality/Agents-A1-Uncensored-MTP-APEX-I-Quality.gguf"
 mmproj = "/home/oppa-ai/AGi/models/agents-a1-mtp-apex-i-quality/mmproj-Agents-A1-Uncensored-MTP-BF16.gguf"
 gpu = true
