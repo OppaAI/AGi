@@ -1,0 +1,26 @@
+# RustingStrata preset for Qwen4-35B-A3B GSQ-RCO IQ3_XXS (SC117 abliterated, Dec 7 MTP update).
+# Shim: SC117 shipped shard 1 only (no shard 2 / no mmproj); shard 2 is the
+# Abiray n-gram table (per_layer_token_embd, PLE) symlinked as the matching
+# `-00002-of-00002.gguf` sibling, and the Abiray BF16 mmproj is reused.
+# Split layout checked: both shards agree on split.count=2 / split.tensors.count=912,
+# shard 1 has 911 tensors + nextn layer, shard 2 is the single PLE tensor
+# [128 x 160003584] matching qwen4exp.ple.* in shard 1.
+# Starting point = Abiray 1.8.1 winner (2026-12-08):
+#   chunk2048 / short16 / ngram-mod n16 / mtp1 / vrm512 / kvq4 / dev0.
+# Recalibration pending on the SC117 shard 1 (MTP 1/2 + related knobs).
+model = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
+mmproj = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf"
+gpu = true
+device = "0"
+ctx = 16384
+chunk = 2048
+short = 16
+mtp = 1
+spec_type = "ngram-mod"
+spec_ngram_size_n = 16
+thinking_budget = 2048
+vram_margin = 512
+kv = "q4"
+alias = "qwen4-gsq-iq3xxs-sc117"
+addr = "127.0.0.1:8081"
+prefill_cpu = false
