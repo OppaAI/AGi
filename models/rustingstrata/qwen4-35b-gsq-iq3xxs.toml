@@ -1,25 +1,23 @@
-# RustingStrata preset for Qwen4-35B-A3B GSQ-RCO IQ3_XXS (Abiray uncensored abliterated)
-# Base: ISTA-DASLab GSQ-RCO + ablit delta; 2-split GGUF (00001 weights + 00002 ngram Q8_0).
-# Calibrated 2026-12-06 (RustingStrata 1.6.1, single-card dev0, kv q4):
-# TTFT-first lock: chunk4096/short16/ngram-mod-n6/mtp0/vrm512 — 76.0 dec /
-# 1543 prefill / 5.33s TTFT @8192 (decode-winner chunk128 hit 93.2 but lost
-# prefill/TTFT: 592/13.9s; user priority is TTFT+prefill over decode).
-# (chunk4096 76.0 > 256/512/1024/2048 at same spec family; short16 76.3;
-# ngram-mod 86.9; sp-n6 92.4; mtp1/mtp2 90.0/90.1 rejected outright;
-# vrm128/256 85.7/89.0 rejected; kvq8 92.3 rejected). Longctx c4096: 129k
-# 76.4/748.6/172.7s; 256k 61.4/486.6/530.8s — beats udq4kxl on all metrics
-# at both lengths (~11GB 1 GPU).
-model = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/Qwen4-35B-A3B-Uncensored-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+# RustingStrata preset for Qwen4-35B-A3B GSQ-RCO IQ3_XXS (SC117 abliterated shard 1)
+# SC117 shard 1 carries the Dec-7 MTP update. SC117 shipped no shard 2 and no
+# mmproj, so shard 2 is the Abiray n-gram table (per_layer_token_embd, PLE)
+# symlinked as the matching `-00002-of-00002.gguf` sibling and the Abiray BF16
+# mmproj is reused. Split metadata/tensor layout checked before load.
+# Recalibrated 2026-12-09 (RustingStrata 1.8.1, single-card dev0):
+#   {"chunk": 2048, "ctx": 16384, "device": "0", "kv": "q4", "mtp": 1, "short": 16, "spec_ngram_size_n": 16, "spec_type": "ngram-map-k4v", "vram_margin": 512}
+# Winner probe: sc117-8k-spec-k4v 8K {'decode': 85.73164222593383, 'prefill': 1377.1566759570264, 'ttft_s': 5.965633449000961, 'ok': 2, 'fail': 0}
+# MTP 2 and ngram-mod n12 both improved on the old Abiray winner; see
+# inference_perf/RESULTS.md for the full matrix.
+model = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
 mmproj = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf"
 gpu = true
-# Single card target (~11GB class, 1x3060 12GB), match udq4kxl calibration envelope.
 device = "0"
 ctx = 16384
-chunk = 4096
+chunk = 2048
 short = 16
-mtp = 0
-spec_type = "ngram-mod"
-spec_ngram_size_n = 6
+mtp = 1
+spec_type = "ngram-map-k4v"
+spec_ngram_size_n = 16
 thinking_budget = 2048
 vram_margin = 512
 kv = "q4"
