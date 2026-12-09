@@ -4,8 +4,8 @@
 # symlinked as the matching `-00002-of-00002.gguf` sibling and the Abiray BF16
 # mmproj is reused. Split metadata/tensor layout checked before load.
 # Recalibrated 2026-12-09 (RustingStrata 1.8.1, single-card dev0):
-#   {"chunk": 2048, "ctx": 16384, "device": "0", "kv": "q4", "mtp": 1, "short": 16, "spec_ngram_size_n": 16, "spec_type": "ngram-map-k4v", "vram_margin": 512}
-# Winner probe: sc117-8k-spec-k4v 8K {'decode': 85.73164222593383, 'prefill': 1377.1566759570264, 'ttft_s': 5.965633449000961, 'ok': 2, 'fail': 0}
+#   {"chunk": 2048, "ctx": 16384, "device": "0", "kv": "q4", "mtp": 1, "short": 16, "spec_ngram_size_n": 12, "spec_type": "ngram-map-k4v", "vram_margin": 512}
+# Winner probe: sc117-128kq4-k4v-mtp1-n12-c2048 128K q4 {"decode": 74.42689799280753, "prefill": 733.0779330690382, "ttft_s": 176.25385856200228, "ok": 1, "fail": 0}
 # MTP 2 and ngram-mod n12 both improved on the old Abiray winner; see
 # inference_perf/RESULTS.md for the full matrix.
 model = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
@@ -17,7 +17,7 @@ chunk = 2048
 short = 16
 mtp = 1
 spec_type = "ngram-map-k4v"
-spec_ngram_size_n = 16
+spec_ngram_size_n = 12
 thinking_budget = 2048
 vram_margin = 512
 kv = "q4"
