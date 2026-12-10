@@ -82,8 +82,7 @@ multimodal experiments rather than being preloaded by the AIVA router:
 | `Inkling-2-Mini-AD-Q4_K.gguf` | Multimodal model; vision projector installed |
 
 MOSS is an optional raster-painting sidecar, separate from the GGUF chat
-roster. Model files live under `./models`; the corresponding checkout
-links are under `models/`.
+roster. Model files live under local directory `./models`.
 ---
  
 ## Shared Components
