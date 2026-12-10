@@ -11,8 +11,8 @@ Developer tool — two modes:
                                No TIC/TOC dependency — pure cognitive pipeline test.
 
     python3 cli.py --relay   — Relay mode (Option B)
-                               Routes through TIC websocket (port 8764) and
-                               TOC websocket (port 8765).
+                               Routes through TIC websocket (port 8850) and
+                               TOC websocket (port 8851).
                                Full stack integration test — verifies TIC/TOC
                                are alive, normalizing, and routing correctly.
 
@@ -21,8 +21,8 @@ Topics (direct mode):
     Sub: TMS.TEXT_RESPONSE_GATEWAY   (std_msgs/String) — CRS JSON direct from CNC
 
 Websockets (relay mode):
-    TX:  ws://localhost:8764  — TIC input websocket
-    RX:  ws://localhost:8765  — TOC output websocket
+    TX:  ws://localhost:8850  — TIC input websocket
+    RX:  ws://localhost:8851  — TOC output websocket
 """
 
 import argparse                                  # --relay flag parsing
@@ -67,8 +67,8 @@ TOPIC_INPUT    = TMS.TEXT_STIMULUS_GATEWAY        # publish SSS direct to CNC
 TOPIC_RESPONSE = TMS.TEXT_RESPONSE_GATEWAY          # subscribe CRS direct from CNC
 
 # ── Relay mode websocket ports ─────────────────────────────────────────────────
-WS_TIC = f"ws://localhost:{TMS.WS_PORT}"         # TIC input websocket
-WS_TOC = f"ws://localhost:{TMS.WS_OUTPUT_PORT}"  # TOC output websocket
+WS_TIC = f"ws://localhost:{TMS.TELORECEPTOR_PORTAL}"         # TIC input websocket
+WS_TOC = f"ws://localhost:{TMS.TELEEFFECTOR_PORTAL}"  # TOC output websocket
 
 # If no trailing arrives within this many seconds, auto-unlock the prompt
 STREAM_TIMEOUT_SEC = 15.0
@@ -385,7 +385,7 @@ async def relay_loop() -> None:
 
     except OSError as e:
         print(f"{RED}[relay] connection failed: {e}{RESET}")
-        print(f"{GREY}Are TIC (:{TMS.WS_PORT}) and TOC (:{TMS.WS_OUTPUT_PORT}) running?{RESET}\n")
+        print(f"{GREY}Are TIC (:{TMS.TELORECEPTOR_PORTAL}) and TOC (:{TMS.TELEEFFECTOR_PORTAL}) running?{RESET}\n")
 
 
 def run_relay_mode() -> None:
