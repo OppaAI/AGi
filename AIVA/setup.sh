@@ -225,5 +225,12 @@ else
   printf 'Skipping LLM backends (AIVA_SKIP_LLM=1); AIVA will have no local LLM until the llama.cpp and RustingStrata containers are up.\n'
 fi
 
+# MossInfer painting sidecar (native tarball, no Docker image): install
+# or upgrade via upgrade.sh, which deletes previous versions. Weights
+# are separate (~/AGi/models/mossimage); skip with AIVA_SKIP_MOSS=1.
+if [[ "${AIVA_SKIP_MOSS:-0}" != "1" ]]; then
+  "$SCRIPT_DIR/upgrade.sh" mossinfer || printf 'MossInfer install failed; painting unavailable until AIVA/upgrade.sh mossinfer succeeds.\n'
+fi
+
 printf '\nAIVA setup completed. Start with: %q\n' "$SCRIPT_DIR/launch.sh"
 printf 'Component branch: %s (existing checkouts were left unchanged).\n' "$AGI_BRANCH"

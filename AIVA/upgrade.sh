@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# upgrade.sh (AIVA) - SearXNG, llama.cpp and RustingStrata, all in Docker
-# Usage: ./upgrade.sh [all|searxng|llama|rustingstrata]   (default: all)
+# upgrade.sh (AIVA) - SearXNG, llama.cpp, RustingStrata (Docker) + MossInfer (native)
+# Usage: ./upgrade.sh [all|searxng|llama|rustingstrata|mossinfer]   (default: all)
+# Old versions are removed after a successful upgrade (disk space): old
+# *-old containers, superseded images, dangling images and build cache;
+# volumes and intentionally stopped containers are never touched.
 #
 # llama.cpp: pulls the official server image and recreates the aiva-brain
 # container (the router on :9931) when a newer image exists. RustingStrata:
@@ -39,15 +42,29 @@ RUSTING_PORT="8080"
 # Model loads at startup can take a while; launch.sh waits 240s for the
 # same endpoint, so this matches it.
 HEALTH_TIMEOUT="${AIVA_HEALTH_TIMEOUT:-240}"
+
+# MossInfer (native release tarball; no official Docker image) — the
+# MOSS-Image painting sidecar (moss-server) used by Project-AGi/imaging.
+# Installed under ~/mossinfer/, with ~/mossinfer/current pointing at the
+# live version; previous mossinfer-* dirs are deleted after a verified
+# install. Point imaging at it with
+# MOSS_PAINT_SERVER_BIN=$HOME/mossinfer/current/bin/moss-server
+MOSSINFER_DIR="$HOME/mossinfer"
+MOSSINFER_REPO="AIGCPP/mossimage.cpp"
 # --------------------------------------
 
 # Docker group membership only applies on the next login, so fall back to
 # sudo for this run when plain docker is not yet usable.
+case "${1:-all}" in
+  all|searxng|llama|rustingstrata|mossinfer) ;;
+  *) echo "Usage: $0 [all|searxng|llama|rustingstrata|mossinfer]" >&2; exit 1 ;;
+esac
+DOCKER=()
 if docker info >/dev/null 2>&1; then
   DOCKER=(docker)
 elif sudo docker info >/dev/null 2>&1; then
   DOCKER=(sudo docker)
-else
+elif [ "${1:-all}" != "mossinfer" ]; then
   echo -e "\033[1;31m[error]\033[0m Docker is missing or not running. Install Docker and the NVIDIA Container Toolkit first (AIVA/install.sh does this)." >&2
   exit 1
 fi
@@ -114,15 +131,34 @@ rollback_container() {
   "${DOCKER[@]}" start "$name" >/dev/null
 }
 
+# cleanup_docker [OLD_IMAGE_ID] -> reclaim disk after a successful
+# upgrade: remove leftover *-old containers, the superseded image,
+# dangling images and build cache. Never volumes, never other stopped
+# containers (aiva-brain/strata are intentionally stopped between runs).
+cleanup_docker() {
+  local old_image="${1:-}" name
+  [ "${#DOCKER[@]}" -gt 0 ] || return 0
+  for name in "$SEARXNG_NAME-old" "$LLAMA_NAME-old" "$RUSTING_NAME-old"; do
+    if "${DOCKER[@]}" inspect "$name" >/dev/null 2>&1; then
+      log "Removing old container $name"
+      "${DOCKER[@]}" rm -f "$name" >/dev/null || true
+    fi
+  done
+  if [ -n "$old_image" ]; then
+    "${DOCKER[@]}" image rm "$old_image" >/dev/null 2>&1 || true
+  fi
+  "${DOCKER[@]}" image prune -f >/dev/null 2>&1 || true
+  "${DOCKER[@]}" builder prune -f >/dev/null 2>&1 || true
+}
+
 svc_searxng() {
   log "Upgrading SearXNG (Docker)"
   "${DOCKER[@]}" inspect "$SEARXNG_NAME" >/dev/null 2>&1 || { warn "container '$SEARXNG_NAME' not found"; return 1; }
-  "${DOCKER[@]}" pull "$SEARXNG_IMAGE" || return 1
-
   local current latest
   current=$("${DOCKER[@]}" inspect -f '{{.Image}}' "$SEARXNG_NAME")
+  "${DOCKER[@]}" pull "$SEARXNG_IMAGE" || return 1
   latest=$("${DOCKER[@]}" image inspect -f '{{.Id}}' "$SEARXNG_IMAGE")
-  if [ "$current" = "$latest" ]; then log "already on the latest image"; return 0; fi
+  if [ "$current" = "$latest" ]; then log "already on the latest image"; cleanup_docker; return 0; fi
 
   # reattach the existing volumes (keeps settings.yml)
   local mount_args=() m
@@ -144,8 +180,9 @@ svc_searxng() {
   done
 
   if $ok; then
-    log "SearXNG is healthy, removing old container"
+    log "SearXNG is healthy, removing old container and image"
     "${DOCKER[@]}" rm "$SEARXNG_NAME-old" >/dev/null
+    cleanup_docker "$current"
   else
     warn "SearXNG not healthy, rolling back"
     "${DOCKER[@]}" logs --tail 30 "$SEARXNG_NAME" || true
@@ -159,12 +196,11 @@ svc_searxng() {
 svc_llama() {
   log "Upgrading llama.cpp (Docker)"
   "${DOCKER[@]}" inspect "$LLAMA_NAME" >/dev/null 2>&1 || { warn "container '$LLAMA_NAME' not found — run AIVA/setup.sh first"; return 1; }
-  "${DOCKER[@]}" pull "$LLAMA_IMAGE" || return 1
-
   local current latest
   current=$("${DOCKER[@]}" inspect -f '{{.Image}}' "$LLAMA_NAME")
+  "${DOCKER[@]}" pull "$LLAMA_IMAGE" || return 1
   latest=$("${DOCKER[@]}" image inspect -f '{{.Id}}' "$LLAMA_IMAGE")
-  if [ "$current" = "$latest" ]; then log "already on the latest image"; return 0; fi
+  if [ "$current" = "$latest" ]; then log "already on the latest image"; cleanup_docker; return 0; fi
 
   # The router preset lists model paths as absolute host paths
   # (/home/oppa-ai/AGi/models/...), so the models dir is mounted to that
@@ -198,8 +234,9 @@ svc_llama() {
     --reasoning-effort medium --port 8080 >/dev/null
 
   if wait_container_healthy "$LLAMA_NAME" "http://127.0.0.1:$LLAMA_PORT/health" "$HEALTH_TIMEOUT"; then
-    log "llama.cpp is healthy, removing old container"
+    log "llama.cpp is healthy, removing old container and image"
     "${DOCKER[@]}" rm "$LLAMA_NAME-old" >/dev/null
+    cleanup_docker "$current"
   else
     # Only roll back when the rename actually happened; otherwise the
     # original is untouched (still stopped) and there is nothing to restore.
@@ -219,17 +256,19 @@ svc_llama() {
 
 svc_rustingstrata() {
   log "Upgrading RustingStrata (Docker)"
+  local old_image=""
+  old_image=$("${DOCKER[@]}" image inspect -f '{{.Id}}' "$RUSTING_IMAGE" 2>/dev/null || true)
   git_sync "$RUSTING_DIR" "$RUSTING_REPO" "$RUSTING_BRANCH" || return 1
   "${DOCKER[@]}" build -t "$RUSTING_IMAGE" "$RUSTING_DIR" || return 1
 
   # Optional backend: no container yet means nothing to recreate — the
   # image is built and ready; start it with the command setup.sh prints.
-  "${DOCKER[@]}" inspect "$RUSTING_NAME" >/dev/null 2>&1 || { log "image built; no '$RUSTING_NAME' container to recreate (start it with the command AIVA/setup.sh prints)"; return 0; }
+  "${DOCKER[@]}" inspect "$RUSTING_NAME" >/dev/null 2>&1 || { log "image built; no '$RUSTING_NAME' container to recreate (start it with the command AIVA/setup.sh prints)"; cleanup_docker "$old_image"; return 0; }
 
   local current latest
   current=$("${DOCKER[@]}" inspect -f '{{.Image}}' "$RUSTING_NAME")
   latest=$("${DOCKER[@]}" image inspect -f '{{.Id}}' "$RUSTING_IMAGE")
-  if [ "$current" = "$latest" ]; then log "already on the latest image"; return 0; fi
+  if [ "$current" = "$latest" ]; then log "already on the latest image"; cleanup_docker "$old_image"; return 0; fi
 
   # Replay the old container's serve command (it carries the preset the
   # user chose); fall back to the default preset when it has none.
@@ -282,8 +321,9 @@ svc_rustingstrata() {
     "$RUSTING_IMAGE" "${old_cmd[@]}" >/dev/null
 
   if wait_container_healthy "$RUSTING_NAME" "http://127.0.0.1:$RUSTING_PORT/health" "$HEALTH_TIMEOUT"; then
-    log "RustingStrata is healthy, removing old container"
+    log "RustingStrata is healthy, removing old container and image"
     "${DOCKER[@]}" rm "$RUSTING_NAME-old" >/dev/null
+    cleanup_docker "$current"
   else
     # Only roll back when the rename actually happened; otherwise the
     # original is untouched (still stopped) and there is nothing to restore.
@@ -301,18 +341,78 @@ svc_rustingstrata() {
   fi
 }
 
+svc_mossinfer() {
+  log "Upgrading MossInfer (native tarball; no official Docker image)"
+  command -v curl >/dev/null || { warn "curl not found"; return 1; }
+  command -v tar >/dev/null || { warn "tar not found"; return 1; }
+  mkdir -p "$MOSSINFER_DIR" || return 1
+
+  # Latest release asset: linux cu13 x86_64. Prefer the small
+  # system-cuda package when CUDA 13 runtime libs are present (the full
+  # package bundles ~360MB of CUDA libs); fall back to the full package.
+  local variant="linux-cu13-x86_64"
+  if ldconfig -p 2>/dev/null | grep -q 'libcudart\.so\.13'; then
+    variant="linux-cu13-x86_64-system-cuda"
+  fi
+  local api="https://api.github.com/repos/$MOSSINFER_REPO/releases/latest"
+  local urls asset_url sums_url asset
+  urls=$(curl -fsSL "$api" | grep -o '"browser_download_url": *"[^"]*"' | cut -d'"' -f4) || return 1
+  asset_url=$(printf '%s\n' "$urls" | grep -E "mossinfer-[0-9.]+-$variant\.tar\.gz$" | head -n 1)
+  sums_url=$(printf '%s\n' "$urls" | grep -E '/SHA256SUMS$' | head -n 1)
+  [ -n "$asset_url" ] || { warn "no $variant tarball in latest MossInfer release"; return 1; }
+  asset="$(basename "$asset_url")"
+  local dest_dir="${asset%.tar.gz}"
+  if [ -x "$MOSSINFER_DIR/$dest_dir/bin/moss-server" ]; then
+    log "already on $dest_dir"
+    ln -sfn "$dest_dir" "$MOSSINFER_DIR/current"
+  else
+    local tmp
+    tmp=$(mktemp -d) || return 1
+    log "Downloading $asset"
+    if ! curl -fL --progress-bar -o "$tmp/$asset" "$asset_url"; then
+      rm -rf "$tmp"; return 1
+    fi
+    if [ -n "$sums_url" ] && curl -fsSL -o "$tmp/SHA256SUMS" "$sums_url"; then
+      (cd "$tmp" && grep " $asset\$" SHA256SUMS | sha256sum -c -) || { warn "checksum mismatch for $asset"; rm -rf "$tmp"; return 1; }
+    fi
+    tar --no-same-owner -xzf "$tmp/$asset" -C "$MOSSINFER_DIR" || { rm -rf "$tmp"; return 1; }
+    rm -rf "$tmp"
+    # Verify the new binary runs before deleting any old version.
+    if [ ! -x "$MOSSINFER_DIR/$dest_dir/bin/moss-server" ]; then
+      warn "moss-server missing after install: $MOSSINFER_DIR/$dest_dir/bin/moss-server"
+      return 1
+    fi
+    "$MOSSINFER_DIR/$dest_dir/bin/moss-server" --help >/dev/null 2>&1 || \
+      "$MOSSINFER_DIR/$dest_dir/bin/moss-server" --version >/dev/null 2>&1 || true
+    ln -sfn "$dest_dir" "$MOSSINFER_DIR/current"
+    log "Installed $dest_dir -> $MOSSINFER_DIR/current"
+  fi
+  # Disk space: delete every previous version, keep only the live one.
+  local d
+  for d in "$MOSSINFER_DIR"/mossinfer-*; do
+    [ -d "$d" ] || continue
+    if [ "$(basename "$d")" != "$dest_dir" ]; then
+      log "Removing old MossInfer $(basename "$d")"
+      rm -rf "$d"
+    fi
+  done
+}
+
 main() {
   local target="${1:-all}" failed=()
 
   case "$target" in
     all)
-      for s in searxng llama rustingstrata; do "svc_$s" || failed+=("$s"); done ;;
-    searxng|llama|rustingstrata)
+      for s in searxng llama rustingstrata mossinfer; do "svc_$s" || failed+=("$s"); done ;;
+    searxng|llama|rustingstrata|mossinfer)
       "svc_$target" || failed+=("$target") ;;
-    *) die "Usage: $0 [all|searxng|llama|rustingstrata]" ;;
+    *) die "Usage: $0 [all|searxng|llama|rustingstrata|mossinfer]" ;;
   esac
 
-  [ "${#failed[@]}" -eq 0 ] || warn "Failed: ${failed[*]}"
+  if [ "${#failed[@]}" -ne 0 ]; then
+    warn "Failed: ${failed[*]}"
+    return 1
+  fi
   log "Done."
 }
 
