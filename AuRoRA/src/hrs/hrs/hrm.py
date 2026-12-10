@@ -80,7 +80,7 @@ class AGi:                                                              # Amazin
     
     class TMS:                                                          # Telepathy Management System
         TELEPATHY_GATEWAY          : str   = "127.0.0.1"                # [STATIC] loopback only — unauthenticated legacy gateway stays private
-        TELEPATHY_PORTAL           : int   = 8848                       # [STATIC] WebUI — HTTP static file server
+        TELEPATHY_PORTAL           : int   = 13520                      # [STATIC] WebUI — HTTP static file server (pairs with eval dashboard 13510)
         TELORECEPTOR_PORTAL        : int   = 8850                       # [STATIC] WebSocket server port — TIC input adapter
         TELEEFFECTOR_PORTAL         : int   = 8851                       # [STATIC] WebSocket server port — TOC output adapter
         API_GATEWAY                : str   = "127.0.0.1"                # [STATIC] HTTP API bind; use LAN IP only with AGI_API_TOKEN set
