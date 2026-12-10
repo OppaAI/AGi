@@ -35,11 +35,11 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out AGi
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Stage the front door
         run: |
@@ -51,10 +51,25 @@ jobs:
           [ -f CNAME ] && cp CNAME _site/
 
       - name: Upload front door
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+      # deploy-pages occasionally cannot see the just-uploaded artifact
+      # ("Found 0 artifact(s)") even though upload succeeded seconds
+      # earlier -- an artifact-metadata propagation race on GitHub's side
+      # (runs 39, 33, 30). No deployment is created in that case, so a
+      # delayed retry is safe.
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait for artifact metadata to propagate
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
