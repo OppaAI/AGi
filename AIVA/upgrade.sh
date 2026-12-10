@@ -3,9 +3,9 @@
 # Usage: ./upgrade.sh [all|searxng|llama|rustingstrata]   (default: all)
 #
 # llama.cpp: pulls the official server image and recreates the aiva-brain
-# container (the router on :8080) when a newer image exists. RustingStrata:
+# container (the router on :9931) when a newer image exists. RustingStrata:
 # pulls the repo, rebuilds its image from the repo Dockerfile, and recreates
-# the strata container (:8081) when a newer image exists. Both keep the old
+# the strata container (:8080) when a newer image exists. Both keep the old
 # container until the new one is healthy, then remove it (rollback on
 # failure, same as SearXNG). Run AIVA/setup.sh first if a container does
 # not exist yet — this script upgrades, it does not create.
@@ -21,18 +21,19 @@ SEARXNG_NAME="searxng"
 SEARXNG_IMAGE="searxng/searxng:latest"
 SEARXNG_PORT="8888:8080"
 
-# llama.cpp (Docker) — the aiva-brain router container on :8080.
+# llama.cpp (Docker) — the aiva-brain router container on :9931
+# (host; 8080 inside the container).
 LLAMA_NAME="aiva-brain"
 LLAMA_IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda"
-LLAMA_PORT="8080"
+LLAMA_PORT="9931"
 
-# RustingStrata (Docker) — the optional second backend on :8081.
+# RustingStrata (Docker) — the optional second backend on :8080.
 RUSTING_DIR="$HOME/RustingStrata"
 RUSTING_REPO="https://github.com/RustingStudio/RustingStrata.git"
 RUSTING_BRANCH="main"
 RUSTING_NAME="strata"
 RUSTING_IMAGE="rustingstrata"
-RUSTING_PORT="8081"
+RUSTING_PORT="8080"
 
 # Seconds to wait for a recreated container's /health before rolling back.
 # Model loads at startup can take a while; launch.sh waits 240s for the
@@ -189,12 +190,12 @@ svc_llama() {
   "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null || return 1
   "${DOCKER[@]}" rename "$LLAMA_NAME" "$LLAMA_NAME-old" || return 1
   "${DOCKER[@]}" run -d --name "$LLAMA_NAME" --gpus all --restart no \
-    -p "127.0.0.1:$LLAMA_PORT:$LLAMA_PORT" \
+    -p "127.0.0.1:$LLAMA_PORT:8080" \
     "${mount_args[@]}" \
     "$LLAMA_IMAGE" \
     --models-preset /home/oppa-ai/AGi/models/llama.cpp/llama-router.ini \
     --models-max 3 --models-memory-margin 512 \
-    --reasoning-effort medium --port "$LLAMA_PORT" >/dev/null
+    --reasoning-effort medium --port 8080 >/dev/null
 
   if wait_container_healthy "$LLAMA_NAME" "http://127.0.0.1:$LLAMA_PORT/health" "$HEALTH_TIMEOUT"; then
     log "llama.cpp is healthy, removing old container"
@@ -238,8 +239,17 @@ svc_rustingstrata() {
   mapfile -t old_cmd < <("${DOCKER[@]}" inspect -f '{{json .Config.Cmd}}' "$RUSTING_NAME" \
     | python3 -c 'import json,sys; print("\n".join(json.loads(sys.stdin.read() or "null") or []))') || old_cmd=()
   if [ "${#old_cmd[@]}" -eq 0 ]; then
-    old_cmd=(serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8081)
+    old_cmd=(serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8080)
   fi
+  # Normalize a replayed --addr to the current port (older containers
+  # may carry the previous default).
+  local i
+  for i in "${!old_cmd[@]}"; do
+    case "${old_cmd[$i]}" in
+      --addr=*) old_cmd[$i]="--addr=0.0.0.0:$RUSTING_PORT" ;;
+      0.0.0.0:*|127.0.0.1:*) old_cmd[$i]="0.0.0.0:$RUSTING_PORT" ;;
+    esac
+  done
 
   # The repo presets mount where --preset points; presets reference weights
   # via the checkout's models/ symlinks (/home/oppa-ai/AGi/models/<dir>/...),

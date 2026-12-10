@@ -20,4 +20,4 @@ thinking_budget = 2048
 vram_margin = 256
 kv = "f16"
 alias = "agents-a1-apex"
-addr = "127.0.0.1:8081"
+addr = "127.0.0.1:8080"

@@ -53,7 +53,7 @@ START_CHAT="${AIVA_START_CHAT:-1}"
 # AIVA runs on a single llama.cpp router: one llama-server process serves
 # chat (Ministral) and embeddings (voyage-4-nano) on one port,
 # routing by the request's "model" name (models/llama-router.ini).
-LLM_PORT="${AIVA_LLM_PORT:-8080}"
+LLM_PORT="${AIVA_LLM_PORT:-9931}"
 LLM_BASE_URL="${AIVA_LLM_BASE_URL:-http://127.0.0.1:${LLM_PORT}/v1}"
 EMBED_BASE_URL="${AIVA_EMBED_BASE_URL:-$LLM_BASE_URL}"
 LLM_MODEL="${AIVA_LLM_MODEL:-nymphaea-rp}"
@@ -76,7 +76,7 @@ STRATA_ENABLED="${AIVA_STRATA_ENABLED:-0}"
 STRATA_BIN="${AIVA_STRATA_BIN:-$(dirname "$AGI_ROOT_DIR")/RustingStrata/target/release/rustingstrata}"
 STRATA_DIR="${AIVA_STRATA_DIR:-$(spec_path strata_preset_dir 2>/dev/null || echo "$AGI_ROOT_DIR/models/rustingstrata")}"
 STRATA_PRESET="${AIVA_STRATA_PRESET:-$STRATA_DIR/inkling-2-mini.toml}"
-STRATA_PORT="${AIVA_STRATA_PORT:-8081}"
+STRATA_PORT="${AIVA_STRATA_PORT:-8080}"
 STRATA_BASE_URL="${AIVA_STRATA_BASE_URL:-http://127.0.0.1:${STRATA_PORT}/v1}"
 
 AGI_HOME="${AGI_HOME:-$(spec_path agi_home)}"
