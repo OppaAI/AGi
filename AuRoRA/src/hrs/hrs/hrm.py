@@ -123,8 +123,8 @@ class AGi:                                                              # Amazin
         })
     
     class SCS:                                                          # Semantic Cognitive System
-        CORTICAL_CAPACITY: int  = 24576                                 # [INTRINSIC] cognitive prompt budget only; NOT server ctx (Grace back-end preset = 131072, q4 KV)
-        COGNITIVE_RESERVE: int  = 2048                                  # [INTRINSIC] tokens reserved for system prompt and identity injection
+        CORTICAL_CAPACITY: int  = 98304                                 # [INTRINSIC] PC cognitive prompt budget (96K of 128K back-end ctx, q4 KV; 32K left for output/tools). Old 24576 was AuRoRA/Jetson-era. Front-end Ministral ctx is separate (16384) — trim/summarize before front-end, never feed it the full cortical budget
+        COGNITIVE_RESERVE: int  = 4096                                  # [INTRINSIC] tokens reserved for system prompt and identity injection
         NEURAL_GATEWAY: str     = f"{RRR.SEMANTIC_COGNITIVE_SYSTEM}"    # [STATIC] ROS namespace prefix for SCS topics
         MEMORY_GATEWAY: str     = f"{RRR.MEMORY_COORDINATION_CORTEX}"   # [STATIC] ROS namespace prefix for MCC topics
         ENGRAM_COMPLEX: str     = "engram_complex.db"                   # [STATIC] SQLite filename for long-term memory storage
@@ -216,7 +216,7 @@ Rules:
             ENCODING_PRIME_CAPACITY: int      = 256         # [INTRINSIC] max entries in embedding LRU cache
             ENCODING_PRIME_KEY_LEN: int       = 256         # [INTRINSIC] max characters hashed per cache key
 
-            RECALL_RESERVE: int               = 2048        # [INTRINSIC] tokens reserved in context window for recalled episodes
+            RECALL_RESERVE: int               = 8192        # [INTRINSIC] tokens reserved in context window for recalled episodes
             RECALL_SURFACE_LIMIT: int         = 3           # [INTRINSIC] max episodes returned per recall query (post-RRF)
             RECALL_POOL: int                  = 15          # [INTRINSIC] per-retriever candidate count — RECALL_SURFACE_LIMIT × RECALL_POOL fed into RRF
             RECALL_TIMEOUT: float             = 2.0         # [INTRINSIC] max seconds for a full recall cycle (query encode + KNN + FTS5 + RRF)
