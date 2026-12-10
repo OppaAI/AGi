@@ -16,4 +16,4 @@ thinking_budget = 2048
 vram_margin = 512
 kv = "f16"
 alias = "swift"
-addr = "127.0.0.1:8081"
+addr = "127.0.0.1:8080"

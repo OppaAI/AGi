@@ -80,7 +80,7 @@ class AGi:                                                              # Amazin
     
     class TMS:                                                          # Telepathy Management System
         TELEPATHY_GATEWAY          : str   = "127.0.0.1"                # [STATIC] loopback only — unauthenticated legacy gateway stays private
-        TELEPATHY_PORTAL           : int   = 8848                       # [STATIC] WebUI — HTTP static file server
+        TELEPATHY_PORTAL           : int   = 13520                      # [STATIC] WebUI — HTTP static file server
         TELORECEPTOR_PORTAL        : int   = 8850                       # [STATIC] WebSocket server port — TIC input adapter
         TELEEFFECTOR_PORTAL         : int   = 8851                       # [STATIC] WebSocket server port — TOC output adapter
         API_GATEWAY                : str   = "127.0.0.1"                # [STATIC] HTTP API bind; use LAN IP only with AGI_API_TOKEN set
@@ -144,7 +144,7 @@ class AGi:                                                              # Amazin
         MEMORY_STATS_GATEWAY: str   = f"/{RRR.SEMANTIC_COGNITIVE_SYSTEM}/memory_stats"          # [STATIC] ROS topic — memory diagnostics from all memory subsystems
        
         class GCE:                                                                              # Generative Cognitive Engine
-            NEURAL_ENDPOINT       : str   = "http://AIVA:8080"                                  # [STATIC]    llama.cpp router base URL (aiva-brain, OpenAI-compatible /v1)
+            NEURAL_ENDPOINT       : str   = "http://AIVA:9931"                                  # [STATIC]    llama.cpp router base URL (aiva-brain, OpenAI-compatible /v1)
             COGNITIVE_ENGINE      : str   = "ministral-3-8b-instruct-2512-abliterated"           # [STATIC] frontend chatbot model — router key in models/llama-router.ini
             RESPONSE_DEPTH        : int   = 512                                                 # [INTRINSIC] max tokens per completion
             TEMPERATURE           : float = 0.7                                                 # [INTRINSIC] sampling temperature

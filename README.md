@@ -52,7 +52,7 @@ The goal: build an autonomous ground robot that can explore nature with me, powe
 - **ephem** — local moon phase calculation (no network)
 
 On the PC (AIVA), AIVA's language stack runs on the **llama.cpp router**
-(`aiva-brain`, port 8080). Its model roster is split between the front-end
+(`aiva-brain`, port 9931). Its model roster is split between the front-end
 chat models and the back-end agentic models below. **voyage-4-nano** runs on
 CPU for embeddings. Router presets are in
 [`models/llama-router.ini`](models/llama-router.ini).
@@ -512,7 +512,7 @@ colcon build --packages-up-to scs tms telepathic_management
 source install/setup.bash
  
 # 4. Start LLM inference (PC — aiva-brain, see models/llama-router.ini)
-systemctl --user start aiva-brain      # llama-server on :8080, OpenAI-compatible
+systemctl --user start aiva-brain      # llama-server on :9931, OpenAI-compatible
 
 # Option — vLLM / Cosmos (Jetson target)
 bash ./launch.sh
@@ -528,7 +528,7 @@ ros2 launch ras/ras.launch.py
 ros2 launch rosbridge_server rosbridge_websocket_launch.xml address:=127.0.0.1
 
 # 7. Open Web Teleops Console locally or expose it privately with Tailscale Serve
-tailscale serve --bg 8853
+tailscale serve --bg 13520
 # Open the HTTPS URL reported by: tailscale serve status
 ```
 

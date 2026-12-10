@@ -33,5 +33,5 @@ thinking_budget = 2048
 vram_margin = 512
 kv = "q4"
 alias = "qwen4"
-addr = "127.0.0.1:8081"
+addr = "127.0.0.1:8080"
 prefill_cpu = false
