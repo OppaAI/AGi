@@ -123,7 +123,7 @@ class AGi:                                                              # Amazin
         })
     
     class SCS:                                                          # Semantic Cognitive System
-        CORTICAL_CAPACITY: int  = 24576                                 # [INTRINSIC] total token budget for the active LLM context window
+        CORTICAL_CAPACITY: int  = 24576                                 # [INTRINSIC] cognitive prompt budget only; NOT server ctx (Grace back-end preset = 131072, q4 KV)
         COGNITIVE_RESERVE: int  = 2048                                  # [INTRINSIC] tokens reserved for system prompt and identity injection
         NEURAL_GATEWAY: str     = f"{RRR.SEMANTIC_COGNITIVE_SYSTEM}"    # [STATIC] ROS namespace prefix for SCS topics
         MEMORY_GATEWAY: str     = f"{RRR.MEMORY_COORDINATION_CORTEX}"   # [STATIC] ROS namespace prefix for MCC topics

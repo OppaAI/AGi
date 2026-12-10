@@ -12,7 +12,7 @@ model = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/Qwen4-35B-A3B-GSQ-RCO-IQ3
 mmproj = "/home/oppa-ai/AGi/models/qwen4-35b-gsq-iq3xxs/mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf"
 gpu = true
 device = "0"
-ctx = 16384
+ctx = 131072  # Grace back-end server context: 128K, q4 KV below. Distinct from AuRoRA CORTICAL_CAPACITY=24576, the cognitive prompt budget, unchanged.
 chunk = 2048
 short = 16
 mtp = 1
