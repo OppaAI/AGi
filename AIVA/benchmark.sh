@@ -34,4 +34,23 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   exit 0
 fi
 
+PORT="13530"
+prev=""
+for arg in "$@"; do
+  case "$prev" in
+    --port) PORT="$arg" ;;
+  esac
+  case "$arg" in
+    --port=*) PORT="${arg#--port=}" ;;
+  esac
+  prev="$arg"
+done
+URL="http://127.0.0.1:${PORT}/"
+
+if command -v xdg-open >/dev/null 2>&1; then
+  (sleep 1 && xdg-open "$URL") >/dev/null 2>&1 &
+else
+  echo "Dashboard: $URL (xdg-open unavailable)"
+fi
+
 exec "$PYTHON_BIN" "$DASHBOARD" "$@"
