@@ -15,6 +15,6 @@ spec_type = "ngram-simple"
 spec_ngram_size_n = 12
 thinking_budget = 2048
 vram_margin = 512
-kv = "f16"
+kv = "q4"
 alias = "occamy-apex"
 addr = "127.0.0.1:8080"

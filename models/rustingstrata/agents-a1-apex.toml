@@ -18,6 +18,6 @@ spec_draft_n_max = 8
 spec_ngram_size_n = 12
 thinking_budget = 2048
 vram_margin = 256
-kv = "f16"
+kv = "q4"
 alias = "agents-a1-apex"
 addr = "127.0.0.1:8080"

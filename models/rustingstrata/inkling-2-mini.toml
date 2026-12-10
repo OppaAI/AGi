@@ -13,5 +13,6 @@ mtp = 0
 spec_type = "ngram-simple"
 thinking_budget = 2048
 vram_margin = 128
+kv = "q4"
 alias = "inkling-gsq-iq3s"
 addr = "127.0.0.1:8080"

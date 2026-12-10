@@ -17,6 +17,6 @@ spec_type = "ngram-mod"
 spec_ngram_size_n = 6
 thinking_budget = 2048
 vram_margin = 512
-kv = "f16"
+kv = "q4"
 alias = "caveling-gsq"
 addr = "127.0.0.1:8080"
