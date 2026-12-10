@@ -263,12 +263,22 @@ svc_rustingstrata() {
 
   # Optional backend: no container yet means nothing to recreate — the
   # image is built and ready; start it with the command setup.sh prints.
-  "${DOCKER[@]}" inspect "$RUSTING_NAME" >/dev/null 2>&1 || { log "image built; no '$RUSTING_NAME' container to recreate (start it with the command AIVA/setup.sh prints)"; cleanup_docker "$old_image"; return 0; }
+  if ! "${DOCKER[@]}" inspect "$RUSTING_NAME" >/dev/null 2>&1; then
+    log "image built; no '$RUSTING_NAME' container to recreate (start it with the command AIVA/setup.sh prints)"
+    local rebuilt=""
+    rebuilt=$("${DOCKER[@]}" image inspect -f '{{.Id}}' "$RUSTING_IMAGE" 2>/dev/null || true)
+    if [ -n "$old_image" ] && [ "$old_image" != "$rebuilt" ]; then cleanup_docker "$old_image"; else cleanup_docker; fi
+    return 0
+  fi
 
   local current latest
   current=$("${DOCKER[@]}" inspect -f '{{.Image}}' "$RUSTING_NAME")
   latest=$("${DOCKER[@]}" image inspect -f '{{.Id}}' "$RUSTING_IMAGE")
-  if [ "$current" = "$latest" ]; then log "already on the latest image"; cleanup_docker "$old_image"; return 0; fi
+  if [ "$current" = "$latest" ]; then
+    log "already on the latest image"
+    if [ -n "$old_image" ] && [ "$old_image" != "$latest" ]; then cleanup_docker "$old_image"; else cleanup_docker; fi
+    return 0
+  fi
 
   # Replay the old container's serve command (it carries the preset the
   # user chose); fall back to the default preset when it has none.
@@ -351,7 +361,8 @@ svc_mossinfer() {
   # system-cuda package when CUDA 13 runtime libs are present (the full
   # package bundles ~360MB of CUDA libs); fall back to the full package.
   local variant="linux-cu13-x86_64"
-  if ldconfig -p 2>/dev/null | grep -q 'libcudart\.so\.13'; then
+  if ldconfig -p 2>/dev/null | grep -q 'libcudart\.so\.13' &&
+     ldconfig -p 2>/dev/null | grep -q 'libcublasLt\.so\.13'; then
     variant="linux-cu13-x86_64-system-cuda"
   fi
   local api="https://api.github.com/repos/$MOSSINFER_REPO/releases/latest"
@@ -362,9 +373,10 @@ svc_mossinfer() {
   [ -n "$asset_url" ] || { warn "no $variant tarball in latest MossInfer release"; return 1; }
   asset="$(basename "$asset_url")"
   local dest_dir="${asset%.tar.gz}"
-  if [ -x "$MOSSINFER_DIR/$dest_dir/bin/moss-server" ]; then
+  if [ -x "$MOSSINFER_DIR/$dest_dir/bin/moss-server" ] &&
+     [ -f "$MOSSINFER_DIR/$dest_dir/.aiva-installed" ]; then
     log "already on $dest_dir"
-    ln -sfn "$dest_dir" "$MOSSINFER_DIR/current"
+    ln -sfnT "$dest_dir" "$MOSSINFER_DIR/current" || return 1
   else
     local tmp
     tmp=$(mktemp -d) || return 1
@@ -372,19 +384,27 @@ svc_mossinfer() {
     if ! curl -fL --progress-bar -o "$tmp/$asset" "$asset_url"; then
       rm -rf "$tmp"; return 1
     fi
-    if [ -n "$sums_url" ] && curl -fsSL -o "$tmp/SHA256SUMS" "$sums_url"; then
-      (cd "$tmp" && grep " $asset\$" SHA256SUMS | sha256sum -c -) || { warn "checksum mismatch for $asset"; rm -rf "$tmp"; return 1; }
+    [ -n "$sums_url" ] || { warn "no SHA256SUMS in latest MossInfer release; refusing unverified install"; rm -rf "$tmp"; return 1; }
+    curl -fsSL -o "$tmp/SHA256SUMS" "$sums_url" || { warn "SHA256SUMS download failed; refusing unverified install"; rm -rf "$tmp"; return 1; }
+    (cd "$tmp" && grep " $asset\$" SHA256SUMS | sha256sum -c -) || { warn "checksum mismatch for $asset"; rm -rf "$tmp"; return 1; }
+    # Extract to staging; publish only after extraction + probe succeed,
+    # so a partial install is never reused or selected.
+    mkdir -p "$tmp/stage" || { rm -rf "$tmp"; return 1; }
+    tar --no-same-owner -xzf "$tmp/$asset" -C "$tmp/stage" || { rm -rf "$tmp"; return 1; }
+    if [ ! -x "$tmp/stage/$dest_dir/bin/moss-server" ]; then
+      warn "moss-server missing after extraction: $dest_dir/bin/moss-server"
+      rm -rf "$tmp"; return 1
     fi
-    tar --no-same-owner -xzf "$tmp/$asset" -C "$MOSSINFER_DIR" || { rm -rf "$tmp"; return 1; }
+    if ! "$tmp/stage/$dest_dir/bin/moss-server" --help >/dev/null 2>&1 &&
+       ! "$tmp/stage/$dest_dir/bin/moss-server" --version >/dev/null 2>&1; then
+      warn "moss-server probe failed (--help/--version); keeping current version"
+      rm -rf "$tmp"; return 1
+    fi
+    touch "$tmp/stage/$dest_dir/.aiva-installed" || { rm -rf "$tmp"; return 1; }
+    rm -rf "$MOSSINFER_DIR/$dest_dir"
+    mv "$tmp/stage/$dest_dir" "$MOSSINFER_DIR/$dest_dir" || { rm -rf "$tmp"; return 1; }
     rm -rf "$tmp"
-    # Verify the new binary runs before deleting any old version.
-    if [ ! -x "$MOSSINFER_DIR/$dest_dir/bin/moss-server" ]; then
-      warn "moss-server missing after install: $MOSSINFER_DIR/$dest_dir/bin/moss-server"
-      return 1
-    fi
-    "$MOSSINFER_DIR/$dest_dir/bin/moss-server" --help >/dev/null 2>&1 || \
-      "$MOSSINFER_DIR/$dest_dir/bin/moss-server" --version >/dev/null 2>&1 || true
-    ln -sfn "$dest_dir" "$MOSSINFER_DIR/current"
+    ln -sfnT "$dest_dir" "$MOSSINFER_DIR/current" || return 1
     log "Installed $dest_dir -> $MOSSINFER_DIR/current"
   fi
   # Disk space: delete every previous version, keep only the live one.
