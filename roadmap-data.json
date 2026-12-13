@@ -1,0 +1,125 @@
+{
+  "project": "Project AGi",
+  "projectNumber": 1,
+  "generatedAt": "2026-12-13T23:14:23Z",
+  "items": [
+    {
+      "type": "ISSUE",
+      "number": 60,
+      "title": "Goal #1 — Review Grace’s current core runtime",
+      "url": "https://github.com/OppaAI/AGi/issues/60",
+      "repo": "OppaAI/AGi",
+      "status": "In progress",
+      "start": "2026-06-03",
+      "target": "2026-12-31",
+      "parentNumber": null,
+      "parentTitle": null,
+      "body": "## Purpose\n\nUnderstand the current chat path that will form Grace’s runtime foundation.\n\n## Scope\n\nReview the core path through Shell, Telepathy, the chat model, and Memory:\n\n**Startup → idle → incoming message → model response → output → shutdown**\n\nRecord the active code paths, interfaces, topics, configuration, database, and recent-history setting. Verify the deployed Python and ROS 2 versions where possible. Distinguish repository defaults from settings on the PC running Grace.\n\nCanvas and Imaging are deferred; this goal does not require reviewing or changing their implementations.\n\n## Done when\n\n- [ ] The core boot-to-shutdown and message flow is documented.\n- [ ] Active files, interfaces, and configuration sources are linked.\n- [ ] Current model, database, memory window, and runtime versions are recorded or marked unknown.\n- [ ] Deferred components and unresolved questions are identified.",
+      "subIssues": [
+        {
+          "number": 74,
+          "title": "Setup Roadmap in Hermes Agent",
+          "url": null
+        }
+      ]
+    },
+    {
+      "type": "ISSUE",
+      "number": 17,
+      "title": "Define Grace’s model-selection protocol",
+      "url": "https://github.com/Project-AGi/scorecard/issues/17",
+      "repo": "Project-AGi/scorecard",
+      "status": "In progress",
+      "start": "2026-06-03",
+      "target": "2026-12-31",
+      "parentNumber": null,
+      "parentTitle": null,
+      "body": "## Goal\n\nDefine and apply a repeatable way to choose the best model configuration for Grace’s chat and agentic roles. Compare candidates using benchmark results, response speed, hardware fit, and how well each model suits its role.\n\nThis issue tracks model evaluation and the selection record. It does not lock Grace to today’s candidate models or implement their runtime integration.\n\n## Evaluation approach\n\n- Evaluate chat and agentic models separately; do not combine their scores into one ranking.\n- Use the applicable Scorecard benchmarks and record each benchmark’s protocol and version.\n- Compare candidates under documented, as-comparable-as-possible settings.\n- Consider benchmark scores alongside time to first token, prefill and decode speed, peak VRAM/RAM use, stability, and role-specific quality.\n- Don’t create a single aggregate score unless its metrics and weighting are documented and justified.\n\n## Roles being evaluated\n\n- **Front-end interactive model:** handles Grace’s direct conversations. Evaluate conversational quality, instruction following, response latency, and fit with the intended persona and context.\n- **Back-end agentic model:** handles delegated reasoning and tool-using work. Evaluate task success, planning, tool use, research, and any other capabilities Grace will actually delegate to it.\n\nChoose and report the two roles separately; a single combined model score would hide their different needs.\n\n## Selection criteria\n\nAssess each candidate against the requirements of its role:\n\n1. **Relevant benchmark and task results.** Use the applicable Scorecard suites. A low score on a capability Grace does not need from that role is not automatically disqualifying; explain why it matters or does not.\n2. **Inference speed.** Record time to first token and prefill and decode speed under comparable conditions.\n3. **Memory and hardware fit.** Record peak VRAM on each GPU, system RAM, context/KV-cache settings, and whether the intended configuration runs reliably.\n4. **Model footprint.** Record parameter count, active parameters where applicable, quantization, and on-disk model size. Treat these as deployment constraints and trade-offs, not measures of quality by themselves.\n5. **Role-specific quality and trade-offs.** Note important strengths, failure modes, and any quality differences observed in actual use.\n\nPrimary-user preference: I currently prefer Ministral 3’s tone in direct conversation. I’ll weigh that preference alongside relevant scores, latency, and hardware fit when choosing Grace’s interactive model. It does not determine the agentic model choice unless that model also speaks directly to the user.\n\n## Decision record\n\nFor each selected configuration, record why it is the best fit for that role—not simply why it has the highest score. Briefly explain why the strongest alternatives were not selected. Mark candidates that were not tested as **not evaluated**, rather than as failures.\nFor each run, record the model and revision, quantization, inference runtime and settings, hardware, context and sampling settings, reasoning mode, benchmark version, and any memory or tool setup that affects the result.\n\n## Done when\n\n- [ ] The selection criteria and evaluation process are documented.\n- [ ] The candidate models and exact configurations tested are recorded.\n- [ ] Results are comparable where possible; partial, unavailable, and untested runs are clearly labeled.\n- [ ] A provisional chat-model choice and agentic-model choice are recorded with their tradeoffs.\n- [ ] The strongest alternatives considered are briefly explained, including why they were not selected or why they remain unevaluated.\n- [ ] The Scorecard report and decision record link to the underlying benchmark results.\n\n## Scope notes\n\nModel choices may change as hardware, models, and benchmark protocols change. Preserve each decision with its date and test configuration so a later choice can be compared fairly.",
+      "subIssues": []
+    },
+    {
+      "type": "ISSUE",
+      "number": 61,
+      "title": "Goal #2 — Sketch Grace’s core runtime framework",
+      "url": "https://github.com/OppaAI/AGi/issues/61",
+      "repo": "OppaAI/AGi",
+      "status": "Todo",
+      "start": "2026-06-03",
+      "target": "2026-12-31",
+      "parentNumber": null,
+      "parentTitle": null,
+      "body": "## Purpose\n\nDefine the minimum runtime framework that lets Grace start, accept a chat turn, respond, idle, and shut down cleanly.\n\n## Component roles\n\n- **Shell** hosts the runtime, system-wide configuration, internal component wiring, and lifecycle.\n- **Telepathy** provides the user-facing console and input/output transport.\n- **Memory** provides storage and memory APIs.\n- The chat model generates responses within the runtime.\n\n## Define\n\nDocument startup and shutdown order, idle behavior, how a user turn moves through the components, error handling, configuration ownership, and which component owns persistent state. Keep this to the core chat path.\n\nCanvas, Imaging, biological components, and agentic tool execution are deferred.\n\n## Done when\n\n- [ ] A core runtime diagram shows the boot, chat, idle, and shutdown paths.\n- [ ] Component responsibilities and interfaces are documented.\n- [ ] Configuration and persistent-state ownership are documented.\n- [ ] Deferred capabilities have clear integration boundaries for later phases.",
+      "subIssues": []
+    },
+    {
+      "type": "ISSUE",
+      "number": 62,
+      "title": "Goal #3 — Define Phase 1 memory consolidation and chatbot refinements",
+      "url": "https://github.com/OppaAI/AGi/issues/62",
+      "repo": "OppaAI/AGi",
+      "status": "Todo",
+      "start": "2026-06-03",
+      "target": "2026-12-31",
+      "parentNumber": null,
+      "parentTitle": null,
+      "body": "## Purpose\n\nPlan the next phase after the core runtime skeleton: consolidate Grace’s memory framework and choose a small set of minor chatbot improvements.\n\n## Memory direction\n\nThe intended memory flow is:\n\n**Working → Episodic → Semantic / Procedural**\n\n- Facts use SQL storage.\n- Preferences and other semantic memories use vector storage.\n- SQLite is the current conversation-history store.\n- PostgreSQL and Qdrant are candidates for later evaluation.\n\nDocument what each memory layer should retain, how information moves between layers, how recall works, and how Grace should update or forget information. Full implementation choices may be made during Phase 1.\n\n## Candidates\n\n- **Chat model:** Ministral 3 8B Instruct, Q4_K_M.\n- **Current embedding candidate:** Voyage-4-nano.\n- **Embedding alternatives:** Harrier OSS v1, which has performed well in Aiko, and EmbeddingGemma 2 for possible multimodal memory.\n\nThese are candidates, not final selections. Record comparison criteria now and the evidence behind final choices after testing. Agentic models, including Swift and Saluki, are deferred to a later agentic phase.\n\n## Evaluation plan\n\nUse the [Scorecard benchmark index](https://github.com/AGi-robot/scorecard/blob/main/benchmarks/README.md) and suite guides as the protocol sources.\n\nReview these chat and memory suites for Phase 1 applicability:\n\n- IFEval and IFBench for instruction following.\n- EQ-Bench V4 and Creative Writing V3 for emotional and creative responses.\n- Grace Chatbot Eval for blind pairwise conversation preference.\n- The Grace memory adapter for BFCL V4, reported separately from official BFCL scores.\n- LongMemEval as a full-history reference; its current runner does not measure persistent-memory retrieval.\n\nRecord other suites in the index as deferred, unavailable, or not applicable, with a reason. Keep results separate by model, role, configuration, dataset, and evaluator.\n\n## Done when\n\n- [ ] Phase 1 memory behavior and minor chatbot improvements are scoped.\n- [ ] The target memory flow and data-handling policies are documented.\n- [ ] Candidate models and storage options have comparison criteria.\n- [ ] Relevant Scorecard protocols are identified; other suites have a recorded disposition.\n- [ ] Final decisions and benchmark results are reserved for the phase review.",
+      "subIssues": []
+    },
+    {
+      "type": "PULL_REQUEST",
+      "number": 6,
+      "title": "chore: promote dev to main v0.1.0",
+      "url": "https://github.com/Project-AGi/scorecard/pull/6",
+      "repo": "Project-AGi/scorecard",
+      "status": "Done",
+      "start": "2026-11-05",
+      "target": "2026-11-15",
+      "parentNumber": null,
+      "parentTitle": null,
+      "body": "Promote the merged `dev` branch to `main`.\n\nThis includes the current benchmark suite guides and integrations, the BFCL V4 transition, the refreshed scorecard/report documentation, and historical score artifacts.\n\nValidation status: no CI status checks are reported for the current `dev` head. Model endpoint benchmark runs remain pending; they are not represented as completed scores.",
+      "subIssues": []
+    },
+    {
+      "type": "PULL_REQUEST",
+      "number": 18,
+      "title": "chore: promote dev to main for v0.2.0",
+      "url": "https://github.com/Project-AGi/scorecard/pull/18",
+      "repo": "Project-AGi/scorecard",
+      "status": "Done",
+      "start": "2026-11-16",
+      "target": "2026-11-26",
+      "parentNumber": null,
+      "parentTitle": null,
+      "body": "## Summary\n\nPromotes the accumulated `dev` updates to `main` as the next scorecard release candidate.\n\n- Adds inference performance measurement and its tests.\n- Substantially revises Grace Canvas evaluation, including runner behavior, judging, and documentation.\n- Updates benchmark runners, result organization, and scorecard reporting across the existing suite.\n- Removes obsolete benchmark artifacts and reorganizes retained results.\n\n## Review before merge\n\n- Review the GitHub checks and benchmark-specific validation reported on `dev`.\n- Review the result-artifact additions and removals in this diff.\n- No benchmark runs were launched while preparing this promotion PR; run artifacts already on `dev` are part of the proposed diff.\n\n## Proposed release\n\nAfter merge, use **v0.2.0**. The changes add evaluation capabilities and materially update existing workflows, beyond a patch-only documentation or bug-fix release.\n\n### Release notes draft\n\nThis release expands the scorecard's evaluation tooling with inference performance measurement and updated Grace Canvas evaluation workflows. It also revises benchmark runners, result organization, and reporting across the existing suite. The benchmark index and suite guides document the protocols, versions, sources, and limitations.",
+      "subIssues": []
+    },
+    {
+      "type": "PULL_REQUEST",
+      "number": 57,
+      "title": "chore: promote dev to main for v0.3.0",
+      "url": "https://github.com/Project-AGi/scorecard/pull/57",
+      "repo": "Project-AGi/scorecard",
+      "status": "Done",
+      "start": "2026-11-27",
+      "target": "2026-12-06",
+      "parentNumber": null,
+      "parentTitle": null,
+      "body": "Brings main up to date with dev (last main update was PR #19, Nov 27). The AIVA evals testing code is set; results data is partial and a second merge will follow when the final-election numbers land.\n\nWhat this brings in:\n- Archie v3 (AIVA-AAA-V3, M1–M5) and Web-Game v2 at the 128K + q4 KV protocol (PR #55)\n- Coding / agent / fast-agent / safety / tools / research v3 evals, repair v2\n- long_context_test.py + temp_sweep.py (PR #56)\n- BACKEND_SCREEN / CALIBRATION updates and the 128K finals tables\n\nMerge status: PUSHED and mergeable (clean). The 170 conflicts were resolved in merge commit 8f7df30 on dev (parents 8f5773ec + 8e93910a, author OppaAI), plus follow-up fix 96404fa (two joined lines split). 28 tests pass, 5 skipped. Ready to merge.\n\nHow the conflicts were resolved (dev reorg layout wins throughout):\n- Dev layout kept: benchmarks/aiva/* and benchmarks/official/*; main old-layout copies (aiva_canvas_eval, aiva_chatbot_eval, grace_canvas_eval, grace_chatbot_eval, bfcl, eqbench, ifeval, livecodebench, ifbench, evalplus) dropped. The canvas eval survives at benchmarks/aiva/aiva_canvas_eval/ — it is NOT deleted.\n- run_modal_bench.py: dev paths + main _modal_url() (endpoints.yaml), requires_key gating, aiva group naming, late key-check/preflight flow.\n- launch.sh: main python3 invocation + dev paths. README / REPORT_CARD / scorecard_all / .gitignore: dev versions + main endpoints note, BFCL/eqbench ignore extras, Grace->AIVA naming.\n- eqbench yaml/json: identical blobs both sides. test_runner_contracts.py path updated to the reorged location.\n\nKnown harness item not yet in the code: keep-last-good for the repair loop (Ornith m4 turn-1 24/25 is filed as 9/25 until that lands). That rides in a later change.\n\nNo open PRs were pending; this is the only one.",
+      "subIssues": []
+    },
+    {
+      "type": "ISSUE",
+      "number": 74,
+      "title": "Setup Roadmap in Hermes Agent",
+      "url": "https://github.com/OppaAI/AGi/issues/74",
+      "repo": "OppaAI/AGi",
+      "status": "Todo",
+      "start": "2026-12-13",
+      "target": "2026-12-13",
+      "parentNumber": 60,
+      "parentTitle": "Goal #1 — Review Grace’s current core runtime",
+      "body": "Hermes sidebar Roadmap page, GitHub Project AGi #1 is source of truth. No local roadmap files.\n\n- [x] Roadmap page reads Project AGi #1\n- [x] Add/edit/delete goal and sub-goal writes to GitHub\n- [x] Body/checklist editing in Edit dialog\n- [ ] Verify Done closes issue + Status=Done\n- [ ] Remove Inspiration/Knowledge/Tracking routes\n- [ ] Commit plugin after check",
+      "subIssues": []
+    }
+  ]
+}

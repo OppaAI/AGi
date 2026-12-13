@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AGi — Roadmap (read-only)</title>
+  <meta name="description" content="Public read-only view of Project AGi #1.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05080a;
+      --panel: rgba(8, 15, 18, 0.86);
+      --panel-2: rgba(14, 25, 28, 0.92);
+      --border: #173a38;
+      --text: #d7f3ee;
+      --muted: #8fb5ae;
+      --teal: #5eead4;
+      --cyan: #67e8f9;
+      --amber: #f0c674;
+      --green: #86efac;
+      --rose: #fca5a5;
+      --mono: "Courier Prime", "Share Tech Mono", "Courier New", monospace;
+      --display: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--mono);
+      color: var(--text);
+      line-height: 1.55;
+      background: var(--bg) url('assets/aiva-bg.jpg') center 15% / cover no-repeat fixed;
+    }
+
+    .veil {
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(5, 8, 10, 0.62), rgba(5, 8, 10, 0.88) 55%, rgba(5, 8, 10, 0.97)),
+        repeating-linear-gradient(0deg, rgba(94, 234, 212, 0.035) 0 1px, transparent 1px 4px);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 42px 24px 72px;
+    }
+
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+
+    .topnav {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .topnav .readonly {
+      color: var(--amber);
+      border: 1px solid #4a3d22;
+      background: #241f14;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    header {
+      padding: 54px 0 34px;
+      max-width: 920px;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(2.2rem, 6vw, 4.4rem);
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+      margin: 0 0 14px;
+      color: #f2fffd;
+      text-shadow: 0 0 26px rgba(94, 234, 212, 0.16);
+    }
+
+    .sub {
+      color: #a9c9c3;
+      font-size: 1.08rem;
+      margin: 0 0 24px;
+      max-width: 820px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .btn:hover { border-color: #2b5b55; color: var(--cyan); text-decoration: none; }
+    .btn.primary { background: var(--teal); border-color: var(--teal); color: #04110f; }
+    .btn.primary:hover { background: #8ff5e7; color: #04110f; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 0 0 28px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 13px 14px;
+      border-radius: 9px;
+    }
+
+    .stat .label {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .stat .value {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--display);
+      font-size: 1.5rem;
+      color: #f2fffd;
+    }
+
+    .group {
+      margin: 34px 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .group h2 {
+      font-family: var(--display);
+      font-size: 1.35rem;
+      margin: 0;
+      letter-spacing: 0.04em;
+      color: #f2fffd;
+    }
+
+    .group .count {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 11px;
+      padding: 17px 18px 15px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .type {
+      display: inline-block;
+      padding: 3px 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .type.goal { color: #b9c8ff; border-color: #2b3b66; background: #171f33; }
+    .type.sub-goal { color: #9be6b5; border-color: #26513a; background: #12221a; }
+    .type.issue { color: #f0c674; border-color: #4a3d22; background: #241f14; }
+    .type.pr { color: #9be6b5; border-color: #26513a; background: #12221a; }
+
+    .status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .status.in-progress { color: #b9c8ff; border-color: #2b3b66; background: #171f33; }
+    .status.todo { color: #f0c674; border-color: #4a3d22; background: #241f14; }
+    .status.done { color: #9be6b5; border-color: #26513a; background: #12221a; }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      line-height: 1.35;
+    }
+
+    .card h2 a { color: #effffa; }
+    .card h2 a:hover { color: var(--teal); }
+
+    .meta {
+      display: flex;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .meta strong { color: #c9ddd8; font-weight: 400; }
+
+    .links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    details {
+      margin-top: 12px;
+      border-top: 1px solid rgba(23, 58, 56, 0.8);
+      padding-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--teal);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    summary:hover { color: var(--cyan); }
+
+    .body {
+      margin: 12px 0 0;
+      padding: 14px;
+      border: 1px solid rgba(23, 58, 56, 0.8);
+      background: rgba(3, 8, 10, 0.72);
+      border-radius: 7px;
+      color: #b9d2cd;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 420px;
+    }
+
+    .empty {
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      padding: 28px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .error {
+      color: var(--rose);
+      border: 1px solid #5b2b2b;
+      background: #241414;
+      padding: 14px 16px;
+      border-radius: 9px;
+      margin: 20px 0;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    footer p { margin: 6px 0; }
+
+    @media (max-width: 640px) {
+      main { padding: 28px 16px 56px; }
+      header { padding: 38px 0 26px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="veil">
+  <main>
+    <nav class="topnav">
+      <a href="index.html">← AIVA</a>
+      <span class="readonly">Read only / Snapshot</span>
+    </nav>
+
+    <header>
+      <div class="eyebrow">// AGi / ROADMAP / PUBLIC READOUT</div>
+      <h1>Project AGi</h1>
+      <p class="sub">
+        A public readout of Project AGi #1. This page shows the board’s current snapshot:
+        goals, issues, sub-goals, pull requests, status, dates, and issue/PR body text.
+        GitHub remains the source of truth.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/orgs/Project-AGi/projects/1/views/1" target="_blank" rel="noopener">Open live board</a>
+        <a class="btn" href="index.html">Back to AIVA</a>
+      </div>
+    </header>
+
+    <section id="summary" class="summary" aria-label="Roadmap summary"></section>
+    <section id="content">
+      <p class="empty">Loading roadmap snapshot…</p>
+    </section>
+
+    <footer>
+      <p>GitHub is the only source of truth. This is a static snapshot; use the live board for the latest changes.</p>
+      <p>OppaAI / AGi — built for the autonomous robot and companion work.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  const DATA_URL = 'roadmap-data.json'
+  const LIVE_BOARD = 'https://github.com/orgs/Project-AGi/projects/1/views/1'
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text !== undefined) node.textContent = text
+    return node
+  }
+
+  function typeLabel(item) {
+    if (item.type === 'PULL_REQUEST') return 'PR'
+    if (item.parentNumber) return 'Sub-goal'
+    if (/^Goal\s*#/i.test(item.title || '')) return 'Goal'
+    return 'Issue'
+  }
+
+  function typeClass(item) {
+    if (item.type === 'PULL_REQUEST') return 'pr'
+    if (item.parentNumber) return 'sub-goal'
+    if (/^Goal\s*#/i.test(item.title || '')) return 'goal'
+    return 'issue'
+  }
+
+  function groupName(item) {
+    if (item.type === 'PULL_REQUEST') return 'Pull requests'
+    if (item.parentNumber) return 'Sub-goals'
+    if (/^Goal\s*#/i.test(item.title || '')) return 'Goals'
+    return 'Issues'
+  }
+
+  function statusClass(status) {
+    const value = (status || '').toLowerCase()
+    if (value === 'in progress') return 'in-progress'
+    if (value === 'done') return 'done'
+    return 'todo'
+  }
+
+  function formatDate(value) {
+    if (!value) return '—'
+    const date = new Date(value + 'T00:00:00Z')
+    if (Number.isNaN(date.getTime())) return value
+    return date.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      timeZone: 'UTC',
+    })
+  }
+
+  function formatTimestamp(value) {
+    if (!value) return 'unknown'
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return value
+    return date.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'UTC',
+    })
+  }
+
+  function renderSummary(data) {
+    const summary = document.getElementById('summary')
+    summary.replaceChildren()
+
+    const counts = {
+      Goals: data.items.filter(item => groupName(item) === 'Goals').length,
+      'Sub-goals': data.items.filter(item => groupName(item) === 'Sub-goals').length,
+      Issues: data.items.filter(item => groupName(item) === 'Issues').length,
+      'Pull requests': data.items.filter(item => groupName(item) === 'Pull requests').length,
+    }
+
+    for (const [label, value] of Object.entries(counts)) {
+      const stat = el('div', 'stat')
+      stat.append(el('span', 'label', label), el('span', 'value', String(value)))
+      summary.append(stat)
+    }
+
+    const total = el('div', 'stat')
+    total.append(el('span', 'label', 'Items'), el('span', 'value', String(data.items.length)))
+    summary.append(total)
+  }
+
+  function renderItem(item) {
+    const card = el('article', 'card')
+    const top = el('div', 'card-top')
+    top.append(el('span', 'type ' + typeClass(item), typeLabel(item)))
+
+    const status = el('span', 'status ' + statusClass(item.status), item.status || 'Todo')
+    top.append(status)
+    card.append(top)
+
+    const heading = el('h2')
+    const link = el('a', null, item.title || ('#' + item.number))
+    link.href = item.url || LIVE_BOARD
+    link.target = '_blank'
+    link.rel = 'noopener'
+    heading.append(link)
+    card.append(heading)
+
+    const meta = el('div', 'meta')
+    meta.append(el('span', null, '#' + item.number + ' · ' + (item.repo || 'GitHub')))
+    if (item.start || item.target) {
+      meta.append(el('span', null, 'Start ' + formatDate(item.start)))
+      meta.append(el('span', null, 'Target ' + formatDate(item.target)))
+    }
+    if (item.parentNumber) {
+      meta.append(el('span', null, 'Sub-goal of #' + item.parentNumber + (item.parentTitle ? ' — ' + item.parentTitle : '')))
+    }
+    if (item.subIssues && item.subIssues.length > 0) {
+      meta.append(el('span', null, item.subIssues.length + ' sub-link' + (item.subIssues.length === 1 ? '' : 's')))
+    }
+    card.append(meta)
+
+    const links = el('div', 'links')
+    const githubLink = el('a', null, 'Open on GitHub')
+    githubLink.href = item.url || LIVE_BOARD
+    githubLink.target = '_blank'
+    githubLink.rel = 'noopener'
+    links.append(githubLink)
+    if (item.subIssues && item.subIssues.length > 0) {
+      for (const sub of item.subIssues) {
+        const subLink = el('a', null, '#' + sub.number + ' ' + (sub.title || ''))
+        subLink.href = sub.url || LIVE_BOARD
+        subLink.target = '_blank'
+        subLink.rel = 'noopener'
+        links.append(subLink)
+      }
+    }
+    card.append(links)
+
+    const details = el('details')
+    const summary = el('summary', null, 'View body / details')
+    const pre = el('pre', 'body', item.body && item.body.trim() ? item.body : '_No body._')
+    details.append(summary, pre)
+    card.append(details)
+
+    return card
+  }
+
+  function render(data) {
+    const content = document.getElementById('content')
+    content.replaceChildren()
+
+    renderSummary(data)
+
+    const groups = ['Goals', 'Sub-goals', 'Issues', 'Pull requests']
+    for (const group of groups) {
+      const items = data.items.filter(item => groupName(item) === group)
+      if (items.length === 0) continue
+
+      const head = el('div', 'group')
+      head.append(el('h2', null, group))
+      head.append(el('span', 'count', String(items.length) + ' item' + (items.length === 1 ? '' : 's')))
+      content.append(head)
+
+      const grid = el('div', 'grid')
+      for (const item of items) grid.append(renderItem(item))
+      content.append(grid)
+    }
+  }
+
+  async function main() {
+    const content = document.getElementById('content')
+    try {
+      const response = await fetch(DATA_URL, { cache: 'no-cache' })
+      if (!response.ok) throw new Error('HTTP ' + response.status)
+      const data = await response.json()
+      if (!Array.isArray(data.items)) throw new Error('Invalid snapshot format')
+
+      render(data)
+
+      const notice = el('p', null, 'Snapshot generated ' + formatTimestamp(data.generatedAt) + ' UTC. Open the live board for the latest status.')
+      content.append(notice)
+    } catch (error) {
+      const box = el('div', 'error')
+      box.textContent = 'Could not load the roadmap snapshot. ' + error.message
+      const link = el('a', null, 'Open the live Project AGi board')
+      link.href = LIVE_BOARD
+      link.target = '_blank'
+      link.rel = 'noopener'
+      box.append(document.createElement('br'), link)
+      content.replaceChildren(box)
+    }
+  }
+
+  main()
+</script>
+</body>
+</html>

@@ -81,8 +81,9 @@ After a `colcon build` you can instead `source AIVA/shell/install/setup.bash`.
   `AIVA/spec.yaml` via `AIVA/wakeup.py`; don't hardcode absolute component paths.
 - `AIVA/spec.yaml` owns core routes; `AIVA/.env` holds non-secret overrides
   (sourced as Bash, trusted only). Never commit `.env`; weights are gitignored.
-- Daily journals live in `AIVA/journal/<YYYY-MM>/<YYYY-MM-DD>.md` with a
-  "Source commits" block for the 6am–6am Pacific window; `docs/journal/` has design docs.
+- Daily journals live in `docs/journal/<YYYY-MM>/<YYYY-MM-DD>.md` with a
+  "Source commits" block for the 6am–6am Pacific window; archived AuRoRA
+  milestone docs are in `docs/journal/Archive-AuRoRA-P1M1/`.
 - Update `docs/ARCHITECTURE.md` when a component boundary, process, topic, or
   data path changes; keep proposed robot integration separate from implemented code.
 - AuRoRA ROS packages ship ament linter tests (`test_flake8.py`,
