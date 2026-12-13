@@ -181,6 +181,7 @@ AIVA_ROS_PYTHON="$VENV_DIR/bin/python"
 VENV_SITE_PACKAGES="$($AIVA_ROS_PYTHON -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
 for package_source in \
   "$CANVAS_SOURCE_DIR/src" \
+  "$CANVAS_SOURCE_DIR/v3/src" \
   "$IMAGING_SOURCE_DIR/src" \
   "$INTERACTIVE_DIR/src" \
   "$MEMORY_DIR/src"; do
