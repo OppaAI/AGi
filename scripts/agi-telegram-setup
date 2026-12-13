@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Create ~/.agi/telegram.env from a bot token, then start the capture bot.
+set -euo pipefail
+
+mkdir -p "$HOME/.agi"
+chmod 700 "$HOME/.agi"
+
+if [ -f "$HOME/.agi/telegram.env" ] && [ ! -f "$HOME/.agi/telegram.env.bak" ]; then
+  cp "$HOME/.agi/telegram.env" "$HOME/.agi/telegram.env.bak"
+fi
+
+read -rsp "Paste the Telegram bot token (from @BotFather): " TOKEN
+echo
+if [ -z "${TOKEN:-}" ]; then
+  echo "No token given; nothing changed." >&2
+  exit 1
+fi
+
+printf 'TELEGRAM_BOT_TOKEN=%s
+' "$TOKEN" > "$HOME/.agi/telegram.env"
+chmod 600 "$HOME/.agi/telegram.env"
+
+systemctl --user daemon-reload
+systemctl --user enable --now agi-telegram-bot.service
+sleep 2
+
+echo
+echo "Bot started. Now open Telegram, find your bot, and send /start."
+echo "The first chat that sends /start is registered automatically."
+systemctl --user --no-pager status agi-telegram-bot.service --lines 8 || true

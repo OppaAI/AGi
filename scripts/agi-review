@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Draft a weekly review for the AGi project OS.
+
+Reads the agenda, inbox, recent journals, and git state, and writes
+agenda/drafts/review-YYYY-MM-DD.md. It does not edit the agenda or push anything.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+from datetime import date, datetime
+from pathlib import Path
+
+ROOT = Path.home() / "AGi"
+AGENDA = ROOT / "agenda"
+INBOX = AGENDA / "inbox"
+RESEARCH = AGENDA / "research"
+DRAFTS = AGENDA / "drafts"
+JOURNAL = ROOT / "AIVA" / "journal"
+
+
+def read(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+
+
+def field(text: str, label: str) -> str:
+    """Return a `_Label: value_` front-matter value, stripped of comments and underscores."""
+    m = re.search(rf"^{re.escape(label)}:\s*(.+)$", text, re.MULTILINE)
+    if not m:
+        return ""
+    value = re.sub(r"<!--.*?-->", "", m.group(1)).strip()
+    # Front-matter values are closed with a trailing `_`; stop there so an
+    # inline annotation after the marker is not treated as part of the value.
+    value = re.split(r"\s*_\s*(?:\s|$)", value, maxsplit=1)[0]
+    return value.strip(" _")
+
+
+def research_notes() -> list[str]:
+    """One bullet per research note, sorted by filename (deterministic)."""
+    if not RESEARCH.is_dir():
+        return []
+    notes = []
+    for f in sorted(RESEARCH.glob("*.md")):
+        if f.name in {"README.md", "_template.md"}:
+            continue
+        text = read(f)
+        title = next((ln[2:].strip() for ln in text.splitlines() if ln.startswith("# ")), "")
+        if not title:
+            continue
+        notes.append(
+            f"- `{f.name}` — {field(text, '_Status') or 'unknown'} — "
+            f"{field(text, '_Date') or 'no date'} — {title}"
+        )
+    return notes
+
+
+def run(cmd: list[str]) -> str:
+    try:
+        return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=20, check=False).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def inbox_items() -> list[tuple[str, str]]:
+    out = []
+    for f in sorted(INBOX.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md"), reverse=True):
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("- ") and "_No captures yet._" not in line:
+                out.append((f.stem, line))
+    return out
+
+
+def backlog_rows() -> list[str]:
+    return [ln for ln in read(AGENDA / "BACKLOG.md").splitlines() if re.match(r"^\|\s*A-\d+", ln)]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--stdout", action="store_true")
+    args = ap.parse_args()
+    today = date.today().isoformat()
+
+    items = inbox_items()
+    rows = backlog_rows()
+    journals = sorted(JOURNAL.glob("*/*.md"), reverse=True)[:5] if JOURNAL.exists() else []
+    git_status = run(["git", "status", "--short"])
+    branches = run(["git", "branch", "--all", "--no-merged"])
+
+    lines = [
+        f"# Weekly review draft — {today}",
+        "",
+        "_Draft only. Review, then approve any edits to STATUS/ROADMAP/BACKLOG._",
+        "",
+        "## Inbox",
+        "",
+    ]
+    if items:
+        for day, line in items[:40]:
+            lines.append(f"- `{day}` — {line[2:]}")
+        if len(items) > 40:
+            lines.append(f"- _... and {len(items) - 40} more._")
+    else:
+        lines.append("- _No captures._")
+    lines.extend(["", f"Unprocessed captures: **{len(items)}**", "", "## Backlog", ""])
+    if rows:
+        lines.extend(rows)
+    else:
+        lines.append("- _No backlog rows._")
+    lines.extend(["", "## Recent journal files", ""])
+    if journals:
+        for j in journals:
+            lines.append(f"- `{j.relative_to(ROOT)}`")
+    else:
+        lines.append("- _No journal files found._")
+    lines.extend(["", "## Research notes", ""])
+    notes = research_notes()
+    lines.extend(notes or ["- _No research notes._"])
+    lines.extend(["", "## Git state", "", "```", git_status or "(clean)", "```", "", "### Branches not merged into current", "", "```", branches or "(none)", "```", "", "## Proposed next actions", "", "1. Clear the oldest inbox items: do / plan / journal / delete.", "2. Pick at most one P0/P1 backlog item for the next work block.", "3. Update STATUS.md with the real current focus and next three actions.", "", "## Proposed STATUS update", "", "- Current focus: _fill in after triage_", "- Active goals: _1–3_", "- Blocked: _only real blockers_", "- Next three actions: _specific_", "", "## Proposed ROADMAP tweak", "", "- Move one item Now → Next only if it is actually committed.", "- Add a milestone only when there is a verifiable result.", ""])
+    text = "\n".join(lines)
+    if args.stdout:
+        print(text)
+        return 0
+    DRAFTS.mkdir(parents=True, exist_ok=True)
+    out = DRAFTS / f"review-{today}.md"
+    if out.exists():
+        print(f"Draft already exists: {out}")
+    else:
+        out.write_text(text)
+        print(f"Draft written: {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

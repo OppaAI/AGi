@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Capture a brain pop-up into ~/AGi/agenda/inbox without leaving the terminal.
+set -euo pipefail
+
+ROOT="${AGI_ROOT:-$HOME/AGi}"
+INBOX="$ROOT/agenda/inbox"
+SOURCE="cli"
+TAGS=()
+
+usage() {
+  cat <<'EOF'
+Usage: agi-capture [text] [--source cli|phone|other] [--tag TAG]
+
+  agi-capture "Idea for the robot arm"
+  echo "Idea from a dream" | agi-capture
+  agi-capture "Idea" --tag robot --tag infra
+
+Appends one line to agenda/inbox/YYYY-MM-DD.md.
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --source) SOURCE="${2:-cli}"; shift 2 ;;
+    --tag) TAGS+=("${2:-}"); shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    --) shift; TEXT="$*"; break ;;
+    *) TEXT="${TEXT:+$TEXT }$1"; shift ;;
+  esac
+done
+
+if [ -z "${TEXT:-}" ]; then
+  if [ ! -t 0 ]; then
+    TEXT=$(cat)
+  else
+    read -r -p "Note: " TEXT || true
+  fi
+fi
+
+if [ -z "${TEXT//[[:space:]]/}" ]; then
+  echo "Empty note; nothing saved." >&2
+  exit 1
+fi
+
+mkdir -p "$INBOX"
+DATE="$(date +%F)"
+FILE="$INBOX/$DATE.md"
+touch "$FILE"
+
+if ! grep -q '^## Captures$' "$FILE"; then
+  {
+    printf '# Inbox — %s
+
+' "$DATE"
+    printf 'Captures append below. Do not edit old entries; triage in the weekly review.
+
+'
+    printf '## Captures
+
+'
+  } >> "$FILE"
+fi
+
+TAG_PART=""
+if [ "${#TAGS[@]}" -gt 0 ]; then
+  TAG_PART=" --tags"
+  for t in "${TAGS[@]}"; do
+    [ -n "$t" ] && TAG_PART="$TAG_PART $t"
+  done
+fi
+
+printf -- '- %s [%s]%s %s
+' "$(date +%H:%M)" "$SOURCE" "$TAG_PART" "$TEXT" >> "$FILE"
+echo "Saved to $FILE"
