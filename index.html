@@ -4,64 +4,340 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIVA — Talk, reflect, and be understood</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <style>
+<meta name="description" content="AIVA (AI Virtual Assistant) is an AI companion with a growing memory system and simple agentic capabilities. Part of AGi, with the AuRoRA tracked robot.">
+<meta property="og:title" content="AIVA — AI Virtual Assistant">
+<meta property="og:description" content="An AI companion with a growing memory system and simple agentic capabilities. AGi also builds AuRoRA, a tracked ROS 2 robot.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080a'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' fill='%235eead4' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05080a;
+    --panel: rgba(8, 15, 18, 0.86);
+    --panel-2: rgba(14, 25, 28, 0.94);
+    --border: #173a38;
+    --border-strong: #2b5b55;
+    --text: #d9f4ee;
+    --muted: #9dc2bb;
+    --teal: #5eead4;
+    --cyan: #67e8f9;
+    --green: #a7f3d0;
+    --mono: "Courier Prime", "Share Tech Mono", "Courier New", monospace;
+    --display: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
   body {
     margin: 0;
-    font-family: "Courier Prime", "Share Tech Mono", "Courier New", monospace;
-    color: #e6edf3;
+    font-family: var(--mono);
+    color: var(--text);
     line-height: 1.6;
-    background: #05080a url('assets/aiva-bg.jpg') center 15% / cover no-repeat fixed;
+    background: var(--bg) url('assets/aiva-bg.jpg') center 15% / cover no-repeat fixed;
   }
+
   .veil {
     min-height: 100vh;
-    background: linear-gradient(180deg, rgba(5,8,10,0.55), rgba(5,8,10,0.78) 55%, rgba(5,8,10,0.92));
+    background:
+      linear-gradient(180deg, rgba(5, 8, 10, 0.50), rgba(5, 8, 10, 0.78) 55%, rgba(5, 8, 10, 0.94)),
+      repeating-linear-gradient(0deg, rgba(94, 234, 212, 0.030) 0 1px, transparent 1px 4px);
   }
-  main { max-width: 720px; margin: 0 auto; padding: 72px 24px; }
+
+  .skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: var(--teal);
+    color: #04110f;
+    padding: 8px 14px;
+    z-index: 10;
+  }
+  .skip-link:focus { left: 8px; top: 8px; }
+
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  main { max-width: 980px; margin: 0 auto; padding: 0 24px 72px; }
+
+  .topnav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px 0 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .topnav nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  .topnav .brand { color: #f2fffd; font-family: var(--display); }
+
+  header.hero { padding: 72px 0 8px; max-width: 820px; }
+
+  .eyebrow {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
   h1 {
-    font-family: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
-    font-size: 2.4em;
-    margin: 0 0 4px;
-    letter-spacing: 0.04em;
+    font-family: var(--display);
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: 0.02em;
+    margin: 0 0 16px;
+    color: #f2fffd;
+    text-shadow: 0 0 26px rgba(94, 234, 212, 0.16);
   }
-  p.sub { color: #a7f3d0; margin: 0 0 32px; font-size: 1.1em; }
+
+  p.sub { color: var(--green); font-size: 1.15rem; margin: 0 0 30px; max-width: 680px; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  .btn {
+    display: inline-block;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--border-strong); color: var(--cyan); text-decoration: none; }
+  .btn.primary { background: var(--teal); border-color: var(--teal); color: #04110f; font-weight: 700; }
+  .btn.primary:hover { background: #8ff5e7; color: #04110f; }
+
+  section { margin-top: 52px; }
+
   h2 {
-    font-family: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
-    color: #5eead4;
-    font-size: 1.15em;
-    margin-top: 36px;
+    font-family: var(--display);
+    color: #f2fffd;
+    font-size: 1.3rem;
+    letter-spacing: 0.04em;
+    margin: 0 0 6px;
   }
-  pre { background: rgba(11,18,16,0.85); border: 1px solid #134e4a; border-radius: 10px; padding: 16px; overflow-x: auto; }
-  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95em; }
-  a { color: #5eead4; }
-  .note { color: #9ca3af; font-size: 0.9em; }
-  ul { padding-left: 20px; }
+  .section-sub { color: var(--muted); margin: 0 0 20px; max-width: 680px; }
+
+  .panel {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 11px;
+    padding: 20px 22px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  }
+
+  .install-row { display: flex; gap: 10px; align-items: stretch; }
+  .install-row pre {
+    flex: 1;
+    margin: 0;
+    background: rgba(3, 8, 10, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px 16px;
+    overflow-x: auto;
+  }
+  .install-row code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95em; color: var(--text); white-space: nowrap; }
+  .copy-btn { flex: none; align-self: center; }
+
+  .note { color: var(--muted); font-size: 0.9em; margin: 14px 0 0; }
+  .note code { color: var(--cyan); }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    display: block;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 11px;
+    padding: 18px 19px 15px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  }
+  .card:hover { border-color: var(--border-strong); text-decoration: none; }
+  .card.featured { border-color: var(--border-strong); background: var(--panel-2); }
+  .card .kind {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card .card-title { display: block; font-family: var(--display); font-size: 1.08rem; color: #f2fffd; margin-bottom: 6px; }
+  .card:hover .card-title { color: var(--teal); }
+  .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .about-grid .panel h3 { font-family: var(--display); color: var(--teal); margin: 0 0 8px; font-size: 1.02rem; letter-spacing: 0.04em; }
+  .about-grid .panel p { margin: 0; color: var(--muted); }
+
+  footer {
+    margin-top: 60px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  footer nav { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
+  footer p { margin: 6px 0; }
+
+  @media (max-width: 640px) {
+    main { padding: 0 16px 56px; }
+    header.hero { padding: 48px 0 4px; }
+    .install-row { flex-direction: column; }
+    .copy-btn { align-self: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+  }
+
+  @media print {
+    body { background: #fff; color: #111; }
+    .veil { background: none; }
+    .topnav .actions, .copy-btn { display: none; }
+  }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="veil">
-<main>
-  <h1>AIVA</h1>
-  <p class="sub">AIVA (AI Virtual Assistant) is an AI companion with a growing memory system and simple agentic capabilities.</p>
+<main id="main">
+  <div class="topnav">
+    <a class="brand" href="index.html">AIVA</a>
+    <nav aria-label="Primary">
+      <a href="roadmap.html">Roadmap</a>
+      <a href="https://github.com/orgs/Project-AGi/projects/1/views/1">Live board</a>
+      <a href="https://github.com/OppaAI/AGi">GitHub</a>
+    </nav>
+  </div>
 
-  <h2>Install AGi</h2>
-  <p>One line, Ubuntu 24.04, ROS 2 Jazzy. Installs ROS if needed, clones AGi, and runs <code>AIVA/setup.sh</code>, which places every component checkout in its mapped path.</p>
-  <pre><code>curl -LsSf https://oppa-ai.is-not-a.dev/AIVA/install.sh | AGI_BRANCH=dev sh</code></pre>
-  <p class="note">Until the dev → main merge, run it with <code>AGI_BRANCH=dev</code> (the installer defaults to <code>main</code>). On first run, <code>setup.sh</code> creates <code>.env</code> and stops so you can review settings — re-run the installer to continue.</p>
+  <header class="hero">
+    <div class="eyebrow">// AGi / AIVA</div>
+    <h1>AIVA</h1>
+    <p class="sub">AIVA (AI Virtual Assistant) is an AI companion with a growing memory system and simple agentic capabilities.</p>
+    <div class="actions">
+      <a class="btn primary" href="roadmap.html">Read the roadmap</a>
+      <a class="btn" href="#install">Install AGi</a>
+      <a class="btn" href="https://github.com/OppaAI/AGi">GitHub</a>
+    </div>
+  </header>
 
-  <h2>Links</h2>
-  <ul>
-    <li><a href="https://github.com/OppaAI/AGi">OppaAI/AGi on GitHub</a></li>
-    <li><a href="https://github.com/orgs/Project-AGi">Project-AGi on GitHub</a></li>
-    <li><a href="roadmap.html">Project AGi roadmap — read-only page</a></li>
-    <li><a href="https://github.com/orgs/Project-AGi/projects/1/views/1">Project AGi board</a></li>
-    <li><a href="https://github.com/Project-AGi/scorecard/blob/main/REPORT_CARD.md">Benchmark Report Card</a></li>
-  </ul>
+  <section id="install" aria-labelledby="install-heading">
+    <h2 id="install-heading">Install AGi</h2>
+    <p class="section-sub">One line, Ubuntu 24.04, ROS 2 Jazzy. Installs ROS if needed, clones AGi, and runs <code>AIVA/setup.sh</code>, which places every component checkout in its mapped path.</p>
+    <div class="panel">
+      <div class="install-row">
+        <pre><code id="install-cmd">curl -LsSf https://oppa-ai.is-not-a.dev/AIVA/install.sh | AGI_BRANCH=dev sh</code></pre>
+        <button class="btn copy-btn" id="copy-install" type="button">Copy</button>
+      </div>
+      <p class="note">Until the dev → main merge, run it with <code>AGI_BRANCH=dev</code> (the installer defaults to <code>main</code>). On first run, <code>setup.sh</code> creates <code>.env</code> and stops so you can review settings — re-run the installer to continue.</p>
+    </div>
+  </section>
 
-  <p class="note">Solo developer — Beautiful British Columbia, Canada. No CS/ML degree. Just curiosity, a tracked robot, and a Jetson Orin Nano.</p>
+  <section aria-labelledby="explore-heading">
+    <h2 id="explore-heading">Explore</h2>
+    <p class="section-sub">Where the project lives and how it is measured.</p>
+    <div class="cards">
+      <a class="card featured" href="roadmap.html">
+        <span class="kind">Read-only snapshot</span>
+        <span class="card-title">Project AGi roadmap</span>
+        <p>Goals, sub-goals, issues and pull requests at a glance — progress, status and dates, generated from the live board.</p>
+      </a>
+      <a class="card" href="https://github.com/orgs/Project-AGi/projects/1/views/1">
+        <span class="kind">Source of truth</span>
+        <span class="card-title">Live project board</span>
+        <p>Project AGi #1 on GitHub. The roadmap page is a snapshot of this board; this is always current.</p>
+      </a>
+      <a class="card" href="https://github.com/Project-AGi/scorecard/blob/main/REPORT_CARD.md">
+        <span class="kind">Benchmarks</span>
+        <span class="card-title">Report Card</span>
+        <p>Model scores across the scorecard suites — what was run, what passed, and what is still pending.</p>
+      </a>
+      <a class="card" href="https://github.com/OppaAI/AGi">
+        <span class="kind">Code</span>
+        <span class="card-title">OppaAI/AGi on GitHub</span>
+        <p>The AGi monorepo: AIVA launchers and spec routing, the AuRoRA ROS 2 workspace, docs and agenda.</p>
+      </a>
+      <a class="card" href="https://github.com/orgs/Project-AGi">
+        <span class="kind">Organisation</span>
+        <span class="card-title">Project-AGi on GitHub</span>
+        <p>The module repos behind AGi — companion, robot, memory, evals and tools, discovered rather than hard-coded.</p>
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="about-heading">
+    <h2 id="about-heading">Two runtimes, one companion</h2>
+    <p class="section-sub">AGi is the monorepo for a PC-side companion and a separate ROS 2 robot workspace.</p>
+    <div class="about-grid">
+      <div class="panel">
+        <h3>AIVA — the companion</h3>
+        <p>PC-side AI companion: llama.cpp router, ROS 2 Shell workspace, Telepathy receptor and Console WebUI, with a growing memory system and simple agentic capabilities.</p>
+      </div>
+      <div class="panel">
+        <h3>AuRoRA — the robot</h3>
+        <p>The separate ROS 2 robot workspace (SCS/HRM/TMS/GMS/NES/PRs), built around a tracked robot and a Jetson Orin Nano.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <nav aria-label="Footer">
+      <a href="roadmap.html">Roadmap</a>
+      <a href="https://github.com/orgs/Project-AGi/projects/1/views/1">Live board</a>
+      <a href="https://github.com/Project-AGi/scorecard/blob/main/REPORT_CARD.md">Report Card</a>
+      <a href="https://github.com/OppaAI/AGi">GitHub</a>
+    </nav>
+    <p>Solo developer — Beautiful British Columbia, Canada. No CS/ML degree. Just curiosity, a tracked robot, and a Jetson Orin Nano.</p>
+  </footer>
 </main>
 </div>
+<script>
+  if (typeof document !== 'undefined') {
+    const copyBtn = document.getElementById('copy-install')
+    const cmd = document.getElementById('install-cmd')
+    if (copyBtn && cmd) {
+      copyBtn.addEventListener('click', async () => {
+        const text = cmd.textContent.trim()
+        try {
+          await navigator.clipboard.writeText(text)
+          copyBtn.textContent = 'Copied'
+        } catch (e) {
+          const range = document.createRange()
+          range.selectNodeContents(cmd)
+          const sel = window.getSelection()
+          sel.removeAllRanges()
+          sel.addRange(range)
+          copyBtn.textContent = 'Select + copy'
+        }
+        setTimeout(() => { copyBtn.textContent = 'Copy' }, 2000)
+      })
+    }
+  }
+</script>
 </body>
 </html>
