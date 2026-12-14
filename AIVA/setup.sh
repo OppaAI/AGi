@@ -150,6 +150,15 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
   fi
   LLAMA_IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda"
   RUSTING_DIR="$HOME/RustingStrata"
+  # GPU pinning (2x RTX 3060 machine): aiva-brain and RustingStrata must NOT
+  # share a GPU. Both default to CUDA device 0, so with --gpus all Strata
+  # (~11 GB) starves the router (CUDA OOM on Ministral load) and the desktop
+  # on GPU 0 -- the 2026-12-13 launch froze the machine exactly this way.
+  # Brain keeps GPU 0 (the display GPU, as it always ran), Strata gets the
+  # compute-only GPU 1. Override with AIVA_BRAIN_GPU_DEVICE /
+  # AIVA_STRATA_GPU_DEVICE on other layouts.
+  AIVA_BRAIN_GPU_DEVICE="${AIVA_BRAIN_GPU_DEVICE:-0}"
+  AIVA_STRATA_GPU_DEVICE="${AIVA_STRATA_GPU_DEVICE:-1}"
   # The router preset (models/llama.cpp/llama-router.ini) lists model
   # paths as absolute host paths (/home/oppa-ai/AGi/models/...), so the
   # models directory is mounted to that exact path inside the container.
@@ -189,7 +198,7 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
       setup_started_brain=true
     fi
   else
-    "${DOCKER[@]}" run -d --name aiva-brain --gpus all --restart no \
+    "${DOCKER[@]}" run -d --name aiva-brain --gpus "\"device=$AIVA_BRAIN_GPU_DEVICE\"" --restart no \
       -p 127.0.0.1:${AIVA_LLM_PORT:-9931}:8080 \
       "${BRAIN_MOUNTS[@]}" \
       "$LLAMA_IMAGE" \
@@ -219,8 +228,10 @@ if [[ "${AIVA_SKIP_LLM:-0}" != "1" ]]; then
   STRATA_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/rustingstrata"
   mkdir -p "$STRATA_CACHE_DIR"
   printf 'RustingStrata image built (not started — it is the optional second backend).\n'
-  printf 'Start it with: %s run -d --name strata --gpus all --restart no -p 127.0.0.1:8080:8080 -v %s/rustingstrata:/opt/agi/models/rustingstrata -v %s:/home/oppa-ai/AGi/models -v /opt/agi/models:/opt/agi/models -v %s/Downloads/models:/home/oppa-ai/Downloads/models -v %s:/cache -e XDG_CACHE_HOME=/cache rustingstrata serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8080\n' \
-    "${DOCKER[*]}" "$MODELS_HOST_DIR" "$MODELS_HOST_DIR" "$HOME" "$STRATA_CACHE_DIR"
+  # Host port must match AIVA_STRATA_PORT in AIVA/.env (launch.sh health-
+  # checks that port and now fails fast when the container disagrees).
+  printf 'Start it with: %s run -d --name strata --gpus %s --restart no -p 127.0.0.1:%s:8080 -v %s/rustingstrata:/opt/agi/models/rustingstrata -v %s:/home/oppa-ai/AGi/models -v /opt/agi/models:/opt/agi/models -v %s/Downloads/models:/home/oppa-ai/Downloads/models -v %s:/cache -e XDG_CACHE_HOME=/cache rustingstrata serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8080\n' \
+    "${DOCKER[*]}" "'\"device=$AIVA_STRATA_GPU_DEVICE\"'" "${AIVA_STRATA_PORT:-8080}" "$MODELS_HOST_DIR" "$MODELS_HOST_DIR" "$HOME" "$STRATA_CACHE_DIR"
 else
   printf 'Skipping LLM backends (AIVA_SKIP_LLM=1); AIVA will have no local LLM until the llama.cpp and RustingStrata containers are up.\n'
 fi

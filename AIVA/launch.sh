@@ -613,6 +613,16 @@ start_strata_backend() {
   select_docker
   if command -v docker >/dev/null 2>&1 && \
      "${DOCKER[@]}" ps -a --format '{{.Names}}' 2>/dev/null | grep -qx strata; then
+    # Same fail-fast port check as aiva-brain above: without it, a container
+    # published on a different host port than STRATA_PORT (e.g. recreated by
+    # hand on :8080 while AIVA_STRATA_PORT=8081) only surfaced after the full
+    # 240s health timeout, with Strata actually healthy on the wrong port.
+    local strata_port
+    strata_port="$(container_host_port strata)"
+    if [[ "$strata_port" =~ ^[0-9]+$ && "$strata_port" != "$STRATA_PORT" ]]; then
+      error "strata is published on :$strata_port but STRATA_PORT is $STRATA_PORT. Recreate it on the configured port (rerun AIVA/setup.sh or use the docker run command it prints) or set AIVA_STRATA_PORT to $strata_port."
+      return 1
+    fi
     if ! "${DOCKER[@]}" inspect -f '{{.State.Running}}' strata 2>/dev/null | grep -q true; then
       info "Starting RustingStrata via Docker  ${C_DIM}· container strata :$STRATA_PORT${C_RESET}"
       DOCKER_STARTED_STRATA=1

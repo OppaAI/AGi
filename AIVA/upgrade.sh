@@ -30,13 +30,20 @@ LLAMA_NAME="aiva-brain"
 LLAMA_IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda"
 LLAMA_PORT="9931"
 
-# RustingStrata (Docker) — the optional second backend on :8080.
+# RustingStrata (Docker) — the optional second backend. The host port
+# follows AIVA_STRATA_PORT (AIVA/.env); when recreating an existing
+# container, svc_rustingstrata preserves the port it was published on.
 RUSTING_DIR="$HOME/RustingStrata"
 RUSTING_REPO="https://github.com/RustingStudio/RustingStrata.git"
 RUSTING_BRANCH="main"
 RUSTING_NAME="strata"
 RUSTING_IMAGE="rustingstrata"
-RUSTING_PORT="8080"
+RUSTING_PORT="${AIVA_STRATA_PORT:-8080}"
+# GPU pinning, mirroring setup.sh: brain on the display GPU 0, Strata alone
+# on GPU 1. --gpus all let both backends default to CUDA device 0 and OOM
+# each other (and freeze the desktop) when started in the same session.
+AIVA_BRAIN_GPU_DEVICE="${AIVA_BRAIN_GPU_DEVICE:-0}"
+AIVA_STRATA_GPU_DEVICE="${AIVA_STRATA_GPU_DEVICE:-1}"
 
 # Seconds to wait for a recreated container's /health before rolling back.
 # Model loads at startup can take a while; launch.sh waits 240s for the
@@ -225,7 +232,7 @@ svc_llama() {
   fi
   "${DOCKER[@]}" stop "$LLAMA_NAME" >/dev/null || return 1
   "${DOCKER[@]}" rename "$LLAMA_NAME" "$LLAMA_NAME-old" || return 1
-  "${DOCKER[@]}" run -d --name "$LLAMA_NAME" --gpus all --restart no \
+  "${DOCKER[@]}" run -d --name "$LLAMA_NAME" --gpus "\"device=$AIVA_BRAIN_GPU_DEVICE\"" --restart no \
     -p "127.0.0.1:$LLAMA_PORT:8080" \
     "${mount_args[@]}" \
     "$LLAMA_IMAGE" \
@@ -290,6 +297,14 @@ svc_rustingstrata() {
   if [ "${#old_cmd[@]}" -eq 0 ]; then
     old_cmd=(serve --preset /opt/agi/models/rustingstrata/inkling-2-mini.toml --addr 0.0.0.0:8080)
   fi
+  # Preserve the existing container's published host port (AIVA/.env may
+  # set AIVA_STRATA_PORT to something other than the 8080 default, and this
+  # script does not source .env); recreating on the default would strand
+  # launch.sh health-checking a port nothing listens on.
+  local existing_port=""
+  existing_port=$("${DOCKER[@]}" inspect -f '{{json .HostConfig.PortBindings}}' "$RUSTING_NAME" 2>/dev/null \
+    | python3 -c 'import json,sys; d=json.load(sys.stdin) or {}; b=next(iter(d.values()),[]); print(b[0].get("HostPort","") if b else "")' 2>/dev/null || true)
+  if [[ "$existing_port" =~ ^[0-9]+$ ]]; then RUSTING_PORT="$existing_port"; fi
   # Normalize a replayed --addr to the current port (older containers
   # may carry the previous default).
   local i
@@ -324,7 +339,7 @@ svc_rustingstrata() {
   fi
   "${DOCKER[@]}" stop "$RUSTING_NAME" >/dev/null || return 1
   "${DOCKER[@]}" rename "$RUSTING_NAME" "$RUSTING_NAME-old" || return 1
-  "${DOCKER[@]}" run -d --name "$RUSTING_NAME" --gpus all --restart no \
+  "${DOCKER[@]}" run -d --name "$RUSTING_NAME" --gpus "\"device=$AIVA_STRATA_GPU_DEVICE\"" --restart no \
     -p "127.0.0.1:$RUSTING_PORT:$RUSTING_PORT" \
     "${strata_mounts[@]}" \
     -e XDG_CACHE_HOME=/cache \

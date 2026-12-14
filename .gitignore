@@ -95,3 +95,6 @@ models/occamy-1.0-abliterated-apex-q6k
 /AIVA/.env
 /AIVA/.venv/
 AIVA/needle3.cact
+
+# local git bundles / cold backups (never commit)
+backups/
