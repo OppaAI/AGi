@@ -242,7 +242,7 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         content = project_item.get("content") or {}
         repo = ((content.get("repository") or {}).get("nameWithOwner") or "")
         if repo and content.get("number"):
-            board[f"{repo}#{content['number']}"] = content
+            board[f"{repo.lower()}#{content['number']}"] = content
 
     items: list[dict[str, Any]] = []
     for index, project_item in enumerate(project_items, start=1):
@@ -277,10 +277,11 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         parent_title = None
         parent_match = PARENT_RE.search(content.get("body") or "")
         if parent_match:
-            parent_key = f"{parent_match.group(1)}#{parent_match.group(2)}"
-            parent_number = int(parent_match.group(2))
-            parent_content = board.get(parent_key) or {}
-            parent_title = parent_content.get("title")
+            parent_key = f"{parent_match.group(1).lower()}#{parent_match.group(2)}"
+            if parent_key != f"{repo.lower()}#{content.get('number')}":
+                parent_number = int(parent_match.group(2))
+                parent_content = board.get(parent_key) or {}
+                parent_title = parent_content.get("title")
 
         items.append(
             {
@@ -305,12 +306,12 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 ],
             }
         )
-    by_key = {f"{item['repo']}#{item['number']}": item for item in items}
+    by_key = {f"{item['repo'].lower()}#{item['number']}": item for item in items}
     for item in items:
         match = PARENT_RE.search(item.get("body") or "")
         if not match:
             continue
-        goal = by_key.get(f"{match.group(1)}#{match.group(2)}")
+        goal = by_key.get(f"{match.group(1).lower()}#{match.group(2)}")
         if goal is None or goal is item:
             continue
         if not any(sub.get("number") == item["number"] and sub.get("url") == item["url"]
