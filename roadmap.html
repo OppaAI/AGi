@@ -812,6 +812,7 @@
     link.target = '_blank'
     link.rel = 'noopener'
     link.title = (item.status || 'Todo') + ' · ' + (item.repo || '') + '#' + item.number
+    link.setAttribute('aria-label', (item.title || '') + ' — ' + (item.status || 'Todo'))
     heading.append(link)
     card.append(heading)
 
