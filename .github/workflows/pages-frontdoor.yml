@@ -1,4 +1,4 @@
-# Deploy the AGi front door (landing page, read-only roadmap, installer) to GitHub Pages.
+# Deploy the AGi front door (landing page, roadmap, dev journal, installer) to GitHub Pages.
 #
 # Why a custom workflow: the built-in "pages build and deployment" flow
 # archives the whole repo, and tar dies on two symlinks whose targets only
@@ -40,13 +40,29 @@ jobs:
     steps:
       - name: Check out AGi
         uses: actions/checkout@v7
+        with:
+          # Full history: build_journal_index.py reads git log for the
+          # AGi repo's own per-day commit/+/- stats.
+          fetch-depth: 0
+
+      # Regenerate the journal index for the deploy artifact only.
+      # A new docs/journal entry pushed to dev appears on the site
+      # without anyone running the builder by hand. Nested checkouts
+      # (scorecard, console, ...) do not exist in CI, so their stats
+      # are preserved from the committed journal-index.json; run the
+      # builder on the home box to refresh those numbers.
+      - name: Build journal index
+        run: python3 scripts/build_journal_index.py
 
       - name: Stage the front door
         run: |
-          mkdir -p _site/AIVA _site/assets
+          mkdir -p _site/AIVA _site/assets _site/docs/journal
           cp index.html _site/
           cp roadmap.html _site/
           cp roadmap-data.json _site/
+          cp journal.html _site/
+          cp journal-index.json _site/
+          cp -r docs/journal/. _site/docs/journal/
           cp AIVA/install.sh _site/AIVA/
           cp assets/aiva-bg.jpg _site/assets/
           cp .nojekyll _site/
