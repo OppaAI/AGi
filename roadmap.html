@@ -357,7 +357,7 @@
     .type.issue { color: #f0c674; border-color: #4a3d22; background: #241f14; }
     .type.pr { color: #9be6b5; border-color: #26513a; background: #12221a; }
 
-    .status {
+    .status { margin-top: 6px;
       display: inline-block;
       padding: 3px 8px;
       border-radius: 999px;
@@ -815,6 +815,7 @@
     link.setAttribute('aria-label', (item.title || '') + ' — ' + (item.status || 'Todo'))
     heading.append(link)
     card.append(heading)
+    card.append(el('span', 'status ' + status, item.status || 'Todo'))
 
     return card
   }
