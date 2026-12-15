@@ -37,12 +37,11 @@
       },
       "tags": [
         "console",
-        "grace",
         "robot"
       ],
       "drafting": null,
       "sections": 7,
-      "words": 568
+      "words": 567
     },
     {
       "date": "2026-11-06",
@@ -92,13 +91,12 @@
       },
       "tags": [
         "console",
-        "grace",
         "robot",
         "telepathy"
       ],
       "drafting": null,
       "sections": 7,
-      "words": 423
+      "words": 422
     },
     {
       "date": "2026-11-07",
@@ -142,12 +140,11 @@
       },
       "tags": [
         "console",
-        "grace",
         "memory"
       ],
       "drafting": null,
       "sections": 5,
-      "words": 178
+      "words": 177
     },
     {
       "date": "2026-11-08",
@@ -240,12 +237,11 @@
       },
       "tags": [
         "automation",
-        "console",
-        "grace"
+        "console"
       ],
       "drafting": null,
       "sections": 4,
-      "words": 200
+      "words": 199
     },
     {
       "date": "2026-11-10",
@@ -301,12 +297,11 @@
       },
       "tags": [
         "canvas",
-        "grace",
         "robot"
       ],
       "drafting": null,
       "sections": 7,
-      "words": 416
+      "words": 415
     },
     {
       "date": "2026-11-11",
@@ -774,12 +769,11 @@
       "tags": [
         "automation",
         "benchmark",
-        "console",
-        "grace"
+        "console"
       ],
       "drafting": null,
       "sections": 5,
-      "words": 205
+      "words": 204
     },
     {
       "date": "2026-11-19",
@@ -970,12 +964,11 @@
       },
       "tags": [
         "benchmark",
-        "console",
-        "grace"
+        "console"
       ],
       "drafting": null,
       "sections": 6,
-      "words": 244
+      "words": 243
     },
     {
       "date": "2026-11-22",
@@ -1432,12 +1425,11 @@
       "tags": [
         "benchmark",
         "eval",
-        "grace",
         "robot"
       ],
       "drafting": null,
       "sections": 5,
-      "words": 352
+      "words": 351
     },
     {
       "date": "2026-11-30",
