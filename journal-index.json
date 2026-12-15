@@ -37,11 +37,12 @@
       },
       "tags": [
         "console",
+        "persona",
         "robot"
       ],
       "drafting": null,
       "sections": 7,
-      "words": 567
+      "words": 568
     },
     {
       "date": "2026-11-06",
@@ -140,11 +141,12 @@
       },
       "tags": [
         "console",
-        "memory"
+        "memory",
+        "persona"
       ],
       "drafting": null,
       "sections": 5,
-      "words": 177
+      "words": 178
     },
     {
       "date": "2026-11-08",
@@ -297,11 +299,12 @@
       },
       "tags": [
         "canvas",
+        "persona",
         "robot"
       ],
       "drafting": null,
       "sections": 7,
-      "words": 415
+      "words": 416
     },
     {
       "date": "2026-11-11",
@@ -964,11 +967,12 @@
       },
       "tags": [
         "benchmark",
-        "console"
+        "console",
+        "persona"
       ],
       "drafting": null,
       "sections": 6,
-      "words": 243
+      "words": 244
     },
     {
       "date": "2026-11-22",
@@ -1425,11 +1429,12 @@
       "tags": [
         "benchmark",
         "eval",
+        "persona",
         "robot"
       ],
       "drafting": null,
       "sections": 5,
-      "words": 351
+      "words": 352
     },
     {
       "date": "2026-11-30",
