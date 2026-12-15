@@ -110,7 +110,7 @@ query($owner:String!, $number:Int!, $endCursor:String) {
               body
               url
               repository { nameWithOwner }
-              parent { id number title }
+              parent { id number title repository { nameWithOwner } }
               subIssues(first:100) {
                 nodes { id number title url repository { nameWithOwner } }
                 pageInfo { hasNextPage endCursor }
@@ -250,11 +250,6 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if not isinstance(content, dict) or not content:
             raise SyncError(f"Project item #{index} has no content; refusing to guess its schema")
 
-        parent = content.get("parent") if isinstance(content, dict) else None
-        if parent and parent.get("id"):
-            # The requirement is top-level items only. Sub-issues are carried as
-            # lite entries on their parent, not as separate roadmap cards.
-            continue
 
         sub_nodes: list[dict[str, Any]] = []
         if project_item.get("type") == "ISSUE":
@@ -284,6 +279,12 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 parent_repo = parent_match.group(1)
                 parent_content = board.get(parent_key) or {}
                 parent_title = parent_content.get("title")
+        if parent_number is None:
+            native = content.get("parent") or {}
+            if native.get("number"):
+                parent_number = native["number"]
+                parent_title = native.get("title")
+                parent_repo = (native.get("repository") or {}).get("nameWithOwner") or repo
 
         items.append(
             {
