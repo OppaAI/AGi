@@ -35,10 +35,14 @@
         "insertions": 5612,
         "deletions": 3871
       },
-      "tags": [],
+      "tags": [
+        "console",
+        "persona",
+        "robot"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 564
+      "words": 568
     },
     {
       "date": "2026-11-06",
@@ -86,10 +90,14 @@
         "insertions": 13698,
         "deletions": 1243
       },
-      "tags": [],
+      "tags": [
+        "console",
+        "robot",
+        "telepathy"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 418
+      "words": 422
     },
     {
       "date": "2026-11-07",
@@ -131,10 +139,14 @@
         "insertions": 2375,
         "deletions": 432
       },
-      "tags": [],
+      "tags": [
+        "console",
+        "memory",
+        "persona"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 174
+      "words": 178
     },
     {
       "date": "2026-11-08",
@@ -176,10 +188,14 @@
         "insertions": 3669,
         "deletions": 1788
       },
-      "tags": [],
+      "tags": [
+        "console",
+        "memory",
+        "telepathy"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 333
+      "words": 337
     },
     {
       "date": "2026-11-09",
@@ -221,10 +237,13 @@
         "insertions": 1292,
         "deletions": 119
       },
-      "tags": [],
+      "tags": [
+        "automation",
+        "console"
+      ],
       "drafting": null,
       "sections": 4,
-      "words": 196
+      "words": 199
     },
     {
       "date": "2026-11-10",
@@ -278,10 +297,14 @@
         "insertions": 3490,
         "deletions": 188
       },
-      "tags": [],
+      "tags": [
+        "canvas",
+        "persona",
+        "robot"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 412
+      "words": 416
     },
     {
       "date": "2026-11-11",
@@ -329,10 +352,14 @@
         "insertions": 12326,
         "deletions": 2111
       },
-      "tags": [],
+      "tags": [
+        "canvas",
+        "memory",
+        "models"
+      ],
       "drafting": null,
       "sections": 6,
-      "words": 306
+      "words": 310
     },
     {
       "date": "2026-11-12",
@@ -374,10 +401,13 @@
         "insertions": 4392,
         "deletions": 997
       },
-      "tags": [],
+      "tags": [
+        "canvas",
+        "imaging"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 458
+      "words": 461
     },
     {
       "date": "2026-11-13",
@@ -431,10 +461,13 @@
         "insertions": 3127,
         "deletions": 1584
       },
-      "tags": [],
+      "tags": [
+        "canvas",
+        "imaging"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 297
+      "words": 300
     },
     {
       "date": "2026-11-14",
@@ -488,10 +521,15 @@
         "insertions": 2474,
         "deletions": 555
       },
-      "tags": [],
+      "tags": [
+        "automation",
+        "benchmark",
+        "canvas",
+        "console"
+      ],
       "drafting": null,
       "sections": 4,
-      "words": 251
+      "words": 256
     },
     {
       "date": "2026-11-15",
@@ -539,10 +577,14 @@
         "insertions": 18224,
         "deletions": 2009
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "harness"
+      ],
       "drafting": null,
       "sections": 2,
-      "words": 211
+      "words": 215
     },
     {
       "date": "2026-11-16",
@@ -578,10 +620,16 @@
         "insertions": 32535,
         "deletions": 18005
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "docs",
+        "eval",
+        "harness",
+        "roadmap"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 257
+      "words": 263
     },
     {
       "date": "2026-11-17",
@@ -653,10 +701,15 @@
         "insertions": 21123,
         "deletions": 11008
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "canvas",
+        "imaging",
+        "memory"
+      ],
       "drafting": null,
       "sections": 8,
-      "words": 494
+      "words": 499
     },
     {
       "date": "2026-11-18",
@@ -716,10 +769,14 @@
         "insertions": 2111,
         "deletions": 683
       },
-      "tags": [],
+      "tags": [
+        "automation",
+        "benchmark",
+        "console"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 200
+      "words": 204
     },
     {
       "date": "2026-11-19",
@@ -803,10 +860,14 @@
         "insertions": 46011,
         "deletions": 38910
       },
-      "tags": [],
+      "tags": [
+        "automation",
+        "benchmark",
+        "models"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 327
+      "words": 331
     },
     {
       "date": "2026-11-20",
@@ -848,10 +909,15 @@
         "insertions": 111498,
         "deletions": 12135
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "models",
+        "telepathy"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 221
+      "words": 226
     },
     {
       "date": "2026-11-21",
@@ -899,10 +965,14 @@
         "insertions": 77526,
         "deletions": 214763
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "console",
+        "persona"
+      ],
       "drafting": null,
       "sections": 6,
-      "words": 240
+      "words": 244
     },
     {
       "date": "2026-11-22",
@@ -950,10 +1020,16 @@
         "insertions": 12757,
         "deletions": 1591
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "canvas",
+        "console",
+        "models",
+        "telepathy"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 464
+      "words": 470
     },
     {
       "date": "2026-11-23",
@@ -977,10 +1053,14 @@
         "insertions": 38,
         "deletions": 4
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "models"
+      ],
       "drafting": null,
       "sections": 2,
-      "words": 98
+      "words": 102
     },
     {
       "date": "2026-11-24",
@@ -1004,10 +1084,13 @@
         "insertions": 1,
         "deletions": 0
       },
-      "tags": [],
+      "tags": [
+        "docs",
+        "journal"
+      ],
       "drafting": null,
       "sections": 2,
-      "words": 81
+      "words": 84
     },
     {
       "date": "2026-11-25",
@@ -1079,10 +1162,14 @@
         "insertions": 15585,
         "deletions": 361
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "models"
+      ],
       "drafting": null,
       "sections": 4,
-      "words": 249
+      "words": 253
     },
     {
       "date": "2026-11-26",
@@ -1184,10 +1271,15 @@
         "insertions": 20979,
         "deletions": 3168
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "console",
+        "eval",
+        "models"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 324
+      "words": 329
     },
     {
       "date": "2026-11-27",
@@ -1217,10 +1309,15 @@
         "insertions": 77040,
         "deletions": 21612
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "docs",
+        "eval",
+        "models"
+      ],
       "drafting": null,
       "sections": 3,
-      "words": 194
+      "words": 199
     },
     {
       "date": "2026-11-28",
@@ -1256,10 +1353,14 @@
         "insertions": 96728,
         "deletions": 37468
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "harness"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 254
+      "words": 258
     },
     {
       "date": "2026-11-29",
@@ -1325,10 +1426,15 @@
         "insertions": 219043,
         "deletions": 41833
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "persona",
+        "robot"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 347
+      "words": 352
     },
     {
       "date": "2026-11-30",
@@ -1358,10 +1464,15 @@
         "insertions": 12220,
         "deletions": 122
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "docs",
+        "eval",
+        "models"
+      ],
       "drafting": null,
       "sections": 5,
-      "words": 234
+      "words": 239
     },
     {
       "date": "2026-12-01",
@@ -1391,10 +1502,15 @@
         "insertions": 121228,
         "deletions": 5206
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "harness",
+        "models"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 399
+      "words": 404
     },
     {
       "date": "2026-12-02",
@@ -1430,10 +1546,15 @@
         "insertions": 13926,
         "deletions": 83561
       },
-      "tags": [],
+      "tags": [
+        "automation",
+        "benchmark",
+        "eval",
+        "telepathy"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 381
+      "words": 386
     },
     {
       "date": "2026-12-03",
@@ -1463,10 +1584,15 @@
         "insertions": 32534,
         "deletions": 781
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "harness",
+        "models"
+      ],
       "drafting": null,
       "sections": 8,
-      "words": 324
+      "words": 329
     },
     {
       "date": "2026-12-04",
@@ -1496,10 +1622,14 @@
         "insertions": 38118,
         "deletions": 10335
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "harness"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 372
+      "words": 376
     },
     {
       "date": "2026-12-05",
@@ -1529,10 +1659,14 @@
         "insertions": 131497,
         "deletions": 70826
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "harness"
+      ],
       "drafting": null,
       "sections": 6,
-      "words": 272
+      "words": 276
     },
     {
       "date": "2026-12-06",
@@ -1562,10 +1696,15 @@
         "insertions": 363153,
         "deletions": 274384
       },
-      "tags": [],
+      "tags": [
+        "benchmark",
+        "eval",
+        "harness",
+        "models"
+      ],
       "drafting": null,
       "sections": 7,
-      "words": 502
+      "words": 507
     },
     {
       "date": "2026-12-07",
@@ -1596,10 +1735,10 @@
         "deletions": 4803
       },
       "tags": [
+        "benchmark",
         "docs",
         "eval",
-        "harness",
-        "scorecard"
+        "harness"
       ],
       "drafting": null,
       "sections": 5,
@@ -1640,9 +1779,9 @@
         "deletions": 10079
       },
       "tags": [
+        "benchmark",
         "eval",
-        "harness",
-        "scorecard"
+        "harness"
       ],
       "drafting": null,
       "sections": 4,
@@ -1678,9 +1817,9 @@
       },
       "tags": [
         "automation",
+        "benchmark",
         "eval",
-        "harness",
-        "scorecard"
+        "harness"
       ],
       "drafting": null,
       "sections": 5,
@@ -1727,13 +1866,14 @@
         "deletions": 101368
       },
       "tags": [
-        "aiva",
+        "benchmark",
+        "canvas",
         "eval",
-        "scorecard"
+        "models"
       ],
       "drafting": null,
       "sections": 5,
-      "words": 283
+      "words": 284
     },
     {
       "date": "2026-12-11",
@@ -1764,9 +1904,9 @@
         "deletions": 5351
       },
       "tags": [
+        "benchmark",
         "eval",
-        "harness",
-        "scorecard"
+        "harness"
       ],
       "drafting": null,
       "sections": 5,
@@ -1807,9 +1947,9 @@
         "deletions": 1775
       },
       "tags": [
+        "benchmark",
         "eval",
-        "harness",
-        "scorecard"
+        "harness"
       ],
       "drafting": null,
       "sections": 5,
@@ -1851,9 +1991,9 @@
       },
       "tags": [
         "automation",
+        "benchmark",
         "console",
-        "docs",
-        "scorecard"
+        "docs"
       ],
       "drafting": null,
       "sections": 4,
@@ -1900,9 +2040,9 @@
         "deletions": 70
       },
       "tags": [
-        "aiva",
         "automation",
-        "docs"
+        "docs",
+        "models"
       ],
       "drafting": null,
       "sections": 3,
