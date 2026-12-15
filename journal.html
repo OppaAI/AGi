@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AGi — Coding Journal</title>
-  <meta name="description" content="Project AGi coding journal: one entry per calendar day (00:00–23:59 Pacific), with per-repo commit counts, +/- line totals and hashtags, re-derived from git.">
+  <title>AGi — Dev Journal</title>
+  <meta name="description" content="Project AGi dev journal: one entry per calendar day (00:00–23:59 fixed UTC−7; after-midnight work stays on its date, labelled continued from the previous day), with per-repo commit counts, +/- line totals and hashtags, re-derived from git.">
   <meta name="theme-color" content="#05080a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080a'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' fill='%235eead4' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,8 +22,8 @@
       --teal: #5eead4;
       --cyan: #67e8f9;
       --amber: #f0c674;
-      --green: #86efac;
-      --rose: #fca5a5;
+      --green: #3fb950;
+      --rose: #f85149;
       --mono: "Courier Prime", "Share Tech Mono", "Courier New", monospace;
       --display: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
     }
@@ -94,7 +94,7 @@
     }
     .topnav .snapshot-time { color: var(--muted); text-transform: none; letter-spacing: 0.02em; }
 
-    header { padding: 54px 0 26px; max-width: 920px; }
+    header { padding: 22px 0 14px; max-width: 920px; }
 
     .eyebrow {
       color: var(--muted);
@@ -102,20 +102,20 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     h1 {
       font-family: var(--display);
-      font-size: clamp(2.2rem, 6vw, 4.4rem);
+      font-size: clamp(1.7rem, 3.5vw, 2.4rem);
       line-height: 0.98;
       letter-spacing: 0.02em;
-      margin: 0 0 14px;
+      margin: 0 0 8px;
       color: #f2fffd;
       text-shadow: 0 0 26px rgba(94, 234, 212, 0.16);
     }
 
-    .sub { color: #a9c9c3; font-size: 1.08rem; margin: 0 0 24px; max-width: 820px; }
+    .sub { color: #a9c9c3; font-size: 0.95rem; margin: 0 0 14px; max-width: 820px; }
 
     .btn {
       display: inline-block;
@@ -136,7 +136,7 @@
     .btn:disabled { opacity: 0.45; cursor: default; }
     .btn:disabled:hover { border-color: var(--border); color: var(--text); }
 
-    section { margin-top: 44px; }
+    section { margin-top: 28px; }
     h2 {
       font-family: var(--display);
       color: #f2fffd;
@@ -158,15 +158,19 @@
     .summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin: 0 0 14px;
+      gap: 8px;
+      margin: 0 0 10px;
     }
     .stat {
       border: 1px solid var(--border);
       background: var(--panel);
-      padding: 12px 14px;
+      padding: 7px 10px;
       border-radius: 9px;
     }
+    .stat .value.add, .add { color: var(--green); }
+    .stat .value.del, .del { color: var(--rose); }
+    .entry-meta { margin-top: 18px; }
+    .entry-meta h3 { color: var(--teal); font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.04em; margin: 0 0 10px; }
     .stat .label {
       display: block;
       color: var(--muted);
@@ -175,7 +179,7 @@
       text-transform: uppercase;
       margin-bottom: 4px;
     }
-    .stat .value { font-family: var(--display); font-size: 1.15rem; color: #f2fffd; }
+    .stat .value { font-family: var(--display); font-size: 1rem; color: #f2fffd; }
 
     .day-nav {
       display: flex;
@@ -267,7 +271,29 @@
 
     @media (max-width: 640px) {
       main { padding: 0 16px 56px; }
-      header { padding: 40px 0 18px; }
+      header { padding: 18px 0 12px; }
+    }
+
+
+    /* Blog layout: article column + archive sidebar, all text */
+    .blog-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+    .blog-main { min-width: 0; }
+    .blog-side { position: sticky; top: 64px; display: grid; gap: 18px; }
+    .blog-side .panel { padding: 14px 16px; }
+    .blog-side h3 { margin-bottom: 8px; }
+    .recent-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; }
+    .recent-list .when { color: var(--muted); font-size: 11.5px; display: block; }
+    .featured-label { color: var(--amber); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 6px; }
+    .journal-body { max-width: 72ch; font-size: 1.02rem; line-height: 1.75; padding: 26px 30px; }
+    .journal-body h3 { font-size: 1.15rem; margin-top: 30px; }
+    table.info-table td:first-child { color: var(--muted); width: 38%; }
+    .month-table td .day-links { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+    .month-table a.current { color: var(--amber); font-weight: 700; }
+    .day-nav.bottom { margin-top: 18px; }
+    @media (max-width: 900px) {
+      .blog-grid { grid-template-columns: 1fr; }
+      .blog-side { position: static; }
+      .journal-body { padding: 20px 18px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -295,12 +321,13 @@
     </div>
 
     <header>
-      <div class="eyebrow">// AGi / CODING JOURNAL</div>
-      <h1>Coding Journal</h1>
+      <div class="eyebrow">// AGi / DEV JOURNAL</div>
+      <h1>Dev Journal</h1>
       <p class="sub">
-        One entry per calendar day, each covering 00:00–23:59 Pacific (America/Los_Angeles,
-        DST-aware). Per-repo commit counts and +/- line totals are re-derived from git;
-        hashtags come from the entries themselves.
+        A dev blog of building AGi / Grace, one entry per calendar day,
+        00:00–23:59 fixed UTC−7 — work after midnight stays on its date, labelled
+        continued from the previous day. Commit counts and +/- line totals are
+        re-derived from git; tags come from the entries themselves.
       </p>
       <div class="actions">
         <a class="btn primary" href="#" id="latest-link">Latest entry</a>
@@ -309,6 +336,8 @@
     </header>
 
     <section id="today" aria-label="Journal entry">
+     <div class="blog-grid">
+      <div class="blog-main">
       <div class="day-nav">
         <button class="btn" id="prev-day" type="button">← Prev</button>
         <button class="btn" id="next-day" type="button">Next →</button>
@@ -316,9 +345,20 @@
         <span class="spacer"></span>
         <a class="btn" href="#" id="latest-link-2">Latest</a>
       </div>
+      <div class="featured-label" id="featured-label">Latest post</div>
       <h2 id="day-title">Loading…</h2>
       <div id="day-tags" class="chips"></div>
       <section class="summary" id="summary" aria-label="Day stats"></section>
+      <article class="journal-body panel" id="journal-body">
+        <p class="empty">Loading…</p>
+      </article>
+      <div class="entry-meta">
+        <h3>Entry info</h3>
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table class="jt info-table" id="info-table" aria-label="Entry information">
+          <tbody id="info-tbody"><tr><td class="muted" colspan="2">Loading…</td></tr></tbody>
+        </table>
+      </div>
       <div class="table-wrap">
         <table class="jt" id="repo-table" aria-label="Repos touched this day">
           <thead>
@@ -335,9 +375,35 @@
         </table>
       </div>
       <p id="window-line"></p>
-      <article class="journal-body panel" id="journal-body">
-        <p class="empty">Loading…</p>
-      </article>
+      </div>
+      <div class="day-nav bottom">
+        <button class="btn" id="prev-day-bottom" type="button">← Prev day</button>
+        <span class="spacer"></span>
+        <button class="btn" id="next-day-bottom" type="button">Next day →</button>
+      </div>
+      </div>
+      <aside class="blog-side" aria-label="Journal archive">
+        <div class="panel">
+          <h3>Recent posts</h3>
+          <ul class="recent-list" id="recent-list"></ul>
+        </div>
+        <div class="panel">
+          <h3>Archive by month</h3>
+          <div class="table-wrap" style="border:none;background:none">
+            <table class="jt month-table" id="month-table" aria-label="Archive by month">
+              <thead><tr><th>Month</th><th>Days</th></tr></thead>
+              <tbody id="month-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>About this journal</h3>
+          <p class="muted" style="margin:0;font-size:13px">Daily build log for AGi / Grace.
+          Days run 00:00–23:59 fixed UTC−7. Stats re-derived from git; entries in
+          <code>docs/journal/</code>.</p>
+        </div>
+      </aside>
+     </div>
     </section>
 
     <section id="section-day" aria-labelledby="day-index-heading">
@@ -386,7 +452,7 @@
         <a href="https://github.com/OppaAI/AGi">GitHub</a>
       </nav>
       <p id="snapshot-note">Journals live in <code>docs/journal/</code>; stats are re-derived from git over each entry's calendar-day window.</p>
-      <p>OppaAI / AGi — windows run 00:00 → next midnight in America/Los_Angeles; no overnight-tail carryover.</p>
+      <p>OppaAI / AGi — windows run 00:00 → 23:59 fixed UTC−7; 00:00–06:00 stays on the same date, labelled continued from the previous day.</p>
     </footer>
   </main>
 </div>
@@ -514,16 +580,43 @@
     const summary = document.getElementById('summary')
     summary.replaceChildren()
     const stats = [
-      ['Commits', fmtNum(entry.totals.commits)],
-      ['Added', '+' + fmtNum(entry.totals.insertions)],
-      ['Removed', '−' + fmtNum(entry.totals.deletions)],
-      ['Repos', String(entry.repos.length)],
-      ['Sections', String(entry.sections)],
+      ['Commits', fmtNum(entry.totals.commits), ''],
+      ['Added', '+' + fmtNum(entry.totals.insertions), 'add'],
+      ['Removed', '−' + fmtNum(entry.totals.deletions), 'del'],
+      ['Repos', String(entry.repos.length), ''],
+      ['Sections', String(entry.sections), ''],
     ]
-    for (const [label, value] of stats) {
+    for (const [label, value, cls] of stats) {
       const stat = el('div', 'stat')
-      stat.append(el('span', 'label', label), el('span', 'value', value))
+      stat.append(el('span', 'label', label), el('span', 'value' + (cls ? ' ' + cls : ''), value))
       summary.append(stat)
+    }
+
+    const isLatest = entry.date === INDEX.days[INDEX.days.length - 1].date
+    document.getElementById('featured-label').textContent = isLatest ? 'Latest post' : 'Archive post'
+    const infoBody = document.getElementById('info-tbody')
+    infoBody.replaceChildren()
+    const infoRows = [
+      ['Date', entry.label],
+      ['Window', entry.window ? entry.window.since + ' → ' + entry.window.until : '—'],
+      ['Tags', entry.tags.length ? entry.tags.map(t => '#' + t).join(' ') : '—'],
+      ['Commits', fmtNum(entry.totals.commits)],
+      ['Code change', '+' + fmtNum(entry.totals.insertions) + ' / −' + fmtNum(entry.totals.deletions)],
+      ['Repos touched', entry.repos.length ? entry.repos.map(r => r.path).join(', ') : '—'],
+      ['Sections / words', entry.sections + ' / ' + fmtNum(entry.words || 0)],
+      ['File', entry.file],
+    ]
+    for (const [k, v] of infoRows) {
+      const row = el('tr')
+      const cell = el('td')
+      if (k === 'Code change') {
+        cell.append(el('span', 'add', '+' + fmtNum(entry.totals.insertions)), ' / ',
+                    el('span', 'del', '−' + fmtNum(entry.totals.deletions)))
+      } else {
+        cell.textContent = v
+      }
+      row.append(el('td', null, k), cell)
+      infoBody.append(row)
     }
 
     const tbody = document.getElementById('repo-tbody')
@@ -550,7 +643,7 @@
     if (entry.window && entry.window.since && entry.window.until) {
       windowLine.append('Window: ')
       const code = el('code', null, entry.window.since + ' → ' + entry.window.until)
-      windowLine.append(code, ' (Pacific)')
+      windowLine.append(code, ' (fixed UTC−7)')
     }
     if (entry.drafting && !entry.drafting.toLowerCase().includes('template-only')) {
       windowLine.append(' · Drafting: ', el('span', 'muted', entry.drafting))
@@ -581,10 +674,55 @@
       'Entry ' + (pos + 1) + ' of ' + INDEX.days.length
     document.getElementById('prev-day').disabled = pos === 0
     document.getElementById('next-day').disabled = pos === INDEX.days.length - 1
+    document.getElementById('prev-day-bottom').disabled = pos === 0
+    document.getElementById('next-day-bottom').disabled = pos === INDEX.days.length - 1
+    renderSidebar()
 
     renderDayTable()
     if (!(opts && opts.noScroll)) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+
+  function renderSidebar() {
+    const recent = document.getElementById('recent-list')
+    recent.replaceChildren()
+    for (const day of INDEX.days.slice(-7).reverse()) {
+      const li = el('li')
+      const link = el('a', null, day.title.replace(/^(Coding|Dev) Journal — /, ''))
+      link.href = '#' + day.date
+      const when = el('span', 'when')
+      when.append(day.label + ' · ' + fmtNum(day.totals.commits) + ' commits · ',
+                  el('span', 'add', '+' + fmtNum(day.totals.insertions)), '/',
+                  el('span', 'del', '−' + fmtNum(day.totals.deletions)))
+      li.append(link, when)
+      recent.append(li)
+    }
+    const months = new Map()
+    for (const day of INDEX.days) {
+      const key = day.date.slice(0, 7)
+      if (!months.has(key)) months.set(key, [])
+      months.get(key).push(day)
+    }
+    const tbody = document.getElementById('month-tbody')
+    tbody.replaceChildren()
+    for (const [key, days] of [...months.entries()].reverse()) {
+      const row = el('tr')
+      const label = new Date(key + '-15T12:00:00').toLocaleDateString('en-US',
+        { month: 'short', year: 'numeric' })
+      row.append(el('td', null, label + ' (' + days.length + ')'))
+      const cell = el('td')
+      const wrap = el('div', 'day-links')
+      for (const day of days) {
+        const link = el('a', day.date === CURRENT ? 'current' : null, String(Number(day.date.slice(8))))
+        link.href = '#' + day.date
+        link.title = day.label
+        wrap.append(link)
+      }
+      cell.append(wrap)
+      row.append(cell)
+      tbody.append(row)
     }
   }
 
@@ -733,6 +871,7 @@
 
       renderTagTable()
       renderDayTable()
+      renderSidebar()
       route()
 
       const lastDay = data.days[data.days.length - 1]
@@ -744,6 +883,14 @@
         if (pos > 0) location.hash = INDEX.days[pos - 1].date
       })
       document.getElementById('next-day').addEventListener('click', () => {
+        const pos = dayIndex(CURRENT)
+        if (pos < INDEX.days.length - 1) location.hash = INDEX.days[pos + 1].date
+      })
+      document.getElementById('prev-day-bottom').addEventListener('click', () => {
+        const pos = dayIndex(CURRENT)
+        if (pos > 0) location.hash = INDEX.days[pos - 1].date
+      })
+      document.getElementById('next-day-bottom').addEventListener('click', () => {
         const pos = dayIndex(CURRENT)
         if (pos < INDEX.days.length - 1) location.hash = INDEX.days[pos + 1].date
       })

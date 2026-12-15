@@ -1,14 +1,14 @@
 {
-  "windowRule": "calendar day 00:00-23:59 at fixed UTC-7 (box wall clock; until is next midnight, exclusive)",
+  "windowRule": "calendar day 00:00:00-23:59:59 at fixed UTC-7 (box wall clock; 00:00-06:00 stays on the same date, labelled continued from the previous day)",
   "days": [
     {
       "date": "2026-11-05",
       "label": "Nov 5, 2026",
-      "title": "Coding Journal \u2014 Nov 5, 2026",
+      "title": "Dev Journal \u2014 Nov 5, 2026",
       "file": "docs/journal/Nov-2026/11-05-2026.md",
       "window": {
         "since": "2026-11-05 00:00:00 -0700",
-        "until": "2026-11-06 00:00:00 -0700"
+        "until": "2026-11-05 23:59:59 -0700"
       },
       "repos": [
         {
@@ -37,16 +37,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 564
     },
     {
       "date": "2026-11-06",
       "label": "Nov 6, 2026",
-      "title": "Coding Journal \u2014 Nov 6, 2026",
+      "title": "Dev Journal \u2014 Nov 6, 2026",
       "file": "docs/journal/Nov-2026/11-06-2026.md",
       "window": {
         "since": "2026-11-06 00:00:00 -0700",
-        "until": "2026-11-07 00:00:00 -0700"
+        "until": "2026-11-06 23:59:59 -0700"
       },
       "repos": [
         {
@@ -87,16 +88,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 418
     },
     {
       "date": "2026-11-07",
       "label": "Nov 7, 2026",
-      "title": "Coding Journal \u2014 Nov 7, 2026",
+      "title": "Dev Journal \u2014 Nov 7, 2026",
       "file": "docs/journal/Nov-2026/11-07-2026.md",
       "window": {
         "since": "2026-11-07 00:00:00 -0700",
-        "until": "2026-11-08 00:00:00 -0700"
+        "until": "2026-11-07 23:59:59 -0700"
       },
       "repos": [
         {
@@ -131,16 +133,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 5,
+      "words": 174
     },
     {
       "date": "2026-11-08",
       "label": "Nov 8, 2026",
-      "title": "Coding Journal \u2014 Nov 8, 2026",
+      "title": "Dev Journal \u2014 Nov 8, 2026",
       "file": "docs/journal/Nov-2026/11-08-2026.md",
       "window": {
         "since": "2026-11-08 00:00:00 -0700",
-        "until": "2026-11-09 00:00:00 -0700"
+        "until": "2026-11-08 23:59:59 -0700"
       },
       "repos": [
         {
@@ -175,16 +178,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 333
     },
     {
       "date": "2026-11-09",
       "label": "Nov 9, 2026",
-      "title": "Coding Journal \u2014 Nov 9, 2026",
+      "title": "Dev Journal \u2014 Nov 9, 2026",
       "file": "docs/journal/Nov-2026/11-09-2026.md",
       "window": {
         "since": "2026-11-09 00:00:00 -0700",
-        "until": "2026-11-10 00:00:00 -0700"
+        "until": "2026-11-09 23:59:59 -0700"
       },
       "repos": [
         {
@@ -219,16 +223,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 4,
+      "words": 196
     },
     {
       "date": "2026-11-10",
       "label": "Nov 10, 2026",
-      "title": "Coding Journal \u2014 Nov 10, 2026",
+      "title": "Dev Journal \u2014 Nov 10, 2026",
       "file": "docs/journal/Nov-2026/11-10-2026.md",
       "window": {
         "since": "2026-11-10 00:00:00 -0700",
-        "until": "2026-11-11 00:00:00 -0700"
+        "until": "2026-11-10 23:59:59 -0700"
       },
       "repos": [
         {
@@ -275,16 +280,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 412
     },
     {
       "date": "2026-11-11",
       "label": "Nov 11, 2026",
-      "title": "Coding Journal \u2014 Nov 11, 2026",
+      "title": "Dev Journal \u2014 Nov 11, 2026",
       "file": "docs/journal/Nov-2026/11-11-2026.md",
       "window": {
         "since": "2026-11-11 00:00:00 -0700",
-        "until": "2026-11-12 00:00:00 -0700"
+        "until": "2026-11-11 23:59:59 -0700"
       },
       "repos": [
         {
@@ -325,16 +331,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 6
+      "sections": 6,
+      "words": 306
     },
     {
       "date": "2026-11-12",
       "label": "Nov 12, 2026",
-      "title": "Coding Journal \u2014 Nov 12, 2026",
+      "title": "Dev Journal \u2014 Nov 12, 2026",
       "file": "docs/journal/Nov-2026/11-12-2026.md",
       "window": {
         "since": "2026-11-12 00:00:00 -0700",
-        "until": "2026-11-13 00:00:00 -0700"
+        "until": "2026-11-12 23:59:59 -0700"
       },
       "repos": [
         {
@@ -369,16 +376,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 458
     },
     {
       "date": "2026-11-13",
       "label": "Nov 13, 2026",
-      "title": "Coding Journal \u2014 Nov 13, 2026",
+      "title": "Dev Journal \u2014 Nov 13, 2026",
       "file": "docs/journal/Nov-2026/11-13-2026.md",
       "window": {
         "since": "2026-11-13 00:00:00 -0700",
-        "until": "2026-11-14 00:00:00 -0700"
+        "until": "2026-11-13 23:59:59 -0700"
       },
       "repos": [
         {
@@ -425,16 +433,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 297
     },
     {
       "date": "2026-11-14",
       "label": "Nov 14, 2026",
-      "title": "Coding Journal \u2014 Nov 14, 2026",
+      "title": "Dev Journal \u2014 Nov 14, 2026",
       "file": "docs/journal/Nov-2026/11-14-2026.md",
       "window": {
         "since": "2026-11-14 00:00:00 -0700",
-        "until": "2026-11-15 00:00:00 -0700"
+        "until": "2026-11-14 23:59:59 -0700"
       },
       "repos": [
         {
@@ -481,16 +490,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 4,
+      "words": 251
     },
     {
       "date": "2026-11-15",
       "label": "Nov 15, 2026",
-      "title": "Coding Journal \u2014 Nov 15, 2026",
+      "title": "Dev Journal \u2014 Nov 15, 2026",
       "file": "docs/journal/Nov-2026/11-15-2026.md",
       "window": {
         "since": "2026-11-15 00:00:00 -0700",
-        "until": "2026-11-16 00:00:00 -0700"
+        "until": "2026-11-15 23:59:59 -0700"
       },
       "repos": [
         {
@@ -531,16 +541,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 2
+      "sections": 2,
+      "words": 211
     },
     {
       "date": "2026-11-16",
       "label": "Nov 16, 2026",
-      "title": "Coding Journal \u2014 Nov 16, 2026",
+      "title": "Dev Journal \u2014 Nov 16, 2026",
       "file": "docs/journal/Nov-2026/11-16-2026.md",
       "window": {
         "since": "2026-11-16 00:00:00 -0700",
-        "until": "2026-11-17 00:00:00 -0700"
+        "until": "2026-11-16 23:59:59 -0700"
       },
       "repos": [
         {
@@ -569,16 +580,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 257
     },
     {
       "date": "2026-11-17",
       "label": "Nov 17, 2026",
-      "title": "Coding Journal \u2014 Nov 17, 2026",
+      "title": "Dev Journal \u2014 Nov 17, 2026",
       "file": "docs/journal/Nov-2026/11-17-2026.md",
       "window": {
         "since": "2026-11-17 00:00:00 -0700",
-        "until": "2026-11-18 00:00:00 -0700"
+        "until": "2026-11-17 23:59:59 -0700"
       },
       "repos": [
         {
@@ -643,16 +655,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 8
+      "sections": 8,
+      "words": 494
     },
     {
       "date": "2026-11-18",
       "label": "Nov 18, 2026",
-      "title": "Coding Journal \u2014 Nov 18, 2026",
+      "title": "Dev Journal \u2014 Nov 18, 2026",
       "file": "docs/journal/Nov-2026/11-18-2026.md",
       "window": {
         "since": "2026-11-18 00:00:00 -0700",
-        "until": "2026-11-19 00:00:00 -0700"
+        "until": "2026-11-18 23:59:59 -0700"
       },
       "repos": [
         {
@@ -705,16 +718,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 200
     },
     {
       "date": "2026-11-19",
       "label": "Nov 19, 2026",
-      "title": "Coding Journal \u2014 Nov 19, 2026",
+      "title": "Dev Journal \u2014 Nov 19, 2026",
       "file": "docs/journal/Nov-2026/11-19-2026.md",
       "window": {
         "since": "2026-11-19 00:00:00 -0700",
-        "until": "2026-11-20 00:00:00 -0700"
+        "until": "2026-11-19 23:59:59 -0700"
       },
       "repos": [
         {
@@ -791,16 +805,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 327
     },
     {
       "date": "2026-11-20",
       "label": "Nov 20, 2026",
-      "title": "Coding Journal \u2014 Nov 20, 2026",
+      "title": "Dev Journal \u2014 Nov 20, 2026",
       "file": "docs/journal/Nov-2026/11-20-2026.md",
       "window": {
         "since": "2026-11-20 00:00:00 -0700",
-        "until": "2026-11-21 00:00:00 -0700"
+        "until": "2026-11-20 23:59:59 -0700"
       },
       "repos": [
         {
@@ -835,16 +850,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 221
     },
     {
       "date": "2026-11-21",
       "label": "Nov 21, 2026",
-      "title": "Coding Journal \u2014 Nov 21, 2026",
+      "title": "Dev Journal \u2014 Nov 21, 2026",
       "file": "docs/journal/Nov-2026/11-21-2026.md",
       "window": {
         "since": "2026-11-21 00:00:00 -0700",
-        "until": "2026-11-22 00:00:00 -0700"
+        "until": "2026-11-21 23:59:59 -0700"
       },
       "repos": [
         {
@@ -885,16 +901,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 6
+      "sections": 6,
+      "words": 240
     },
     {
       "date": "2026-11-22",
       "label": "Nov 22, 2026",
-      "title": "Coding Journal \u2014 Nov 22, 2026",
+      "title": "Dev Journal \u2014 Nov 22, 2026",
       "file": "docs/journal/Nov-2026/11-22-2026.md",
       "window": {
         "since": "2026-11-22 00:00:00 -0700",
-        "until": "2026-11-23 00:00:00 -0700"
+        "until": "2026-11-22 23:59:59 -0700"
       },
       "repos": [
         {
@@ -935,16 +952,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 464
     },
     {
       "date": "2026-11-23",
       "label": "Nov 23, 2026",
-      "title": "Coding Journal \u2014 Nov 23, 2026",
+      "title": "Dev Journal \u2014 Nov 23, 2026",
       "file": "docs/journal/Nov-2026/11-23-2026.md",
       "window": {
         "since": "2026-11-23 00:00:00 -0700",
-        "until": "2026-11-24 00:00:00 -0700"
+        "until": "2026-11-23 23:59:59 -0700"
       },
       "repos": [
         {
@@ -961,16 +979,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 2
+      "sections": 2,
+      "words": 98
     },
     {
       "date": "2026-11-24",
       "label": "Nov 24, 2026",
-      "title": "Coding Journal \u2014 Nov 24, 2026",
+      "title": "Dev Journal \u2014 Nov 24, 2026",
       "file": "docs/journal/Nov-2026/11-24-2026.md",
       "window": {
         "since": "2026-11-24 00:00:00 -0700",
-        "until": "2026-11-25 00:00:00 -0700"
+        "until": "2026-11-24 23:59:59 -0700"
       },
       "repos": [
         {
@@ -987,16 +1006,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 2
+      "sections": 2,
+      "words": 81
     },
     {
       "date": "2026-11-25",
       "label": "Nov 25, 2026",
-      "title": "Coding Journal \u2014 Nov 25, 2026",
+      "title": "Dev Journal \u2014 Nov 25, 2026",
       "file": "docs/journal/Nov-2026/11-25-2026.md",
       "window": {
         "since": "2026-11-25 00:00:00 -0700",
-        "until": "2026-11-26 00:00:00 -0700"
+        "until": "2026-11-25 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1061,16 +1081,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 4,
+      "words": 249
     },
     {
       "date": "2026-11-26",
       "label": "Nov 26, 2026",
-      "title": "Coding Journal \u2014 Nov 26, 2026",
+      "title": "Dev Journal \u2014 Nov 26, 2026",
       "file": "docs/journal/Nov-2026/11-26-2026.md",
       "window": {
         "since": "2026-11-26 00:00:00 -0700",
-        "until": "2026-11-27 00:00:00 -0700"
+        "until": "2026-11-26 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1165,16 +1186,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 324
     },
     {
       "date": "2026-11-27",
       "label": "Nov 27, 2026",
-      "title": "Coding Journal \u2014 Nov 27, 2026",
+      "title": "Dev Journal \u2014 Nov 27, 2026",
       "file": "docs/journal/Nov-2026/11-27-2026.md",
       "window": {
         "since": "2026-11-27 00:00:00 -0700",
-        "until": "2026-11-28 00:00:00 -0700"
+        "until": "2026-11-27 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1197,16 +1219,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 3
+      "sections": 3,
+      "words": 194
     },
     {
       "date": "2026-11-28",
       "label": "Nov 28, 2026",
-      "title": "Coding Journal \u2014 Nov 28, 2026",
+      "title": "Dev Journal \u2014 Nov 28, 2026",
       "file": "docs/journal/Nov-2026/11-28-2026.md",
       "window": {
         "since": "2026-11-28 00:00:00 -0700",
-        "until": "2026-11-29 00:00:00 -0700"
+        "until": "2026-11-28 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1235,16 +1258,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 254
     },
     {
       "date": "2026-11-29",
       "label": "Nov 29, 2026",
-      "title": "Coding Journal \u2014 Nov 29, 2026",
+      "title": "Dev Journal \u2014 Nov 29, 2026",
       "file": "docs/journal/Nov-2026/11-29-2026.md",
       "window": {
         "since": "2026-11-29 00:00:00 -0700",
-        "until": "2026-11-30 00:00:00 -0700"
+        "until": "2026-11-29 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1303,16 +1327,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 347
     },
     {
       "date": "2026-11-30",
       "label": "Nov 30, 2026",
-      "title": "Coding Journal \u2014 Nov 30, 2026",
+      "title": "Dev Journal \u2014 Nov 30, 2026",
       "file": "docs/journal/Nov-2026/11-30-2026.md",
       "window": {
         "since": "2026-11-30 00:00:00 -0700",
-        "until": "2026-12-01 00:00:00 -0700"
+        "until": "2026-11-30 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1335,16 +1360,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 234
     },
     {
       "date": "2026-12-01",
       "label": "Dec 1, 2026",
-      "title": "Coding Journal \u2014 Dec 1, 2026",
+      "title": "Dev Journal \u2014 Dec 1, 2026",
       "file": "docs/journal/Dec-2026/12-01-2026.md",
       "window": {
         "since": "2026-12-01 00:00:00 -0700",
-        "until": "2026-12-02 00:00:00 -0700"
+        "until": "2026-12-01 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1367,16 +1393,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 399
     },
     {
       "date": "2026-12-02",
       "label": "Dec 2, 2026",
-      "title": "Coding Journal \u2014 Dec 2, 2026",
+      "title": "Dev Journal \u2014 Dec 2, 2026",
       "file": "docs/journal/Dec-2026/12-02-2026.md",
       "window": {
         "since": "2026-12-02 00:00:00 -0700",
-        "until": "2026-12-03 00:00:00 -0700"
+        "until": "2026-12-02 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1405,16 +1432,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 8
+      "sections": 7,
+      "words": 381
     },
     {
       "date": "2026-12-03",
       "label": "Dec 3, 2026",
-      "title": "Coding Journal \u2014 Dec 3, 2026",
+      "title": "Dev Journal \u2014 Dec 3, 2026",
       "file": "docs/journal/Dec-2026/12-03-2026.md",
       "window": {
         "since": "2026-12-03 00:00:00 -0700",
-        "until": "2026-12-04 00:00:00 -0700"
+        "until": "2026-12-03 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1437,16 +1465,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 8
+      "sections": 8,
+      "words": 324
     },
     {
       "date": "2026-12-04",
       "label": "Dec 4, 2026",
-      "title": "Coding Journal \u2014 Dec 4, 2026",
+      "title": "Dev Journal \u2014 Dec 4, 2026",
       "file": "docs/journal/Dec-2026/12-04-2026.md",
       "window": {
         "since": "2026-12-04 00:00:00 -0700",
-        "until": "2026-12-05 00:00:00 -0700"
+        "until": "2026-12-04 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1469,16 +1498,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 372
     },
     {
       "date": "2026-12-05",
       "label": "Dec 5, 2026",
-      "title": "Coding Journal \u2014 Dec 5, 2026",
+      "title": "Dev Journal \u2014 Dec 5, 2026",
       "file": "docs/journal/Dec-2026/12-05-2026.md",
       "window": {
         "since": "2026-12-05 00:00:00 -0700",
-        "until": "2026-12-06 00:00:00 -0700"
+        "until": "2026-12-05 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1501,16 +1531,17 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 6
+      "sections": 6,
+      "words": 272
     },
     {
       "date": "2026-12-06",
       "label": "Dec 6, 2026",
-      "title": "Coding Journal \u2014 Dec 6, 2026",
+      "title": "Dev Journal \u2014 Dec 6, 2026",
       "file": "docs/journal/Dec-2026/12-06-2026.md",
       "window": {
         "since": "2026-12-06 00:00:00 -0700",
-        "until": "2026-12-07 00:00:00 -0700"
+        "until": "2026-12-06 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1533,7 +1564,349 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 502
+    },
+    {
+      "date": "2026-12-07",
+      "label": "Dec 7, 2026",
+      "title": "Dev Journal \u2014 Dec 7, 2026",
+      "file": "docs/journal/Dec-2026/12-07-2026.md",
+      "window": {
+        "since": "2026-12-07 00:00:00 -0700",
+        "until": "2026-12-07 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 202,
+          "deletions": 29
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 30,
+          "insertions": 325598,
+          "deletions": 4774
+        }
+      ],
+      "totals": {
+        "commits": 34,
+        "insertions": 325800,
+        "deletions": 4803
+      },
+      "tags": [
+        "docs",
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 269
+    },
+    {
+      "date": "2026-12-08",
+      "label": "Dec 8, 2026",
+      "title": "Dev Journal \u2014 Dec 8, 2026",
+      "file": "docs/journal/Dec-2026/12-08-2026.md",
+      "window": {
+        "since": "2026-12-08 00:00:00 -0700",
+        "until": "2026-12-08 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 3,
+          "insertions": 13,
+          "deletions": 13
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 30,
+          "insertions": 136845,
+          "deletions": 10066
+        },
+        {
+          "path": "rnd_lab",
+          "commits": 1,
+          "insertions": 661,
+          "deletions": 0
+        }
+      ],
+      "totals": {
+        "commits": 34,
+        "insertions": 137519,
+        "deletions": 10079
+      },
+      "tags": [
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 4,
+      "words": 209
+    },
+    {
+      "date": "2026-12-09",
+      "label": "Dec 9, 2026",
+      "title": "Dev Journal \u2014 Dec 9, 2026",
+      "file": "docs/journal/Dec-2026/12-09-2026.md",
+      "window": {
+        "since": "2026-12-09 00:00:00 -0700",
+        "until": "2026-12-09 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 13,
+          "insertions": 173,
+          "deletions": 68
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 77,
+          "insertions": 392575,
+          "deletions": 40446
+        }
+      ],
+      "totals": {
+        "commits": 90,
+        "insertions": 392748,
+        "deletions": 40514
+      },
+      "tags": [
+        "automation",
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 272
+    },
+    {
+      "date": "2026-12-10",
+      "label": "Dec 10, 2026",
+      "title": "Dev Journal \u2014 Dec 10, 2026",
+      "file": "docs/journal/Dec-2026/12-10-2026.md",
+      "window": {
+        "since": "2026-12-10 00:00:00 -0700",
+        "until": "2026-12-10 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 10,
+          "insertions": 177,
+          "deletions": 49
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 22,
+          "insertions": 22811,
+          "deletions": 587
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 12,
+          "insertions": 596,
+          "deletions": 58
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 51,
+          "insertions": 421574,
+          "deletions": 100674
+        }
+      ],
+      "totals": {
+        "commits": 95,
+        "insertions": 445158,
+        "deletions": 101368
+      },
+      "tags": [
+        "aiva",
+        "eval",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 283
+    },
+    {
+      "date": "2026-12-11",
+      "label": "Dec 11, 2026",
+      "title": "Dev Journal \u2014 Dec 11, 2026",
+      "file": "docs/journal/Dec-2026/12-11-2026.md",
+      "window": {
+        "since": "2026-12-11 00:00:00 -0700",
+        "until": "2026-12-11 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 28,
+          "insertions": 101636,
+          "deletions": 4996
+        },
+        {
+          "path": "rnd_lab",
+          "commits": 9,
+          "insertions": 4872,
+          "deletions": 355
+        }
+      ],
+      "totals": {
+        "commits": 37,
+        "insertions": 106508,
+        "deletions": 5351
+      },
+      "tags": [
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 241
+    },
+    {
+      "date": "2026-12-12",
+      "label": "Dec 12, 2026",
+      "title": "Dev Journal \u2014 Dec 12, 2026",
+      "file": "docs/journal/Dec-2026/12-12-2026.md",
+      "window": {
+        "since": "2026-12-12 00:00:00 -0700",
+        "until": "2026-12-12 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 2,
+          "insertions": 1,
+          "deletions": 0
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 14,
+          "insertions": 124392,
+          "deletions": 1641
+        },
+        {
+          "path": "rnd_lab",
+          "commits": 22,
+          "insertions": 33993,
+          "deletions": 134
+        }
+      ],
+      "totals": {
+        "commits": 38,
+        "insertions": 158386,
+        "deletions": 1775
+      },
+      "tags": [
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 250
+    },
+    {
+      "date": "2026-12-13",
+      "label": "Dec 13, 2026",
+      "title": "Dev Journal \u2014 Dec 13, 2026",
+      "file": "docs/journal/Dec-2026/12-13-2026.md",
+      "window": {
+        "since": "2026-12-13 00:00:00 -0700",
+        "until": "2026-12-13 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 7,
+          "insertions": 5002,
+          "deletions": 1386
+        },
+        {
+          "path": "console",
+          "commits": 1,
+          "insertions": 42,
+          "deletions": 12
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 15,
+          "insertions": 114244,
+          "deletions": 3507
+        }
+      ],
+      "totals": {
+        "commits": 23,
+        "insertions": 119288,
+        "deletions": 4905
+      },
+      "tags": [
+        "automation",
+        "console",
+        "docs",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 4,
+      "words": 173
+    },
+    {
+      "date": "2026-12-14",
+      "label": "Dec 14, 2026",
+      "title": "Dev Journal \u2014 Dec 14, 2026",
+      "file": "docs/journal/Dec-2026/12-14-2026.md",
+      "window": {
+        "since": "2026-12-14 00:00:00 -0700",
+        "until": "2026-12-14 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 2,
+          "insertions": 94,
+          "deletions": 38
+        },
+        {
+          "path": "console",
+          "commits": 2,
+          "insertions": 89,
+          "deletions": 7
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 1,
+          "insertions": 33,
+          "deletions": 14
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 1,
+          "insertions": 104,
+          "deletions": 11
+        }
+      ],
+      "totals": {
+        "commits": 6,
+        "insertions": 320,
+        "deletions": 70
+      },
+      "tags": [
+        "aiva",
+        "automation",
+        "docs"
+      ],
+      "drafting": null,
+      "sections": 3,
+      "words": 119
     }
   ]
 }

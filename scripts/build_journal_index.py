@@ -3,9 +3,12 @@
 
 Scans docs/journal/**/*.md (files named MM-DD-YYYY.md), parses each file's
 Source commits repo loop, and re-runs git against the CANONICAL window --
-calendar day 00:00-23:59 at the box's fixed UTC-7 wall clock (see JOURNAL_TZ),
-never taken from the file text -- to get per-repo commit counts and +/- line
-totals.
+calendar day 00:00:00-23:59:59 at the box's fixed UTC-7 wall clock (see
+JOURNAL_TZ), so 00:00-06:00 work stays on its own date (labelled continued
+from the previous day in the entry text), never taken from the file text --
+to get per-repo commit counts and +/- line totals. When a nested
+checkout is absent on this machine, previously indexed stats for that day are
+preserved instead of being zeroed.
 Hashtags are only the #tokens actually present in the journal text (code
 fences excluded), so the index never invents tags.
 
@@ -43,18 +46,18 @@ FILE_DATE_RE = re.compile(r"^(\d{2})-(\d{2})-(\d{4})\.md$")
 # Evidence (verified 2026-12-14): /etc/timezone says America/Vancouver, but
 # `date` reports MST -0700 in December and every journal-period commit stamp
 # in AGi and diagnostic/scorecard is -0700 -- the clock runs fixed -07, so a
-# DST-aware Pacific zone would misassign the midnight hour (00:38 -0700 on
-# Dec 14 would fall into Dec 13). Keep this a FIXED offset; if the box clock
-# is ever truly corrected to Vancouver, re-derive the window convention and
-# re-pin the index rather than switching the constant silently.
+# DST-aware Pacific zone would misassign the midnight hour. Keep this a
+# FIXED offset; if the box clock is ever truly corrected to Vancouver,
+# re-derive the window convention and re-pin the index rather than switching
+# the constant silently.
 JOURNAL_TZ = timezone(timedelta(hours=-7))
 
 
-def calendar_window(iso_date: str):
-    """Git --since/--until strings covering 00:00 local to next midnight."""
+def journal_window(iso_date: str):
+    """Git --since/--until strings covering the calendar day 00:00-23:59."""
     day = datetime.strptime(iso_date, "%Y-%m-%d").date()
     start = datetime.combine(day, time(0, 0), tzinfo=JOURNAL_TZ)
-    end = datetime.combine(day + timedelta(days=1), time(0, 0), tzinfo=JOURNAL_TZ)
+    end = datetime.combine(day, time(23, 59, 59), tzinfo=JOURNAL_TZ)
     return f"{start:%Y-%m-%d %H:%M:%S} {start:%z}", f"{end:%Y-%m-%d %H:%M:%S} {end:%z}"
 
 
@@ -63,18 +66,28 @@ def git_window_stats(root: Path, repo: str, since: str, until: str):
     path = root if repo == "." else root / repo
     if not (path / ".git").exists():
         return None
+    # No --since/--until: git prunes traversal by commit date, so an
+    # older-dated ancestor can hide an in-window commit behind it.
+    # Walk full history and filter by committer date here instead.
     cmd = [
         "git", "-C", str(path), "log",
-        f"--since={since}", f"--until={until}",
-        "--numstat", "--no-color", "--pretty=format:%x1e%H",
+        "--numstat", "--no-color", "--pretty=format:%x1e%H %cI",
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         return None
+    since_dt = datetime.strptime(since, "%Y-%m-%d %H:%M:%S %z")
+    until_dt = datetime.strptime(until, "%Y-%m-%d %H:%M:%S %z")
     commits = insertions = deletions = 0
     for record in proc.stdout.split("\x1e"):
         lines = record.splitlines()
         if not lines or not lines[0].strip():
+            continue
+        parts = lines[0].split()
+        if len(parts) < 2:
+            continue
+        when = datetime.fromisoformat(parts[1])
+        if not (since_dt <= when <= until_dt):
             continue
         commits += 1
         for line in lines[1:]:
@@ -111,23 +124,33 @@ def label_for(iso_date: str) -> str:
     return f"{dt.strftime('%b')} {dt.day}, {dt.year}"
 
 
-def build_entry(root: Path, iso_date: str, md: Path) -> dict:
+def build_entry(root: Path, iso_date: str, md: Path, prior: dict | None = None) -> dict:
     text = md.read_text(encoding="utf-8")
     repo_list_match = REPO_LIST_RE.search(text)
-    since, until = calendar_window(iso_date)
+    since, until = journal_window(iso_date)
 
     repos = []
+    # Only preserve prior stats indexed under the same window; stats from a
+    # superseded window convention would silently keep wrong numbers.
+    prior_window = (prior or {}).get("window", {})
+    if prior_window.get("since") != since or prior_window.get("until") != until:
+        prior = None
+    prior_repos = {r["path"]: r for r in (prior or {}).get("repos", [])}
     if repo_list_match:
         for repo in repo_list_match.group(1).split():
-            stats = git_window_stats(root, repo.strip(), since, until)
-            if stats and stats[0] > 0:
+            name = repo.strip()
+            stats = git_window_stats(root, name, since, until)
+            if stats is None and name in prior_repos:
+                # Nested checkout absent here: keep the stats indexed where
+                # the checkout existed rather than zeroing the day.
+                repos.append(prior_repos[name])
+            elif stats and stats[0] > 0:
                 repos.append({
-                    "path": repo.strip(),
+                    "path": name,
                     "commits": stats[0],
                     "insertions": stats[1],
                     "deletions": stats[2],
                 })
-
     title_match = TITLE_RE.search(text)
     draft_match = DRAFTING_RE.search(text)
     tags = sorted({tag.lower() for tag in TAG_RE.findall(FENCE_RE.sub("", text))})
@@ -154,6 +177,7 @@ def build_entry(root: Path, iso_date: str, md: Path) -> dict:
         "tags": tags,
         "drafting": draft_match.group(1).strip() if draft_match else None,
         "sections": len(SECTION_RE.findall(text)),
+        "words": len(FENCE_RE.sub("", text).split()),
     }
 
 
@@ -167,9 +191,16 @@ def main() -> int:
     root = args.root.resolve()
     output = args.output or (root / "journal-index.json")
 
-    days = [build_entry(root, iso, md) for iso, md in discover_days(root / "docs" / "journal")]
+    prior_days = {}
+    if output.exists():
+        try:
+            prior_days = {d["date"]: d for d in json.loads(output.read_text(encoding="utf-8")).get("days", [])}
+        except (ValueError, KeyError, TypeError):
+            prior_days = {}
+    days = [build_entry(root, iso, md, prior_days.get(iso))
+            for iso, md in discover_days(root / "docs" / "journal")]
     payload = {
-        "windowRule": "calendar day 00:00-23:59 at fixed UTC-7 (box wall clock; until is next midnight, exclusive)",
+        "windowRule": "calendar day 00:00:00-23:59:59 at fixed UTC-7 (box wall clock; 00:00-06:00 stays on the same date, labelled continued from the previous day)",
         "days": days,
     }
     rendered = json.dumps(payload, indent=2) + "\n"

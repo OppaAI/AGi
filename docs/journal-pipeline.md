@@ -15,16 +15,16 @@ via CNAME + `.nojekyll`).
 
 - Location: `docs/journal/<Mon>-<YYYY>/MM-DD-YYYY.md` (e.g.
   `Nov-2026/11-05-2026.md`).
-- Format: `# Coding Journal — <Mon D, YYYY>`; a `## Source commits` block
+- Format: `# Dev Journal — <Mon D, YYYY>`; a `## Source commits` block
   containing the repo-loop `sh` command (loop: `.` `console` `capability/*`
   `augmented-reality` `AIVA/*` `diagnostic/scorecard`); time-boxed
-  `## <title> — HH:MM[–HH:MM]` narrative sections; legacy files end with a
-  `## Midnight–6am (continued from …)` section — legacy window text is stale
-  and never trusted.
-- Canonical window: calendar day 00:00 → next midnight at FIXED UTC-7 (the
+  `## <title> — HH:MM[–HH:MM]` narrative sections; after-midnight work opens
+  the entry as a `## Midnight–6am (continued from …)` section.
+- Canonical window: calendar day 00:00:00 → 23:59:59 at FIXED UTC-7 (the
   authoring box's actual clock; the zone file disagrees with it — see the
-  `JOURNAL_TZ` comment in the builder). The builder ignores window strings in
-  file text.
+  `JOURNAL_TZ` comment in the builder). Work from 00:00–06:00 stays on its
+  own date, labelled continued from the previous day. The builder ignores
+  window strings in file text.
 
 ## Builder
 
@@ -32,7 +32,11 @@ via CNAME + `.nojekyll`).
   `journal-index.json` at repo root.
 - Payload: `windowRule`, `days[]` = {date, label, title, file, window,
   repos[{path, commits, insertions, deletions}], totals, tags, drafting,
-  sections}.
+  sections, words}. When a nested checkout is absent on the machine running
+  the builder, that day's previously indexed repo stats are preserved rather
+  than zeroed — but only if they were indexed under the same window; stats
+  from a superseded window convention are never carried over. Rerun on the
+  box with the checkouts to re-derive them.
 - Stdout: exactly one of `unchanged:` / `wrote:`, then
   `days: N (first .. last)` and `commits total: X; days with tags: Y` — the
   printed range/count is the machine-checkable stage assertion (32 after the
@@ -52,9 +56,24 @@ via CNAME + `.nojekyll`).
 
 ## journal.html
 
+- All-text dev-blog layout: latest entry featured by default, article column
+  with readable typography, sidebar with recent posts and an archive-by-month
+  table (click a day number to jump), tag chips, per-entry info table (date,
+  window, tags, commits, +/-, repos, sections/words, file), prev/next day
+  arrows at top and bottom, day-index table, hashtag table.
 - Fetches `journal-index.json` plus the per-day `.md`; hash deep links
-  `#YYYY-MM-DD` and `#tag=<name>`; prev/next; day-index table; hashtag table;
-  header reads `Index through <last day> · N days` (no timestamp).
+  `#YYYY-MM-DD` and `#tag=<name>`; header reads
+  `Index through <last day> · N days` (no timestamp).
+
+## Adding a new entry
+
+1. Write `docs/journal/<Mon>-<YYYY>/MM-DD-YYYY.md` in the established format
+   (title, tags line, Source commits block with the calendar-day window,
+   time-boxed sections, midnight–6am continued section when applicable).
+2. Run `python3 scripts/build_journal_index.py` — it auto-discovers the new
+   file and refreshes `journal-index.json`; `journal.html` picks it up as the
+   latest post, archive and recent-posts lists included.
+3. Commit the entry and the refreshed index together.
 - Must be served over HTTP (Pages or any static server) — `file://` cannot
   fetch the JSON.
 
