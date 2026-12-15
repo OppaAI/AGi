@@ -690,7 +690,7 @@
     recent.replaceChildren()
     for (const day of INDEX.days.slice(-7).reverse()) {
       const li = el('li')
-      const link = el('a', null, day.title.replace(/^Coding Journal — /, ''))
+      const link = el('a', null, day.title.replace(/^(Coding|Dev) Journal — /, ''))
       link.href = '#' + day.date
       const when = el('span', 'when')
       when.append(day.label + ' · ' + fmtNum(day.totals.commits) + ' commits · ',

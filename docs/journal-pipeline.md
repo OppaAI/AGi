@@ -15,7 +15,7 @@ via CNAME + `.nojekyll`).
 
 - Location: `docs/journal/<Mon>-<YYYY>/MM-DD-YYYY.md` (e.g.
   `Nov-2026/11-05-2026.md`).
-- Format: `# Coding Journal — <Mon D, YYYY>`; a `## Source commits` block
+- Format: `# Dev Journal — <Mon D, YYYY>`; a `## Source commits` block
   containing the repo-loop `sh` command (loop: `.` `console` `capability/*`
   `augmented-reality` `AIVA/*` `diagnostic/scorecard`); time-boxed
   `## <title> — HH:MM[–HH:MM]` narrative sections; legacy files end with a
