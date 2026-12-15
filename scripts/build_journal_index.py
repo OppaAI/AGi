@@ -3,9 +3,11 @@
 
 Scans docs/journal/**/*.md (files named MM-DD-YYYY.md), parses each file's
 Source commits repo loop, and re-runs git against the CANONICAL window --
-calendar day 00:00-23:59 at the box's fixed UTC-7 wall clock (see JOURNAL_TZ),
-never taken from the file text -- to get per-repo commit counts and +/- line
-totals.
+06:00 to next-day 06:00 at the box's fixed UTC-7 wall clock (see JOURNAL_TZ),
+so 00:00-06:00 work counts with the previous day, never taken from the file
+text -- to get per-repo commit counts and +/- line totals. When a nested
+checkout is absent on this machine, previously indexed stats for that day are
+preserved instead of being zeroed.
 Hashtags are only the #tokens actually present in the journal text (code
 fences excluded), so the index never invents tags.
 
@@ -39,7 +41,7 @@ FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 TAG_RE = re.compile(r"(?<![\w/#&-])#([A-Za-z][A-Za-z0-9_-]*)")
 FILE_DATE_RE = re.compile(r"^(\d{2})-(\d{2})-(\d{4})\.md$")
 
-# The one window constant: calendar day on the box's wall clock, fixed UTC-7.
+# The one window constant: 06:00-06:00 on the box's wall clock, fixed UTC-7.
 # Evidence (verified 2026-12-14): /etc/timezone says America/Vancouver, but
 # `date` reports MST -0700 in December and every journal-period commit stamp
 # in AGi and diagnostic/scorecard is -0700 -- the clock runs fixed -07, so a
@@ -50,11 +52,11 @@ FILE_DATE_RE = re.compile(r"^(\d{2})-(\d{2})-(\d{4})\.md$")
 JOURNAL_TZ = timezone(timedelta(hours=-7))
 
 
-def calendar_window(iso_date: str):
-    """Git --since/--until strings covering 00:00 local to next midnight."""
+def journal_window(iso_date: str):
+    """Git --since/--until strings covering 06:00 local to next-day 06:00."""
     day = datetime.strptime(iso_date, "%Y-%m-%d").date()
-    start = datetime.combine(day, time(0, 0), tzinfo=JOURNAL_TZ)
-    end = datetime.combine(day + timedelta(days=1), time(0, 0), tzinfo=JOURNAL_TZ)
+    start = datetime.combine(day, time(6, 0), tzinfo=JOURNAL_TZ)
+    end = datetime.combine(day + timedelta(days=1), time(6, 0), tzinfo=JOURNAL_TZ)
     return f"{start:%Y-%m-%d %H:%M:%S} {start:%z}", f"{end:%Y-%m-%d %H:%M:%S} {end:%z}"
 
 
@@ -111,22 +113,30 @@ def label_for(iso_date: str) -> str:
     return f"{dt.strftime('%b')} {dt.day}, {dt.year}"
 
 
-def build_entry(root: Path, iso_date: str, md: Path) -> dict:
+def build_entry(root: Path, iso_date: str, md: Path, prior: dict | None = None) -> dict:
     text = md.read_text(encoding="utf-8")
     repo_list_match = REPO_LIST_RE.search(text)
-    since, until = calendar_window(iso_date)
+    since, until = journal_window(iso_date)
 
     repos = []
+    prior_repos = {r["path"]: r for r in (prior or {}).get("repos", [])}
     if repo_list_match:
         for repo in repo_list_match.group(1).split():
-            stats = git_window_stats(root, repo.strip(), since, until)
-            if stats and stats[0] > 0:
+            name = repo.strip()
+            stats = git_window_stats(root, name, since, until)
+            if stats is None and name in prior_repos:
+                # Nested checkout absent here: keep the stats indexed where
+                # the checkout existed rather than zeroing the day.
+                repos.append(prior_repos[name])
+            elif stats and stats[0] > 0:
                 repos.append({
-                    "path": repo.strip(),
+                    "path": name,
                     "commits": stats[0],
                     "insertions": stats[1],
                     "deletions": stats[2],
                 })
+    if not repos and prior_repos:
+        repos = list(prior_repos.values())
 
     title_match = TITLE_RE.search(text)
     draft_match = DRAFTING_RE.search(text)
@@ -154,6 +164,7 @@ def build_entry(root: Path, iso_date: str, md: Path) -> dict:
         "tags": tags,
         "drafting": draft_match.group(1).strip() if draft_match else None,
         "sections": len(SECTION_RE.findall(text)),
+        "words": len(FENCE_RE.sub("", text).split()),
     }
 
 
@@ -167,9 +178,16 @@ def main() -> int:
     root = args.root.resolve()
     output = args.output or (root / "journal-index.json")
 
-    days = [build_entry(root, iso, md) for iso, md in discover_days(root / "docs" / "journal")]
+    prior_days = {}
+    if output.exists():
+        try:
+            prior_days = {d["date"]: d for d in json.loads(output.read_text(encoding="utf-8")).get("days", [])}
+        except (ValueError, KeyError, TypeError):
+            prior_days = {}
+    days = [build_entry(root, iso, md, prior_days.get(iso))
+            for iso, md in discover_days(root / "docs" / "journal")]
     payload = {
-        "windowRule": "calendar day 00:00-23:59 at fixed UTC-7 (box wall clock; until is next midnight, exclusive)",
+        "windowRule": "06:00 to next-day 06:00 at fixed UTC-7 (box wall clock; 00:00-06:00 counts with the previous day)",
         "days": days,
     }
     rendered = json.dumps(payload, indent=2) + "\n"

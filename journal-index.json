@@ -1,5 +1,5 @@
 {
-  "windowRule": "calendar day 00:00-23:59 at fixed UTC-7 (box wall clock; until is next midnight, exclusive)",
+  "windowRule": "06:00 to next-day 06:00 at fixed UTC-7 (box wall clock; 00:00-06:00 counts with the previous day)",
   "days": [
     {
       "date": "2026-11-05",
@@ -7,15 +7,15 @@
       "title": "Coding Journal \u2014 Nov 5, 2026",
       "file": "docs/journal/Nov-2026/11-05-2026.md",
       "window": {
-        "since": "2026-11-05 00:00:00 -0700",
-        "until": "2026-11-06 00:00:00 -0700"
+        "since": "2026-11-05 06:00:00 -0700",
+        "until": "2026-11-06 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 32,
-          "insertions": 5432,
-          "deletions": 3871
+          "commits": 36,
+          "insertions": 5520,
+          "deletions": 3959
         },
         {
           "path": "AIVA/shell",
@@ -31,13 +31,14 @@
         }
       ],
       "totals": {
-        "commits": 34,
-        "insertions": 5612,
-        "deletions": 3871
+        "commits": 38,
+        "insertions": 5700,
+        "deletions": 3959
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 557
     },
     {
       "date": "2026-11-06",
@@ -45,15 +46,15 @@
       "title": "Coding Journal \u2014 Nov 6, 2026",
       "file": "docs/journal/Nov-2026/11-06-2026.md",
       "window": {
-        "since": "2026-11-06 00:00:00 -0700",
-        "until": "2026-11-07 00:00:00 -0700"
+        "since": "2026-11-06 06:00:00 -0700",
+        "until": "2026-11-07 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 21,
-          "insertions": 975,
-          "deletions": 576
+          "commits": 19,
+          "insertions": 995,
+          "deletions": 492
         },
         {
           "path": "console",
@@ -81,13 +82,14 @@
         }
       ],
       "totals": {
-        "commits": 62,
-        "insertions": 13698,
-        "deletions": 1243
+        "commits": 60,
+        "insertions": 13718,
+        "deletions": 1159
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 424
     },
     {
       "date": "2026-11-07",
@@ -95,15 +97,15 @@
       "title": "Coding Journal \u2014 Nov 7, 2026",
       "file": "docs/journal/Nov-2026/11-07-2026.md",
       "window": {
-        "since": "2026-11-07 00:00:00 -0700",
-        "until": "2026-11-08 00:00:00 -0700"
+        "since": "2026-11-07 06:00:00 -0700",
+        "until": "2026-11-08 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 7,
-          "insertions": 619,
-          "deletions": 116
+          "commits": 5,
+          "insertions": 511,
+          "deletions": 112
         },
         {
           "path": "console",
@@ -125,13 +127,14 @@
         }
       ],
       "totals": {
-        "commits": 25,
-        "insertions": 2375,
-        "deletions": 432
+        "commits": 23,
+        "insertions": 2267,
+        "deletions": 428
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 4,
+      "words": 151
     },
     {
       "date": "2026-11-08",
@@ -139,8 +142,8 @@
       "title": "Coding Journal \u2014 Nov 8, 2026",
       "file": "docs/journal/Nov-2026/11-08-2026.md",
       "window": {
-        "since": "2026-11-08 00:00:00 -0700",
-        "until": "2026-11-09 00:00:00 -0700"
+        "since": "2026-11-08 06:00:00 -0700",
+        "until": "2026-11-09 06:00:00 -0700"
       },
       "repos": [
         {
@@ -175,7 +178,8 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 326
     },
     {
       "date": "2026-11-09",
@@ -183,8 +187,8 @@
       "title": "Coding Journal \u2014 Nov 9, 2026",
       "file": "docs/journal/Nov-2026/11-09-2026.md",
       "window": {
-        "since": "2026-11-09 00:00:00 -0700",
-        "until": "2026-11-10 00:00:00 -0700"
+        "since": "2026-11-09 06:00:00 -0700",
+        "until": "2026-11-10 06:00:00 -0700"
       },
       "repos": [
         {
@@ -219,7 +223,8 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 4,
+      "words": 189
     },
     {
       "date": "2026-11-10",
@@ -227,15 +232,15 @@
       "title": "Coding Journal \u2014 Nov 10, 2026",
       "file": "docs/journal/Nov-2026/11-10-2026.md",
       "window": {
-        "since": "2026-11-10 00:00:00 -0700",
-        "until": "2026-11-11 00:00:00 -0700"
+        "since": "2026-11-10 06:00:00 -0700",
+        "until": "2026-11-11 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 12,
-          "insertions": 1025,
-          "deletions": 22
+          "commits": 13,
+          "insertions": 1121,
+          "deletions": 44
         },
         {
           "path": "console",
@@ -269,13 +274,14 @@
         }
       ],
       "totals": {
-        "commits": 63,
-        "insertions": 3490,
-        "deletions": 188
+        "commits": 64,
+        "insertions": 3586,
+        "deletions": 210
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 405
     },
     {
       "date": "2026-11-11",
@@ -283,15 +289,15 @@
       "title": "Coding Journal \u2014 Nov 11, 2026",
       "file": "docs/journal/Nov-2026/11-11-2026.md",
       "window": {
-        "since": "2026-11-11 00:00:00 -0700",
-        "until": "2026-11-12 00:00:00 -0700"
+        "since": "2026-11-11 06:00:00 -0700",
+        "until": "2026-11-12 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 17,
-          "insertions": 4060,
-          "deletions": 1169
+          "commits": 16,
+          "insertions": 3964,
+          "deletions": 1147
         },
         {
           "path": "console",
@@ -319,13 +325,14 @@
         }
       ],
       "totals": {
-        "commits": 83,
-        "insertions": 12326,
-        "deletions": 2111
+        "commits": 82,
+        "insertions": 12230,
+        "deletions": 2089
       },
       "tags": [],
       "drafting": null,
-      "sections": 6
+      "sections": 6,
+      "words": 299
     },
     {
       "date": "2026-11-12",
@@ -333,8 +340,8 @@
       "title": "Coding Journal \u2014 Nov 12, 2026",
       "file": "docs/journal/Nov-2026/11-12-2026.md",
       "window": {
-        "since": "2026-11-12 00:00:00 -0700",
-        "until": "2026-11-13 00:00:00 -0700"
+        "since": "2026-11-12 06:00:00 -0700",
+        "until": "2026-11-13 06:00:00 -0700"
       },
       "repos": [
         {
@@ -369,7 +376,8 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 451
     },
     {
       "date": "2026-11-13",
@@ -377,15 +385,15 @@
       "title": "Coding Journal \u2014 Nov 13, 2026",
       "file": "docs/journal/Nov-2026/11-13-2026.md",
       "window": {
-        "since": "2026-11-13 00:00:00 -0700",
-        "until": "2026-11-14 00:00:00 -0700"
+        "since": "2026-11-13 06:00:00 -0700",
+        "until": "2026-11-14 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 2,
-          "insertions": 260,
-          "deletions": 42
+          "commits": 4,
+          "insertions": 266,
+          "deletions": 56
         },
         {
           "path": "console",
@@ -419,13 +427,14 @@
         }
       ],
       "totals": {
-        "commits": 10,
-        "insertions": 3127,
-        "deletions": 1584
+        "commits": 12,
+        "insertions": 3133,
+        "deletions": 1598
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 290
     },
     {
       "date": "2026-11-14",
@@ -433,15 +442,15 @@
       "title": "Coding Journal \u2014 Nov 14, 2026",
       "file": "docs/journal/Nov-2026/11-14-2026.md",
       "window": {
-        "since": "2026-11-14 00:00:00 -0700",
-        "until": "2026-11-15 00:00:00 -0700"
+        "since": "2026-11-14 06:00:00 -0700",
+        "until": "2026-11-15 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 6,
-          "insertions": 396,
-          "deletions": 183
+          "commits": 5,
+          "insertions": 476,
+          "deletions": 171
         },
         {
           "path": "console",
@@ -475,13 +484,14 @@
         }
       ],
       "totals": {
-        "commits": 24,
-        "insertions": 2474,
-        "deletions": 555
+        "commits": 23,
+        "insertions": 2554,
+        "deletions": 543
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 4,
+      "words": 244
     },
     {
       "date": "2026-11-15",
@@ -489,16 +499,10 @@
       "title": "Coding Journal \u2014 Nov 15, 2026",
       "file": "docs/journal/Nov-2026/11-15-2026.md",
       "window": {
-        "since": "2026-11-15 00:00:00 -0700",
-        "until": "2026-11-16 00:00:00 -0700"
+        "since": "2026-11-15 06:00:00 -0700",
+        "until": "2026-11-16 06:00:00 -0700"
       },
       "repos": [
-        {
-          "path": ".",
-          "commits": 1,
-          "insertions": 86,
-          "deletions": 2
-        },
         {
           "path": "console",
           "commits": 1,
@@ -525,13 +529,14 @@
         }
       ],
       "totals": {
-        "commits": 14,
-        "insertions": 18224,
-        "deletions": 2009
+        "commits": 13,
+        "insertions": 18138,
+        "deletions": 2007
       },
       "tags": [],
       "drafting": null,
-      "sections": 2
+      "sections": 2,
+      "words": 204
     },
     {
       "date": "2026-11-16",
@@ -539,8 +544,8 @@
       "title": "Coding Journal \u2014 Nov 16, 2026",
       "file": "docs/journal/Nov-2026/11-16-2026.md",
       "window": {
-        "since": "2026-11-16 00:00:00 -0700",
-        "until": "2026-11-17 00:00:00 -0700"
+        "since": "2026-11-16 06:00:00 -0700",
+        "until": "2026-11-17 06:00:00 -0700"
       },
       "repos": [
         {
@@ -569,7 +574,8 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 250
     },
     {
       "date": "2026-11-17",
@@ -577,15 +583,15 @@
       "title": "Coding Journal \u2014 Nov 17, 2026",
       "file": "docs/journal/Nov-2026/11-17-2026.md",
       "window": {
-        "since": "2026-11-17 00:00:00 -0700",
-        "until": "2026-11-18 00:00:00 -0700"
+        "since": "2026-11-17 06:00:00 -0700",
+        "until": "2026-11-18 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 17,
-          "insertions": 895,
-          "deletions": 8374
+          "commits": 24,
+          "insertions": 1022,
+          "deletions": 8425
         },
         {
           "path": "console",
@@ -637,13 +643,14 @@
         }
       ],
       "totals": {
-        "commits": 124,
-        "insertions": 21123,
-        "deletions": 11008
+        "commits": 131,
+        "insertions": 21250,
+        "deletions": 11059
       },
       "tags": [],
       "drafting": null,
-      "sections": 8
+      "sections": 8,
+      "words": 483
     },
     {
       "date": "2026-11-18",
@@ -651,15 +658,15 @@
       "title": "Coding Journal \u2014 Nov 18, 2026",
       "file": "docs/journal/Nov-2026/11-18-2026.md",
       "window": {
-        "since": "2026-11-18 00:00:00 -0700",
-        "until": "2026-11-19 00:00:00 -0700"
+        "since": "2026-11-18 06:00:00 -0700",
+        "until": "2026-11-19 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 21,
-          "insertions": 284,
-          "deletions": 89
+          "commits": 14,
+          "insertions": 157,
+          "deletions": 38
         },
         {
           "path": "console",
@@ -699,13 +706,14 @@
         }
       ],
       "totals": {
-        "commits": 59,
-        "insertions": 2111,
-        "deletions": 683
+        "commits": 52,
+        "insertions": 1984,
+        "deletions": 632
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 193
     },
     {
       "date": "2026-11-19",
@@ -713,8 +721,8 @@
       "title": "Coding Journal \u2014 Nov 19, 2026",
       "file": "docs/journal/Nov-2026/11-19-2026.md",
       "window": {
-        "since": "2026-11-19 00:00:00 -0700",
-        "until": "2026-11-20 00:00:00 -0700"
+        "since": "2026-11-19 06:00:00 -0700",
+        "until": "2026-11-20 06:00:00 -0700"
       },
       "repos": [
         {
@@ -791,7 +799,8 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 320
     },
     {
       "date": "2026-11-20",
@@ -799,8 +808,8 @@
       "title": "Coding Journal \u2014 Nov 20, 2026",
       "file": "docs/journal/Nov-2026/11-20-2026.md",
       "window": {
-        "since": "2026-11-20 00:00:00 -0700",
-        "until": "2026-11-21 00:00:00 -0700"
+        "since": "2026-11-20 06:00:00 -0700",
+        "until": "2026-11-21 06:00:00 -0700"
       },
       "repos": [
         {
@@ -835,7 +844,8 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 214
     },
     {
       "date": "2026-11-21",
@@ -843,14 +853,14 @@
       "title": "Coding Journal \u2014 Nov 21, 2026",
       "file": "docs/journal/Nov-2026/11-21-2026.md",
       "window": {
-        "since": "2026-11-21 00:00:00 -0700",
-        "until": "2026-11-22 00:00:00 -0700"
+        "since": "2026-11-21 06:00:00 -0700",
+        "until": "2026-11-22 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 6,
-          "insertions": 262,
+          "commits": 7,
+          "insertions": 276,
           "deletions": 105
         },
         {
@@ -879,13 +889,14 @@
         }
       ],
       "totals": {
-        "commits": 47,
-        "insertions": 77526,
+        "commits": 48,
+        "insertions": 77540,
         "deletions": 214763
       },
       "tags": [],
       "drafting": null,
-      "sections": 6
+      "sections": 6,
+      "words": 233
     },
     {
       "date": "2026-11-22",
@@ -893,14 +904,14 @@
       "title": "Coding Journal \u2014 Nov 22, 2026",
       "file": "docs/journal/Nov-2026/11-22-2026.md",
       "window": {
-        "since": "2026-11-22 00:00:00 -0700",
-        "until": "2026-11-23 00:00:00 -0700"
+        "since": "2026-11-22 06:00:00 -0700",
+        "until": "2026-11-23 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 9,
-          "insertions": 158,
+          "commits": 8,
+          "insertions": 144,
           "deletions": 40
         },
         {
@@ -929,13 +940,14 @@
         }
       ],
       "totals": {
-        "commits": 90,
-        "insertions": 12757,
+        "commits": 89,
+        "insertions": 12743,
         "deletions": 1591
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 457
     },
     {
       "date": "2026-11-23",
@@ -943,10 +955,16 @@
       "title": "Coding Journal \u2014 Nov 23, 2026",
       "file": "docs/journal/Nov-2026/11-23-2026.md",
       "window": {
-        "since": "2026-11-23 00:00:00 -0700",
-        "until": "2026-11-24 00:00:00 -0700"
+        "since": "2026-11-23 06:00:00 -0700",
+        "until": "2026-11-24 06:00:00 -0700"
       },
       "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 1,
+          "deletions": 0
+        },
         {
           "path": "diagnostic/scorecard",
           "commits": 6,
@@ -955,13 +973,14 @@
         }
       ],
       "totals": {
-        "commits": 6,
-        "insertions": 38,
+        "commits": 7,
+        "insertions": 39,
         "deletions": 4
       },
       "tags": [],
       "drafting": null,
-      "sections": 2
+      "sections": 2,
+      "words": 91
     },
     {
       "date": "2026-11-24",
@@ -969,8 +988,8 @@
       "title": "Coding Journal \u2014 Nov 24, 2026",
       "file": "docs/journal/Nov-2026/11-24-2026.md",
       "window": {
-        "since": "2026-11-24 00:00:00 -0700",
-        "until": "2026-11-25 00:00:00 -0700"
+        "since": "2026-11-24 06:00:00 -0700",
+        "until": "2026-11-25 06:00:00 -0700"
       },
       "repos": [
         {
@@ -987,7 +1006,8 @@
       },
       "tags": [],
       "drafting": null,
-      "sections": 2
+      "sections": 2,
+      "words": 88
     },
     {
       "date": "2026-11-25",
@@ -995,15 +1015,15 @@
       "title": "Coding Journal \u2014 Nov 25, 2026",
       "file": "docs/journal/Nov-2026/11-25-2026.md",
       "window": {
-        "since": "2026-11-25 00:00:00 -0700",
-        "until": "2026-11-26 00:00:00 -0700"
+        "since": "2026-11-25 06:00:00 -0700",
+        "until": "2026-11-26 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 3,
-          "insertions": 30,
-          "deletions": 80
+          "commits": 4,
+          "insertions": 31,
+          "deletions": 81
         },
         {
           "path": "console",
@@ -1055,13 +1075,14 @@
         }
       ],
       "totals": {
-        "commits": 53,
-        "insertions": 15585,
-        "deletions": 361
+        "commits": 54,
+        "insertions": 15586,
+        "deletions": 362
       },
       "tags": [],
       "drafting": null,
-      "sections": 4
+      "sections": 4,
+      "words": 242
     },
     {
       "date": "2026-11-26",
@@ -1069,15 +1090,15 @@
       "title": "Coding Journal \u2014 Nov 26, 2026",
       "file": "docs/journal/Nov-2026/11-26-2026.md",
       "window": {
-        "since": "2026-11-26 00:00:00 -0700",
-        "until": "2026-11-27 00:00:00 -0700"
+        "since": "2026-11-26 06:00:00 -0700",
+        "until": "2026-11-27 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 10,
-          "insertions": 1082,
-          "deletions": 1037
+          "insertions": 1106,
+          "deletions": 1052
         },
         {
           "path": "console",
@@ -1160,12 +1181,13 @@
       ],
       "totals": {
         "commits": 78,
-        "insertions": 20979,
-        "deletions": 3168
+        "insertions": 21003,
+        "deletions": 3183
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 317
     },
     {
       "date": "2026-11-27",
@@ -1173,15 +1195,15 @@
       "title": "Coding Journal \u2014 Nov 27, 2026",
       "file": "docs/journal/Nov-2026/11-27-2026.md",
       "window": {
-        "since": "2026-11-27 00:00:00 -0700",
-        "until": "2026-11-28 00:00:00 -0700"
+        "since": "2026-11-27 06:00:00 -0700",
+        "until": "2026-11-28 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 4,
-          "insertions": 81,
-          "deletions": 40
+          "insertions": 58,
+          "deletions": 28
         },
         {
           "path": "diagnostic/scorecard",
@@ -1192,12 +1214,13 @@
       ],
       "totals": {
         "commits": 22,
-        "insertions": 77040,
-        "deletions": 21612
+        "insertions": 77017,
+        "deletions": 21600
       },
       "tags": [],
       "drafting": null,
-      "sections": 3
+      "sections": 3,
+      "words": 187
     },
     {
       "date": "2026-11-28",
@@ -1205,15 +1228,15 @@
       "title": "Coding Journal \u2014 Nov 28, 2026",
       "file": "docs/journal/Nov-2026/11-28-2026.md",
       "window": {
-        "since": "2026-11-28 00:00:00 -0700",
-        "until": "2026-11-29 00:00:00 -0700"
+        "since": "2026-11-28 06:00:00 -0700",
+        "until": "2026-11-29 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 1,
-          "insertions": 2,
-          "deletions": 4
+          "insertions": 148,
+          "deletions": 121
         },
         {
           "path": "console",
@@ -1230,12 +1253,13 @@
       ],
       "totals": {
         "commits": 52,
-        "insertions": 96728,
-        "deletions": 37468
+        "insertions": 96874,
+        "deletions": 37585
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 247
     },
     {
       "date": "2026-11-29",
@@ -1243,15 +1267,15 @@
       "title": "Coding Journal \u2014 Nov 29, 2026",
       "file": "docs/journal/Nov-2026/11-29-2026.md",
       "window": {
-        "since": "2026-11-29 00:00:00 -0700",
-        "until": "2026-11-30 00:00:00 -0700"
+        "since": "2026-11-29 06:00:00 -0700",
+        "until": "2026-11-30 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 4,
-          "insertions": 373,
-          "deletions": 136
+          "commits": 3,
+          "insertions": 225,
+          "deletions": 15
         },
         {
           "path": "console",
@@ -1297,13 +1321,14 @@
         }
       ],
       "totals": {
-        "commits": 58,
-        "insertions": 219043,
-        "deletions": 41833
+        "commits": 57,
+        "insertions": 218895,
+        "deletions": 41712
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 340
     },
     {
       "date": "2026-11-30",
@@ -1311,15 +1336,15 @@
       "title": "Coding Journal \u2014 Nov 30, 2026",
       "file": "docs/journal/Nov-2026/11-30-2026.md",
       "window": {
-        "since": "2026-11-30 00:00:00 -0700",
-        "until": "2026-12-01 00:00:00 -0700"
+        "since": "2026-11-30 06:00:00 -0700",
+        "until": "2026-12-01 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 4,
-          "insertions": 87,
-          "deletions": 21
+          "commits": 5,
+          "insertions": 148,
+          "deletions": 22
         },
         {
           "path": "diagnostic/scorecard",
@@ -1329,13 +1354,14 @@
         }
       ],
       "totals": {
-        "commits": 14,
-        "insertions": 12220,
-        "deletions": 122
+        "commits": 15,
+        "insertions": 12281,
+        "deletions": 123
       },
       "tags": [],
       "drafting": null,
-      "sections": 5
+      "sections": 5,
+      "words": 227
     },
     {
       "date": "2026-12-01",
@@ -1343,15 +1369,15 @@
       "title": "Coding Journal \u2014 Dec 1, 2026",
       "file": "docs/journal/Dec-2026/12-01-2026.md",
       "window": {
-        "since": "2026-12-01 00:00:00 -0700",
-        "until": "2026-12-02 00:00:00 -0700"
+        "since": "2026-12-01 06:00:00 -0700",
+        "until": "2026-12-02 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 9,
-          "insertions": 1228,
-          "deletions": 336
+          "commits": 12,
+          "insertions": 1334,
+          "deletions": 526
         },
         {
           "path": "diagnostic/scorecard",
@@ -1361,13 +1387,14 @@
         }
       ],
       "totals": {
-        "commits": 28,
-        "insertions": 121228,
-        "deletions": 5206
+        "commits": 31,
+        "insertions": 121334,
+        "deletions": 5396
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 392
     },
     {
       "date": "2026-12-02",
@@ -1375,15 +1402,15 @@
       "title": "Coding Journal \u2014 Dec 2, 2026",
       "file": "docs/journal/Dec-2026/12-02-2026.md",
       "window": {
-        "since": "2026-12-02 00:00:00 -0700",
-        "until": "2026-12-03 00:00:00 -0700"
+        "since": "2026-12-02 06:00:00 -0700",
+        "until": "2026-12-03 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 36,
-          "insertions": 1060,
-          "deletions": 391
+          "commits": 35,
+          "insertions": 961,
+          "deletions": 231
         },
         {
           "path": "AIVA/telepathy",
@@ -1399,13 +1426,14 @@
         }
       ],
       "totals": {
-        "commits": 66,
-        "insertions": 13926,
-        "deletions": 83561
+        "commits": 65,
+        "insertions": 13827,
+        "deletions": 83401
       },
       "tags": [],
       "drafting": null,
-      "sections": 8
+      "sections": 8,
+      "words": 416
     },
     {
       "date": "2026-12-03",
@@ -1413,15 +1441,15 @@
       "title": "Coding Journal \u2014 Dec 3, 2026",
       "file": "docs/journal/Dec-2026/12-03-2026.md",
       "window": {
-        "since": "2026-12-03 00:00:00 -0700",
-        "until": "2026-12-04 00:00:00 -0700"
+        "since": "2026-12-03 06:00:00 -0700",
+        "until": "2026-12-04 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 6,
-          "insertions": 125,
-          "deletions": 90
+          "commits": 3,
+          "insertions": 57,
+          "deletions": 59
         },
         {
           "path": "diagnostic/scorecard",
@@ -1431,13 +1459,14 @@
         }
       ],
       "totals": {
-        "commits": 41,
-        "insertions": 32534,
-        "deletions": 781
+        "commits": 38,
+        "insertions": 32466,
+        "deletions": 750
       },
       "tags": [],
       "drafting": null,
-      "sections": 8
+      "sections": 8,
+      "words": 305
     },
     {
       "date": "2026-12-04",
@@ -1445,15 +1474,15 @@
       "title": "Coding Journal \u2014 Dec 4, 2026",
       "file": "docs/journal/Dec-2026/12-04-2026.md",
       "window": {
-        "since": "2026-12-04 00:00:00 -0700",
-        "until": "2026-12-05 00:00:00 -0700"
+        "since": "2026-12-04 06:00:00 -0700",
+        "until": "2026-12-05 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 4,
-          "insertions": 68,
-          "deletions": 38
+          "commits": 5,
+          "insertions": 132,
+          "deletions": 52
         },
         {
           "path": "diagnostic/scorecard",
@@ -1463,13 +1492,14 @@
         }
       ],
       "totals": {
-        "commits": 51,
-        "insertions": 38118,
-        "deletions": 10335
+        "commits": 52,
+        "insertions": 38182,
+        "deletions": 10349
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 376
     },
     {
       "date": "2026-12-05",
@@ -1477,15 +1507,15 @@
       "title": "Coding Journal \u2014 Dec 5, 2026",
       "file": "docs/journal/Dec-2026/12-05-2026.md",
       "window": {
-        "since": "2026-12-05 00:00:00 -0700",
-        "until": "2026-12-06 00:00:00 -0700"
+        "since": "2026-12-05 06:00:00 -0700",
+        "until": "2026-12-06 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 3,
-          "insertions": 116,
-          "deletions": 44
+          "insertions": 60,
+          "deletions": 65
         },
         {
           "path": "diagnostic/scorecard",
@@ -1496,12 +1526,13 @@
       ],
       "totals": {
         "commits": 54,
-        "insertions": 131497,
-        "deletions": 70826
+        "insertions": 131441,
+        "deletions": 70847
       },
       "tags": [],
       "drafting": null,
-      "sections": 6
+      "sections": 6,
+      "words": 273
     },
     {
       "date": "2026-12-06",
@@ -1509,15 +1540,15 @@
       "title": "Coding Journal \u2014 Dec 6, 2026",
       "file": "docs/journal/Dec-2026/12-06-2026.md",
       "window": {
-        "since": "2026-12-06 00:00:00 -0700",
-        "until": "2026-12-07 00:00:00 -0700"
+        "since": "2026-12-06 06:00:00 -0700",
+        "until": "2026-12-07 06:00:00 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 10,
-          "insertions": 180,
-          "deletions": 234
+          "insertions": 176,
+          "deletions": 201
         },
         {
           "path": "diagnostic/scorecard",
@@ -1528,12 +1559,354 @@
       ],
       "totals": {
         "commits": 94,
-        "insertions": 363153,
-        "deletions": 274384
+        "insertions": 363149,
+        "deletions": 274351
       },
       "tags": [],
       "drafting": null,
-      "sections": 7
+      "sections": 7,
+      "words": 510
+    },
+    {
+      "date": "2026-12-07",
+      "label": "Dec 7, 2026",
+      "title": "Coding Journal \u2014 Dec 7, 2026",
+      "file": "docs/journal/Dec-2026/12-07-2026.md",
+      "window": {
+        "since": "2026-12-07 06:00:00 -0700",
+        "until": "2026-12-08 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 203,
+          "deletions": 31
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 34,
+          "insertions": 950901,
+          "deletions": 18390
+        }
+      ],
+      "totals": {
+        "commits": 38,
+        "insertions": 951104,
+        "deletions": 18421
+      },
+      "tags": [
+        "docs",
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 219
+    },
+    {
+      "date": "2026-12-08",
+      "label": "Dec 8, 2026",
+      "title": "Coding Journal \u2014 Dec 8, 2026",
+      "file": "docs/journal/Dec-2026/12-08-2026.md",
+      "window": {
+        "since": "2026-12-08 06:00:00 -0700",
+        "until": "2026-12-09 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 49,
+          "deletions": 26
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 26,
+          "insertions": 79301,
+          "deletions": 1738
+        },
+        {
+          "path": "rnd_lab",
+          "commits": 1,
+          "insertions": 661,
+          "deletions": 0
+        }
+      ],
+      "totals": {
+        "commits": 31,
+        "insertions": 80011,
+        "deletions": 1764
+      },
+      "tags": [
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 4,
+      "words": 194
+    },
+    {
+      "date": "2026-12-09",
+      "label": "Dec 9, 2026",
+      "title": "Coding Journal \u2014 Dec 9, 2026",
+      "file": "docs/journal/Dec-2026/12-09-2026.md",
+      "window": {
+        "since": "2026-12-09 06:00:00 -0700",
+        "until": "2026-12-10 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 12,
+          "insertions": 139,
+          "deletions": 57
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 96,
+          "insertions": 540891,
+          "deletions": 138103
+        }
+      ],
+      "totals": {
+        "commits": 108,
+        "insertions": 541030,
+        "deletions": 138160
+      },
+      "tags": [
+        "automation",
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 299
+    },
+    {
+      "date": "2026-12-10",
+      "label": "Dec 10, 2026",
+      "title": "Coding Journal \u2014 Dec 10, 2026",
+      "file": "docs/journal/Dec-2026/12-10-2026.md",
+      "window": {
+        "since": "2026-12-10 06:00:00 -0700",
+        "until": "2026-12-11 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 9,
+          "insertions": 170,
+          "deletions": 43
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 22,
+          "insertions": 22811,
+          "deletions": 587
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 12,
+          "insertions": 596,
+          "deletions": 58
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 41,
+          "insertions": 303015,
+          "deletions": 3352
+        }
+      ],
+      "totals": {
+        "commits": 84,
+        "insertions": 326592,
+        "deletions": 4040
+      },
+      "tags": [
+        "aiva",
+        "eval",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 262
+    },
+    {
+      "date": "2026-12-11",
+      "label": "Dec 11, 2026",
+      "title": "Coding Journal \u2014 Dec 11, 2026",
+      "file": "docs/journal/Dec-2026/12-11-2026.md",
+      "window": {
+        "since": "2026-12-11 06:00:00 -0700",
+        "until": "2026-12-12 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 22,
+          "insertions": 88421,
+          "deletions": 4763
+        },
+        {
+          "path": "rnd_lab",
+          "commits": 13,
+          "insertions": 14229,
+          "deletions": 355
+        }
+      ],
+      "totals": {
+        "commits": 35,
+        "insertions": 102650,
+        "deletions": 5118
+      },
+      "tags": [
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 233
+    },
+    {
+      "date": "2026-12-12",
+      "label": "Dec 12, 2026",
+      "title": "Coding Journal \u2014 Dec 12, 2026",
+      "file": "docs/journal/Dec-2026/12-12-2026.md",
+      "window": {
+        "since": "2026-12-12 06:00:00 -0700",
+        "until": "2026-12-13 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 1945,
+          "deletions": 0
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 21,
+          "insertions": 214441,
+          "deletions": 4540
+        },
+        {
+          "path": "rnd_lab",
+          "commits": 19,
+          "insertions": 26229,
+          "deletions": 134
+        }
+      ],
+      "totals": {
+        "commits": 44,
+        "insertions": 242615,
+        "deletions": 4674
+      },
+      "tags": [
+        "eval",
+        "harness",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 4,
+      "words": 222
+    },
+    {
+      "date": "2026-12-13",
+      "label": "Dec 13, 2026",
+      "title": "Coding Journal \u2014 Dec 13, 2026",
+      "file": "docs/journal/Dec-2026/12-13-2026.md",
+      "window": {
+        "since": "2026-12-13 06:00:00 -0700",
+        "until": "2026-12-14 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 5,
+          "insertions": 3058,
+          "deletions": 1386
+        },
+        {
+          "path": "console",
+          "commits": 3,
+          "insertions": 131,
+          "deletions": 19
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 1,
+          "insertions": 33,
+          "deletions": 14
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 1,
+          "insertions": 104,
+          "deletions": 11
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 5,
+          "insertions": 7653,
+          "deletions": 506
+        }
+      ],
+      "totals": {
+        "commits": 15,
+        "insertions": 10979,
+        "deletions": 1936
+      },
+      "tags": [
+        "automation",
+        "console",
+        "docs",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 4,
+      "words": 174
+    },
+    {
+      "date": "2026-12-14",
+      "label": "Dec 14, 2026",
+      "title": "Coding Journal \u2014 Dec 14, 2026",
+      "file": "docs/journal/Dec-2026/12-14-2026.md",
+      "window": {
+        "since": "2026-12-14 06:00:00 -0700",
+        "until": "2026-12-15 06:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 3,
+          "insertions": 2686,
+          "deletions": 38
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 1,
+          "insertions": 2,
+          "deletions": 0
+        }
+      ],
+      "totals": {
+        "commits": 4,
+        "insertions": 2688,
+        "deletions": 38
+      },
+      "tags": [
+        "aiva",
+        "automation",
+        "docs"
+      ],
+      "drafting": null,
+      "sections": 3,
+      "words": 115
     }
   ]
 }
