@@ -821,7 +821,7 @@
       if (item.target) meta.append(el('span', null, 'Target ' + formatDate(item.target)))
     }
     if (item.parentNumber) {
-      meta.append(el('span', null, 'Sub-goal of #' + item.parentNumber + (item.parentTitle ? ' — ' + item.parentTitle : '')))
+      meta.append(el('span', null, 'Sub-goal of ' + (item.parentRepo ? item.parentRepo + '#' : '#') + item.parentNumber + (item.parentTitle ? ' — ' + item.parentTitle : '')))
     }
     if (item.subIssues && item.subIssues.length > 0) {
       meta.append(el('span', null, item.subIssues.length + ' sub-link' + (item.subIssues.length === 1 ? '' : 's')))
@@ -836,7 +836,7 @@
     links.append(githubLink)
     if (item.subIssues && item.subIssues.length > 0) {
       for (const sub of item.subIssues) {
-        const subLink = el('a', null, '#' + sub.number + ' ' + (sub.title || ''))
+        const subLink = el('a', null, (sub.repo && sub.repo !== item.repo ? sub.repo + '#' : '#') + sub.number + ' ' + (sub.title || ''))
         subLink.href = sub.url || LIVE_BOARD
         subLink.target = '_blank'
         subLink.rel = 'noopener'
