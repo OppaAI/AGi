@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AGi — Coding Journal</title>
+  <meta name="description" content="Project AGi coding journal: one entry per calendar day (00:00–23:59 Pacific), with per-repo commit counts, +/- line totals and hashtags, re-derived from git.">
+  <meta name="theme-color" content="#05080a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080a'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' fill='%235eead4' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05080a;
+      --panel: rgba(8, 15, 18, 0.86);
+      --panel-2: rgba(14, 25, 28, 0.94);
+      --border: #173a38;
+      --border-strong: #2b5b55;
+      --text: #d9f4ee;
+      --muted: #9dc2bb;
+      --teal: #5eead4;
+      --cyan: #67e8f9;
+      --amber: #f0c674;
+      --green: #86efac;
+      --rose: #fca5a5;
+      --mono: "Courier Prime", "Share Tech Mono", "Courier New", monospace;
+      --display: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--mono);
+      color: var(--text);
+      line-height: 1.55;
+      background: var(--bg) url('assets/aiva-bg.jpg') center 15% / cover no-repeat fixed;
+    }
+
+    .veil {
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(5, 8, 10, 0.62), rgba(5, 8, 10, 0.88) 55%, rgba(5, 8, 10, 0.97)),
+        repeating-linear-gradient(0deg, rgba(94, 234, 212, 0.035) 0 1px, transparent 1px 4px);
+    }
+
+    main { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      background: var(--teal);
+      color: #04110f;
+      padding: 8px 14px;
+      z-index: 20;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 14px 4px;
+      margin: 0 -4px;
+      background: rgba(5, 8, 10, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .topnav .nav-left { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .topnav nav { display: flex; gap: 16px; flex-wrap: wrap; }
+    .topnav .nav-right { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .topnav .readonly {
+      color: var(--amber);
+      border: 1px solid #4a3d22;
+      background: #241f14;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .topnav .snapshot-time { color: var(--muted); text-transform: none; letter-spacing: 0.02em; }
+
+    header { padding: 54px 0 26px; max-width: 920px; }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(2.2rem, 6vw, 4.4rem);
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+      margin: 0 0 14px;
+      color: #f2fffd;
+      text-shadow: 0 0 26px rgba(94, 234, 212, 0.16);
+    }
+
+    .sub { color: #a9c9c3; font-size: 1.08rem; margin: 0 0 24px; max-width: 820px; }
+
+    .btn {
+      display: inline-block;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--border-strong); color: var(--cyan); text-decoration: none; }
+    .btn.primary { background: var(--teal); border-color: var(--teal); color: #04110f; font-weight: 700; }
+    .btn.primary:hover { background: #8ff5e7; color: #04110f; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn:disabled:hover { border-color: var(--border); color: var(--text); }
+
+    section { margin-top: 44px; }
+    h2 {
+      font-family: var(--display);
+      color: #f2fffd;
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+      margin: 0 0 6px;
+    }
+    .section-sub { color: var(--muted); margin: 0 0 18px; max-width: 720px; }
+
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 11px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    }
+    .panel h3 { font-family: var(--display); color: var(--teal); margin: 0 0 10px; font-size: 1rem; letter-spacing: 0.04em; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 12px 14px;
+      border-radius: 9px;
+    }
+    .stat .label {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .stat .value { font-family: var(--display); font-size: 1.15rem; color: #f2fffd; }
+
+    .day-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 0 0 16px;
+    }
+    .day-nav .spacer { flex: 1; }
+    .day-nav .entry-pos { color: var(--muted); font-size: 12.5px; }
+
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+    .chip {
+      display: inline-block;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--teal);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--cyan); text-decoration: none; }
+    .chip.active { background: rgba(94, 234, 212, 0.14); border-color: var(--border-strong); }
+    .chip.warn { color: var(--amber); border-color: #4a3d22; background: #241f14; }
+    .chip .n { color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 11px; background: var(--panel); }
+    table.jt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.jt th, table.jt td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.jt th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    table.jt tbody tr:last-child td { border-bottom: none; }
+    table.jt tbody tr:hover { background: rgba(94, 234, 212, 0.05); }
+    table.jt tbody tr.active { background: rgba(94, 234, 212, 0.10); }
+    table.jt td.num, table.jt th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.add { color: var(--green); }
+    td.del { color: var(--rose); }
+    td.muted, .muted { color: var(--muted); }
+    .mini-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    #window-line { color: var(--muted); font-size: 12.5px; margin: 10px 2px 0; }
+    #window-line code { color: var(--cyan); }
+
+    .journal-body { margin-top: 16px; }
+    .journal-body h3 { color: var(--teal); font-family: var(--display); letter-spacing: 0.03em; margin: 22px 0 8px; font-size: 1.02rem; }
+    .journal-body h3:first-child { margin-top: 0; }
+    .journal-body p { margin: 0 0 12px; }
+    .journal-body ul { margin: 0 0 12px; padding-left: 22px; }
+    .journal-body blockquote { border-left: 3px solid var(--border-strong); margin: 0 0 12px; padding: 2px 0 2px 14px; color: var(--muted); }
+    .journal-body code { color: var(--cyan); font-size: 0.95em; }
+    .journal-body pre.md-code {
+      background: rgba(3, 8, 10, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px 15px;
+      overflow-x: auto;
+      font-size: 0.9em;
+      line-height: 1.5;
+      margin: 0 0 12px;
+    }
+    .journal-body pre.md-code code { color: var(--text); }
+
+    .empty { color: var(--muted); }
+    .error {
+      border: 1px solid #6b2737;
+      background: #23101a;
+      color: #ffd7de;
+      border-radius: 9px;
+      padding: 14px 16px;
+    }
+
+    footer {
+      margin-top: 60px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    footer nav { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
+    footer p { margin: 6px 0; }
+
+    @media (max-width: 640px) {
+      main { padding: 0 16px 56px; }
+      header { padding: 40px 0 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#today">Skip to the journal entry</a>
+<div class="veil">
+  <main>
+    <div class="topnav">
+      <div class="nav-left">
+        <a href="index.html">← AIVA</a>
+        <nav aria-label="Journal sections">
+          <a href="#section-day">Day index</a>
+          <a href="#section-tags">Hashtags</a>
+          <a href="roadmap.html">Roadmap</a>
+        </nav>
+      </div>
+      <div class="nav-right">
+        <span class="snapshot-time" id="snapshot-time"></span>
+        <span class="readonly">Read only</span>
+      </div>
+    </div>
+
+    <header>
+      <div class="eyebrow">// AGi / CODING JOURNAL</div>
+      <h1>Coding Journal</h1>
+      <p class="sub">
+        One entry per calendar day, each covering 00:00–23:59 Pacific (America/Los_Angeles,
+        DST-aware). Per-repo commit counts and +/- line totals are re-derived from git;
+        hashtags come from the entries themselves.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#" id="latest-link">Latest entry</a>
+        <a class="btn" href="roadmap.html">Roadmap</a>
+      </div>
+    </header>
+
+    <section id="today" aria-label="Journal entry">
+      <div class="day-nav">
+        <button class="btn" id="prev-day" type="button">← Prev</button>
+        <button class="btn" id="next-day" type="button">Next →</button>
+        <span class="entry-pos" id="entry-pos"></span>
+        <span class="spacer"></span>
+        <a class="btn" href="#" id="latest-link-2">Latest</a>
+      </div>
+      <h2 id="day-title">Loading…</h2>
+      <div id="day-tags" class="chips"></div>
+      <section class="summary" id="summary" aria-label="Day stats"></section>
+      <div class="table-wrap">
+        <table class="jt" id="repo-table" aria-label="Repos touched this day">
+          <thead>
+            <tr>
+              <th>Repo</th>
+              <th class="num">Commits</th>
+              <th class="num">Added</th>
+              <th class="num">Removed</th>
+            </tr>
+          </thead>
+          <tbody id="repo-tbody">
+            <tr><td class="muted" colspan="4">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="window-line"></p>
+      <article class="journal-body panel" id="journal-body">
+        <p class="empty">Loading…</p>
+      </article>
+    </section>
+
+    <section id="section-day" aria-labelledby="day-index-heading">
+      <h2 id="day-index-heading">Day index</h2>
+      <p class="section-sub">Every journal entry with its re-derived commit stats. Click a row to open that day.</p>
+      <p class="empty" id="tag-filter-status" hidden></p>
+      <div class="table-wrap">
+        <table class="jt" id="day-table" aria-label="All journal days">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="num">Commits</th>
+              <th class="num">Added</th>
+              <th class="num">Removed</th>
+              <th class="num">Repos</th>
+              <th>Hashtags</th>
+            </tr>
+          </thead>
+          <tbody id="day-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="section-tags" aria-labelledby="tag-index-heading">
+      <h2 id="tag-index-heading">Hashtags</h2>
+      <p class="section-sub">Click a tag to filter the day index down to the days that carry it.</p>
+      <div class="table-wrap" id="tag-table-wrap">
+        <table class="jt" id="tag-table" aria-label="Hashtag index">
+          <thead>
+            <tr>
+              <th>Tag</th>
+              <th class="num">Days</th>
+              <th>Dates</th>
+            </tr>
+          </thead>
+          <tbody id="tag-tbody"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="no-tags" hidden>No hashtags yet — tags show up here once journal entries carry #tags.</p>
+    </section>
+
+    <footer>
+      <nav aria-label="Footer">
+        <a href="index.html">AIVA</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="https://github.com/OppaAI/AGi">GitHub</a>
+      </nav>
+      <p id="snapshot-note">Journals live in <code>docs/journal/</code>; stats are re-derived from git over each entry's calendar-day window.</p>
+      <p>OppaAI / AGi — windows run 00:00 → next midnight in America/Los_Angeles; no overnight-tail carryover.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  const INDEX_URL = 'journal-index.json'
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text !== undefined) node.textContent = text
+    return node
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+  }
+
+  // Deliberately tiny, safe markdown subset — same renderer approach as roadmap.html:
+  // input is HTML-escaped before any markup is introduced, links are http(s) only.
+  function inlineMd(escaped) {
+    let s = escaped
+    s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    s = s.replace(/\[([^\]]+)\]\((https?:[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    return s
+  }
+
+  function mdToHtml(body) {
+    if (!body || !String(body).trim()) return '<p class="empty">Empty entry.</p>'
+    const fences = []
+    const text = String(body).replace(/```[^\n]*\n([\s\S]*?)```/g, (match, code) => {
+      fences.push(code.replace(/\n$/, ''))
+      return '\n@@CODE' + (fences.length - 1) + '@@\n'
+    })
+    const lines = escapeHtml(text).split('\n')
+    const out = []
+    let paragraph = []
+
+    function flushParagraph() {
+      if (paragraph.length) {
+        out.push('<p>' + inlineMd(paragraph.join(' ')) + '</p>')
+        paragraph = []
+      }
+    }
+
+    for (const rawLine of lines) {
+      const line = rawLine.trimEnd()
+      const codeMatch = line.trim().match(/^@@CODE(\d+)@@$/)
+      if (codeMatch) {
+        flushParagraph()
+        out.push('<pre class="md-code"><code>' + escapeHtml(fences[Number(codeMatch[1])] || '') + '</code></pre>')
+        continue
+      }
+      if (!line.trim()) { flushParagraph(); continue }
+
+      const heading = line.match(/^(#{1,4})\s+(.*)$/)
+      if (heading) {
+        flushParagraph()
+        const level = Math.min(heading[1].length + 2, 6)
+        out.push('<h' + level + '>' + inlineMd(heading[2].trim()) + '</h' + level + '>')
+        continue
+      }
+
+      const item = line.match(/^\s*[-*]\s+(.*)$/)
+      if (item) {
+        flushParagraph()
+        out.push('<ul><li>' + inlineMd(item[1]) + '</li></ul>')
+        continue
+      }
+
+      paragraph.push(line.trim())
+    }
+    flushParagraph()
+    return out.join('\n')
+  }
+
+  function fmtNum(n) { return Number(n || 0).toLocaleString('en-US') }
+
+  let INDEX = null
+  let CURRENT = null
+  let ACTIVE_TAG = null
+
+  function findDay(date) {
+    return INDEX.days.find(day => day.date === date) || null
+  }
+
+  function dayIndex(date) {
+    return INDEX.days.findIndex(day => day.date === date)
+  }
+
+  function renderDay(date, opts) {
+    const entry = findDay(date)
+    if (!entry) return
+    CURRENT = date
+    ACTIVE_TAG = null
+    history.replaceState(null, '', '#' + date)
+
+    document.getElementById('day-title').textContent = entry.title
+
+    const tagsWrap = document.getElementById('day-tags')
+    tagsWrap.replaceChildren()
+    if (entry.tags.length) {
+      for (const tag of entry.tags) {
+        const chip = el('a', 'chip', '#' + tag)
+        chip.href = '#tag=' + encodeURIComponent(tag)
+        tagsWrap.append(chip)
+      }
+    } else {
+      tagsWrap.append(el('span', 'muted', 'No hashtags on this entry yet'))
+    }
+    if (entry.drafting && entry.drafting.toLowerCase().includes('template-only')) {
+      const badge = el('span', 'chip warn', 'Template-only')
+      badge.title = entry.drafting
+      tagsWrap.append(badge)
+    }
+
+    const summary = document.getElementById('summary')
+    summary.replaceChildren()
+    const stats = [
+      ['Commits', fmtNum(entry.totals.commits)],
+      ['Added', '+' + fmtNum(entry.totals.insertions)],
+      ['Removed', '−' + fmtNum(entry.totals.deletions)],
+      ['Repos', String(entry.repos.length)],
+      ['Sections', String(entry.sections)],
+    ]
+    for (const [label, value] of stats) {
+      const stat = el('div', 'stat')
+      stat.append(el('span', 'label', label), el('span', 'value', value))
+      summary.append(stat)
+    }
+
+    const tbody = document.getElementById('repo-tbody')
+    tbody.replaceChildren()
+    if (entry.repos.length === 0) {
+      const row = el('tr')
+      const cell = el('td', 'muted', 'No commits found in this entry\'s window.')
+      cell.colSpan = 4
+      row.append(cell)
+      tbody.append(row)
+    } else {
+      for (const repo of entry.repos) {
+        const row = el('tr')
+        row.append(el('td', null, repo.path))
+        row.append(el('td', 'num', fmtNum(repo.commits)))
+        row.append(el('td', 'num add', '+' + fmtNum(repo.insertions)))
+        row.append(el('td', 'num del', '−' + fmtNum(repo.deletions)))
+        tbody.append(row)
+      }
+    }
+
+    const windowLine = document.getElementById('window-line')
+    windowLine.replaceChildren()
+    if (entry.window && entry.window.since && entry.window.until) {
+      windowLine.append('Window: ')
+      const code = el('code', null, entry.window.since + ' → ' + entry.window.until)
+      windowLine.append(code, ' (Pacific)')
+    }
+    if (entry.drafting && !entry.drafting.toLowerCase().includes('template-only')) {
+      windowLine.append(' · Drafting: ', el('span', 'muted', entry.drafting))
+    }
+
+    const body = document.getElementById('journal-body')
+    body.replaceChildren(el('p', 'empty', 'Loading entry…'))
+    fetch(entry.file, { cache: 'no-cache' })
+      .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status)
+        return response.text()
+      })
+      .then(text => {
+        if (CURRENT !== date) return
+        body.replaceChildren()
+        const div = el('div')
+        div.innerHTML = mdToHtml(text)
+        while (div.firstChild) body.append(div.firstChild)
+      })
+      .catch(error => {
+        if (CURRENT !== date) return
+        const box = el('p', 'error', 'Could not load ' + entry.file + ' — ' + error.message)
+        body.replaceChildren(box)
+      })
+
+    const pos = dayIndex(date)
+    document.getElementById('entry-pos').textContent =
+      'Entry ' + (pos + 1) + ' of ' + INDEX.days.length
+    document.getElementById('prev-day').disabled = pos === 0
+    document.getElementById('next-day').disabled = pos === INDEX.days.length - 1
+
+    renderDayTable()
+    if (!(opts && opts.noScroll)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  function renderDayTable() {
+    const tbody = document.getElementById('day-tbody')
+    tbody.replaceChildren()
+    const days = ACTIVE_TAG
+      ? INDEX.days.filter(day => day.tags.includes(ACTIVE_TAG))
+      : INDEX.days
+
+    const status = document.getElementById('tag-filter-status')
+    if (ACTIVE_TAG) {
+      status.hidden = false
+      status.replaceChildren()
+      status.append('Showing ' + days.length + ' day' + (days.length === 1 ? '' : 's') + ' tagged ')
+      const chip = el('a', 'chip active', '#' + ACTIVE_TAG)
+      chip.href = '#tag=' + encodeURIComponent(ACTIVE_TAG)
+      status.append(chip, ' ')
+      const clear = el('button', 'btn', 'Clear filter')
+      clear.type = 'button'
+      clear.addEventListener('click', clearTag)
+      status.append(clear)
+    } else {
+      status.hidden = true
+      status.replaceChildren()
+    }
+
+    for (const day of days) {
+      const row = el('tr')
+      if (day.date === CURRENT) row.classList.add('active')
+
+      const dateCell = el('td')
+      const link = el('a', null, day.label)
+      link.href = '#' + day.date
+      dateCell.append(link)
+      row.append(dateCell)
+
+      row.append(el('td', 'num', fmtNum(day.totals.commits)))
+      row.append(el('td', 'num add', '+' + fmtNum(day.totals.insertions)))
+      row.append(el('td', 'num del', '−' + fmtNum(day.totals.deletions)))
+      row.append(el('td', 'num', String(day.repos.length)))
+
+      const tagsCell = el('td')
+      if (day.tags.length) {
+        const wrap = el('div', 'mini-tags')
+        for (const tag of day.tags) {
+          const chip = el('a', 'chip', '#' + tag)
+          chip.href = '#tag=' + encodeURIComponent(tag)
+          wrap.append(chip)
+        }
+        tagsCell.append(wrap)
+      } else {
+        tagsCell.append(el('span', 'muted', '—'))
+      }
+      row.append(tagsCell)
+      tbody.append(row)
+    }
+
+    if (days.length === 0) {
+      const row = el('tr')
+      const cell = el('td', 'muted', 'No days carry this tag yet.')
+      cell.colSpan = 6
+      row.append(cell)
+      tbody.append(row)
+    }
+  }
+
+  function tagIndex() {
+    const map = new Map()
+    for (const day of INDEX.days) {
+      for (const tag of day.tags) {
+        if (!map.has(tag)) map.set(tag, [])
+        map.get(tag).push(day)
+      }
+    }
+    return map
+  }
+
+  function renderTagTable() {
+    const map = tagIndex()
+    const tbody = document.getElementById('tag-tbody')
+    tbody.replaceChildren()
+    const tags = [...map.keys()].sort()
+
+    document.getElementById('tag-table-wrap').hidden = tags.length === 0
+    document.getElementById('no-tags').hidden = tags.length !== 0
+
+    for (const tag of tags) {
+      const days = map.get(tag)
+      const row = el('tr')
+
+      const tagCell = el('td')
+      const chip = el('a', 'chip', '#' + tag)
+      chip.href = '#tag=' + encodeURIComponent(tag)
+      tagCell.append(chip)
+      row.append(tagCell)
+
+      row.append(el('td', 'num', String(days.length)))
+
+      const datesCell = el('td')
+      const list = el('div', 'mini-tags')
+      for (const day of days) {
+        const link = el('a', null, day.label)
+        link.href = '#' + day.date
+        list.append(link)
+      }
+      datesCell.append(list)
+      row.append(datesCell)
+      tbody.append(row)
+    }
+  }
+
+  function applyTag(tag) {
+    ACTIVE_TAG = tag
+    renderDayTable()
+    document.getElementById('section-day').scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  function clearTag() {
+    ACTIVE_TAG = null
+    history.replaceState(null, '', '#section-day')
+    renderDayTable()
+  }
+
+  function route() {
+    const hash = decodeURIComponent(location.hash.slice(1))
+    const dayMatch = hash.match(/^(\d{4}-\d{2}-\d{2})$/)
+    const tagMatch = hash.match(/^tag=(.+)$/)
+    if (dayMatch && findDay(dayMatch[1])) {
+      renderDay(dayMatch[1])
+    } else if (tagMatch && tagIndex().has(tagMatch[1])) {
+      applyTag(tagMatch[1])
+    } else if (!CURRENT && INDEX.days.length) {
+      renderDay(INDEX.days[INDEX.days.length - 1].date, { noScroll: true })
+    }
+  }
+
+  async function main() {
+    const content = document.getElementById('journal-body')
+    try {
+      const response = await fetch(INDEX_URL, { cache: 'no-cache' })
+      if (!response.ok) throw new Error('HTTP ' + response.status)
+      const data = await response.json()
+      if (!Array.isArray(data.days)) throw new Error('Invalid journal index format')
+      INDEX = data
+
+      renderTagTable()
+      renderDayTable()
+      route()
+
+      const lastDay = data.days[data.days.length - 1]
+      document.getElementById('snapshot-time').textContent =
+        'Index through ' + (lastDay ? lastDay.label : '—') + ' · ' + data.days.length + ' days'
+
+      document.getElementById('prev-day').addEventListener('click', () => {
+        const pos = dayIndex(CURRENT)
+        if (pos > 0) location.hash = INDEX.days[pos - 1].date
+      })
+      document.getElementById('next-day').addEventListener('click', () => {
+        const pos = dayIndex(CURRENT)
+        if (pos < INDEX.days.length - 1) location.hash = INDEX.days[pos + 1].date
+      })
+      for (const id of ['latest-link', 'latest-link-2']) {
+        const latest = document.getElementById(id)
+        latest.href = '#' + INDEX.days[INDEX.days.length - 1].date
+      }
+      window.addEventListener('hashchange', route)
+    } catch (error) {
+      const box = el('div', 'error')
+      box.textContent = 'Could not load the journal index. ' + error.message
+      content.replaceChildren(box)
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    main()
+  }
+</script>
+</body>
+</html>

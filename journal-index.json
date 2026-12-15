@@ -1,0 +1,1539 @@
+{
+  "windowRule": "calendar day 00:00-23:59 at fixed UTC-7 (box wall clock; until is next midnight, exclusive)",
+  "days": [
+    {
+      "date": "2026-11-05",
+      "label": "Nov 5, 2026",
+      "title": "Coding Journal \u2014 Nov 5, 2026",
+      "file": "docs/journal/Nov-2026/11-05-2026.md",
+      "window": {
+        "since": "2026-11-05 00:00:00 -0700",
+        "until": "2026-11-06 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 32,
+          "insertions": 5432,
+          "deletions": 3871
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 1,
+          "insertions": 90,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 1,
+          "insertions": 90,
+          "deletions": 0
+        }
+      ],
+      "totals": {
+        "commits": 34,
+        "insertions": 5612,
+        "deletions": 3871
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 7
+    },
+    {
+      "date": "2026-11-06",
+      "label": "Nov 6, 2026",
+      "title": "Coding Journal \u2014 Nov 6, 2026",
+      "file": "docs/journal/Nov-2026/11-06-2026.md",
+      "window": {
+        "since": "2026-11-06 00:00:00 -0700",
+        "until": "2026-11-07 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 21,
+          "insertions": 975,
+          "deletions": 576
+        },
+        {
+          "path": "console",
+          "commits": 13,
+          "insertions": 4881,
+          "deletions": 285
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 6,
+          "insertions": 1012,
+          "deletions": 44
+        },
+        {
+          "path": "AIVA/cypher",
+          "commits": 3,
+          "insertions": 937,
+          "deletions": 9
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 19,
+          "insertions": 5893,
+          "deletions": 329
+        }
+      ],
+      "totals": {
+        "commits": 62,
+        "insertions": 13698,
+        "deletions": 1243
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 7
+    },
+    {
+      "date": "2026-11-07",
+      "label": "Nov 7, 2026",
+      "title": "Coding Journal \u2014 Nov 7, 2026",
+      "file": "docs/journal/Nov-2026/11-07-2026.md",
+      "window": {
+        "since": "2026-11-07 00:00:00 -0700",
+        "until": "2026-11-08 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 7,
+          "insertions": 619,
+          "deletions": 116
+        },
+        {
+          "path": "console",
+          "commits": 5,
+          "insertions": 511,
+          "deletions": 112
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 4,
+          "insertions": 367,
+          "deletions": 46
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 9,
+          "insertions": 878,
+          "deletions": 158
+        }
+      ],
+      "totals": {
+        "commits": 25,
+        "insertions": 2375,
+        "deletions": 432
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 4
+    },
+    {
+      "date": "2026-11-08",
+      "label": "Nov 8, 2026",
+      "title": "Coding Journal \u2014 Nov 8, 2026",
+      "file": "docs/journal/Nov-2026/11-08-2026.md",
+      "window": {
+        "since": "2026-11-08 00:00:00 -0700",
+        "until": "2026-11-09 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 39,
+          "insertions": 671,
+          "deletions": 434
+        },
+        {
+          "path": "console",
+          "commits": 38,
+          "insertions": 661,
+          "deletions": 434
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 26,
+          "insertions": 838,
+          "deletions": 243
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 64,
+          "insertions": 1499,
+          "deletions": 677
+        }
+      ],
+      "totals": {
+        "commits": 167,
+        "insertions": 3669,
+        "deletions": 1788
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-09",
+      "label": "Nov 9, 2026",
+      "title": "Coding Journal \u2014 Nov 9, 2026",
+      "file": "docs/journal/Nov-2026/11-09-2026.md",
+      "window": {
+        "since": "2026-11-09 00:00:00 -0700",
+        "until": "2026-11-10 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 58,
+          "deletions": 7
+        },
+        {
+          "path": "console",
+          "commits": 2,
+          "insertions": 4,
+          "deletions": 4
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 15,
+          "insertions": 613,
+          "deletions": 52
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 17,
+          "insertions": 617,
+          "deletions": 56
+        }
+      ],
+      "totals": {
+        "commits": 38,
+        "insertions": 1292,
+        "deletions": 119
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 4
+    },
+    {
+      "date": "2026-11-10",
+      "label": "Nov 10, 2026",
+      "title": "Coding Journal \u2014 Nov 10, 2026",
+      "file": "docs/journal/Nov-2026/11-10-2026.md",
+      "window": {
+        "since": "2026-11-10 00:00:00 -0700",
+        "until": "2026-11-11 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 12,
+          "insertions": 1025,
+          "deletions": 22
+        },
+        {
+          "path": "console",
+          "commits": 10,
+          "insertions": 480,
+          "deletions": 18
+        },
+        {
+          "path": "augmented-reality",
+          "commits": 1,
+          "insertions": 541,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 14,
+          "insertions": 427,
+          "deletions": 65
+        },
+        {
+          "path": "AIVA/health",
+          "commits": 2,
+          "insertions": 110,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 24,
+          "insertions": 907,
+          "deletions": 83
+        }
+      ],
+      "totals": {
+        "commits": 63,
+        "insertions": 3490,
+        "deletions": 188
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 7
+    },
+    {
+      "date": "2026-11-11",
+      "label": "Nov 11, 2026",
+      "title": "Coding Journal \u2014 Nov 11, 2026",
+      "file": "docs/journal/Nov-2026/11-11-2026.md",
+      "window": {
+        "since": "2026-11-11 00:00:00 -0700",
+        "until": "2026-11-12 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 17,
+          "insertions": 4060,
+          "deletions": 1169
+        },
+        {
+          "path": "console",
+          "commits": 11,
+          "insertions": 2942,
+          "deletions": 235
+        },
+        {
+          "path": "augmented-reality",
+          "commits": 2,
+          "insertions": 378,
+          "deletions": 48
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 21,
+          "insertions": 1002,
+          "deletions": 212
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 32,
+          "insertions": 3944,
+          "deletions": 447
+        }
+      ],
+      "totals": {
+        "commits": 83,
+        "insertions": 12326,
+        "deletions": 2111
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 6
+    },
+    {
+      "date": "2026-11-12",
+      "label": "Nov 12, 2026",
+      "title": "Coding Journal \u2014 Nov 12, 2026",
+      "file": "docs/journal/Nov-2026/11-12-2026.md",
+      "window": {
+        "since": "2026-11-12 00:00:00 -0700",
+        "until": "2026-11-13 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 340,
+          "deletions": 73
+        },
+        {
+          "path": "console",
+          "commits": 4,
+          "insertions": 330,
+          "deletions": 73
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 4,
+          "insertions": 1696,
+          "deletions": 389
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 8,
+          "insertions": 2026,
+          "deletions": 462
+        }
+      ],
+      "totals": {
+        "commits": 20,
+        "insertions": 4392,
+        "deletions": 997
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-13",
+      "label": "Nov 13, 2026",
+      "title": "Coding Journal \u2014 Nov 13, 2026",
+      "file": "docs/journal/Nov-2026/11-13-2026.md",
+      "window": {
+        "since": "2026-11-13 00:00:00 -0700",
+        "until": "2026-11-14 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 2,
+          "insertions": 260,
+          "deletions": 42
+        },
+        {
+          "path": "console",
+          "commits": 1,
+          "insertions": 255,
+          "deletions": 42
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 1,
+          "insertions": 1383,
+          "deletions": 0
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 1,
+          "insertions": 472,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 2,
+          "insertions": 251,
+          "deletions": 729
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 3,
+          "insertions": 506,
+          "deletions": 771
+        }
+      ],
+      "totals": {
+        "commits": 10,
+        "insertions": 3127,
+        "deletions": 1584
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-14",
+      "label": "Nov 14, 2026",
+      "title": "Coding Journal \u2014 Nov 14, 2026",
+      "file": "docs/journal/Nov-2026/11-14-2026.md",
+      "window": {
+        "since": "2026-11-14 00:00:00 -0700",
+        "until": "2026-11-15 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 6,
+          "insertions": 396,
+          "deletions": 183
+        },
+        {
+          "path": "console",
+          "commits": 3,
+          "insertions": 293,
+          "deletions": 103
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 1,
+          "insertions": 661,
+          "deletions": 0
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 1,
+          "insertions": 661,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 5,
+          "insertions": 85,
+          "deletions": 83
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 8,
+          "insertions": 378,
+          "deletions": 186
+        }
+      ],
+      "totals": {
+        "commits": 24,
+        "insertions": 2474,
+        "deletions": 555
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 4
+    },
+    {
+      "date": "2026-11-15",
+      "label": "Nov 15, 2026",
+      "title": "Coding Journal \u2014 Nov 15, 2026",
+      "file": "docs/journal/Nov-2026/11-15-2026.md",
+      "window": {
+        "since": "2026-11-15 00:00:00 -0700",
+        "until": "2026-11-16 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 86,
+          "deletions": 2
+        },
+        {
+          "path": "console",
+          "commits": 1,
+          "insertions": 81,
+          "deletions": 1
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 1,
+          "insertions": 16,
+          "deletions": 3
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 2,
+          "insertions": 97,
+          "deletions": 4
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 9,
+          "insertions": 17944,
+          "deletions": 1999
+        }
+      ],
+      "totals": {
+        "commits": 14,
+        "insertions": 18224,
+        "deletions": 2009
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 2
+    },
+    {
+      "date": "2026-11-16",
+      "label": "Nov 16, 2026",
+      "title": "Coding Journal \u2014 Nov 16, 2026",
+      "file": "docs/journal/Nov-2026/11-16-2026.md",
+      "window": {
+        "since": "2026-11-16 00:00:00 -0700",
+        "until": "2026-11-17 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": "AIVA/shell",
+          "commits": 2,
+          "insertions": 12,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 2,
+          "insertions": 12,
+          "deletions": 0
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 90,
+          "insertions": 32511,
+          "deletions": 18005
+        }
+      ],
+      "totals": {
+        "commits": 94,
+        "insertions": 32535,
+        "deletions": 18005
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-17",
+      "label": "Nov 17, 2026",
+      "title": "Coding Journal \u2014 Nov 17, 2026",
+      "file": "docs/journal/Nov-2026/11-17-2026.md",
+      "window": {
+        "since": "2026-11-17 00:00:00 -0700",
+        "until": "2026-11-18 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 17,
+          "insertions": 895,
+          "deletions": 8374
+        },
+        {
+          "path": "console",
+          "commits": 12,
+          "insertions": 7505,
+          "deletions": 92
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 10,
+          "insertions": 410,
+          "deletions": 70
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 3,
+          "insertions": 20,
+          "deletions": 23
+        },
+        {
+          "path": "augmented-reality",
+          "commits": 7,
+          "insertions": 951,
+          "deletions": 12
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 15,
+          "insertions": 269,
+          "deletions": 983
+        },
+        {
+          "path": "AIVA/cypher",
+          "commits": 7,
+          "insertions": 865,
+          "deletions": 125
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 27,
+          "insertions": 7774,
+          "deletions": 1075
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 26,
+          "insertions": 2434,
+          "deletions": 254
+        }
+      ],
+      "totals": {
+        "commits": 124,
+        "insertions": 21123,
+        "deletions": 11008
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 8
+    },
+    {
+      "date": "2026-11-18",
+      "label": "Nov 18, 2026",
+      "title": "Coding Journal \u2014 Nov 18, 2026",
+      "file": "docs/journal/Nov-2026/11-18-2026.md",
+      "window": {
+        "since": "2026-11-18 00:00:00 -0700",
+        "until": "2026-11-19 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 21,
+          "insertions": 284,
+          "deletions": 89
+        },
+        {
+          "path": "console",
+          "commits": 1,
+          "insertions": 7,
+          "deletions": 1
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 1,
+          "insertions": 1,
+          "deletions": 1
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 11,
+          "insertions": 174,
+          "deletions": 285
+        },
+        {
+          "path": "AIVA/interactive",
+          "commits": 7,
+          "insertions": 938,
+          "deletions": 7
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 12,
+          "insertions": 181,
+          "deletions": 286
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 6,
+          "insertions": 526,
+          "deletions": 14
+        }
+      ],
+      "totals": {
+        "commits": 59,
+        "insertions": 2111,
+        "deletions": 683
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-19",
+      "label": "Nov 19, 2026",
+      "title": "Coding Journal \u2014 Nov 19, 2026",
+      "file": "docs/journal/Nov-2026/11-19-2026.md",
+      "window": {
+        "since": "2026-11-19 00:00:00 -0700",
+        "until": "2026-11-20 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 16,
+          "insertions": 747,
+          "deletions": 118
+        },
+        {
+          "path": "console",
+          "commits": 5,
+          "insertions": 7374,
+          "deletions": 112
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 2,
+          "insertions": 6,
+          "deletions": 7
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 2,
+          "insertions": 36,
+          "deletions": 0
+        },
+        {
+          "path": "augmented-reality",
+          "commits": 2,
+          "insertions": 13,
+          "deletions": 4
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 6,
+          "insertions": 113,
+          "deletions": 2761
+        },
+        {
+          "path": "AIVA/interactive",
+          "commits": 3,
+          "insertions": 35,
+          "deletions": 1
+        },
+        {
+          "path": "AIVA/health",
+          "commits": 4,
+          "insertions": 668,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/cypher",
+          "commits": 1,
+          "insertions": 4,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 7,
+          "insertions": 2913,
+          "deletions": 6835
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 10,
+          "insertions": 34102,
+          "deletions": 29072
+        }
+      ],
+      "totals": {
+        "commits": 58,
+        "insertions": 46011,
+        "deletions": 38910
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-20",
+      "label": "Nov 20, 2026",
+      "title": "Coding Journal \u2014 Nov 20, 2026",
+      "file": "docs/journal/Nov-2026/11-20-2026.md",
+      "window": {
+        "since": "2026-11-20 00:00:00 -0700",
+        "until": "2026-11-21 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 7,
+          "insertions": 401,
+          "deletions": 291
+        },
+        {
+          "path": "console",
+          "commits": 2,
+          "insertions": 72,
+          "deletions": 9
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 2,
+          "insertions": 29,
+          "deletions": 5
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 12,
+          "insertions": 110996,
+          "deletions": 11830
+        }
+      ],
+      "totals": {
+        "commits": 23,
+        "insertions": 111498,
+        "deletions": 12135
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-21",
+      "label": "Nov 21, 2026",
+      "title": "Coding Journal \u2014 Nov 21, 2026",
+      "file": "docs/journal/Nov-2026/11-21-2026.md",
+      "window": {
+        "since": "2026-11-21 00:00:00 -0700",
+        "until": "2026-11-22 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 6,
+          "insertions": 262,
+          "deletions": 105
+        },
+        {
+          "path": "console",
+          "commits": 3,
+          "insertions": 313,
+          "deletions": 11
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 2,
+          "insertions": 14,
+          "deletions": 14
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 2,
+          "insertions": 1,
+          "deletions": 1
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 34,
+          "insertions": 76936,
+          "deletions": 214632
+        }
+      ],
+      "totals": {
+        "commits": 47,
+        "insertions": 77526,
+        "deletions": 214763
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 6
+    },
+    {
+      "date": "2026-11-22",
+      "label": "Nov 22, 2026",
+      "title": "Coding Journal \u2014 Nov 22, 2026",
+      "file": "docs/journal/Nov-2026/11-22-2026.md",
+      "window": {
+        "since": "2026-11-22 00:00:00 -0700",
+        "until": "2026-11-23 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 9,
+          "insertions": 158,
+          "deletions": 40
+        },
+        {
+          "path": "console",
+          "commits": 43,
+          "insertions": 1666,
+          "deletions": 881
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 1,
+          "insertions": 93,
+          "deletions": 2
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 9,
+          "insertions": 304,
+          "deletions": 140
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 28,
+          "insertions": 10536,
+          "deletions": 528
+        }
+      ],
+      "totals": {
+        "commits": 90,
+        "insertions": 12757,
+        "deletions": 1591
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 7
+    },
+    {
+      "date": "2026-11-23",
+      "label": "Nov 23, 2026",
+      "title": "Coding Journal \u2014 Nov 23, 2026",
+      "file": "docs/journal/Nov-2026/11-23-2026.md",
+      "window": {
+        "since": "2026-11-23 00:00:00 -0700",
+        "until": "2026-11-24 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 6,
+          "insertions": 38,
+          "deletions": 4
+        }
+      ],
+      "totals": {
+        "commits": 6,
+        "insertions": 38,
+        "deletions": 4
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 2
+    },
+    {
+      "date": "2026-11-24",
+      "label": "Nov 24, 2026",
+      "title": "Coding Journal \u2014 Nov 24, 2026",
+      "file": "docs/journal/Nov-2026/11-24-2026.md",
+      "window": {
+        "since": "2026-11-24 00:00:00 -0700",
+        "until": "2026-11-25 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 1,
+          "deletions": 0
+        }
+      ],
+      "totals": {
+        "commits": 1,
+        "insertions": 1,
+        "deletions": 0
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 2
+    },
+    {
+      "date": "2026-11-25",
+      "label": "Nov 25, 2026",
+      "title": "Coding Journal \u2014 Nov 25, 2026",
+      "file": "docs/journal/Nov-2026/11-25-2026.md",
+      "window": {
+        "since": "2026-11-25 00:00:00 -0700",
+        "until": "2026-11-26 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 3,
+          "insertions": 30,
+          "deletions": 80
+        },
+        {
+          "path": "console",
+          "commits": 6,
+          "insertions": 24,
+          "deletions": 6
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 2,
+          "insertions": 80,
+          "deletions": 46
+        },
+        {
+          "path": "capability/telekinesis",
+          "commits": 5,
+          "insertions": 773,
+          "deletions": 1
+        },
+        {
+          "path": "capability/toolbox",
+          "commits": 5,
+          "insertions": 723,
+          "deletions": 0
+        },
+        {
+          "path": "capability/research",
+          "commits": 6,
+          "insertions": 1374,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/interactive",
+          "commits": 2,
+          "insertions": 22,
+          "deletions": 0
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 2,
+          "insertions": 1,
+          "deletions": 0
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 22,
+          "insertions": 12558,
+          "deletions": 228
+        }
+      ],
+      "totals": {
+        "commits": 53,
+        "insertions": 15585,
+        "deletions": 361
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 4
+    },
+    {
+      "date": "2026-11-26",
+      "label": "Nov 26, 2026",
+      "title": "Coding Journal \u2014 Nov 26, 2026",
+      "file": "docs/journal/Nov-2026/11-26-2026.md",
+      "window": {
+        "since": "2026-11-26 00:00:00 -0700",
+        "until": "2026-11-27 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 10,
+          "insertions": 1082,
+          "deletions": 1037
+        },
+        {
+          "path": "console",
+          "commits": 10,
+          "insertions": 1042,
+          "deletions": 988
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 2,
+          "insertions": 13,
+          "deletions": 13
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 2,
+          "insertions": 10,
+          "deletions": 10
+        },
+        {
+          "path": "capability/telekinesis",
+          "commits": 3,
+          "insertions": 22,
+          "deletions": 4
+        },
+        {
+          "path": "capability/toolbox",
+          "commits": 11,
+          "insertions": 1706,
+          "deletions": 94
+        },
+        {
+          "path": "capability/research",
+          "commits": 2,
+          "insertions": 31,
+          "deletions": 4
+        },
+        {
+          "path": "augmented-reality",
+          "commits": 2,
+          "insertions": 73,
+          "deletions": 66
+        },
+        {
+          "path": "AIVA/shell",
+          "commits": 2,
+          "insertions": 26,
+          "deletions": 20
+        },
+        {
+          "path": "AIVA/interactive",
+          "commits": 7,
+          "insertions": 300,
+          "deletions": 59
+        },
+        {
+          "path": "AIVA/health",
+          "commits": 2,
+          "insertions": 5,
+          "deletions": 5
+        },
+        {
+          "path": "AIVA/cypher",
+          "commits": 2,
+          "insertions": 6,
+          "deletions": 6
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 2,
+          "insertions": 99,
+          "deletions": 76
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 21,
+          "insertions": 16564,
+          "deletions": 786
+        }
+      ],
+      "totals": {
+        "commits": 78,
+        "insertions": 20979,
+        "deletions": 3168
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-27",
+      "label": "Nov 27, 2026",
+      "title": "Coding Journal \u2014 Nov 27, 2026",
+      "file": "docs/journal/Nov-2026/11-27-2026.md",
+      "window": {
+        "since": "2026-11-27 00:00:00 -0700",
+        "until": "2026-11-28 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 81,
+          "deletions": 40
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 18,
+          "insertions": 76959,
+          "deletions": 21572
+        }
+      ],
+      "totals": {
+        "commits": 22,
+        "insertions": 77040,
+        "deletions": 21612
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 3
+    },
+    {
+      "date": "2026-11-28",
+      "label": "Nov 28, 2026",
+      "title": "Coding Journal \u2014 Nov 28, 2026",
+      "file": "docs/journal/Nov-2026/11-28-2026.md",
+      "window": {
+        "since": "2026-11-28 00:00:00 -0700",
+        "until": "2026-11-29 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 2,
+          "deletions": 4
+        },
+        {
+          "path": "console",
+          "commits": 2,
+          "insertions": 256,
+          "deletions": 44
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 49,
+          "insertions": 96470,
+          "deletions": 37420
+        }
+      ],
+      "totals": {
+        "commits": 52,
+        "insertions": 96728,
+        "deletions": 37468
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-29",
+      "label": "Nov 29, 2026",
+      "title": "Coding Journal \u2014 Nov 29, 2026",
+      "file": "docs/journal/Nov-2026/11-29-2026.md",
+      "window": {
+        "since": "2026-11-29 00:00:00 -0700",
+        "until": "2026-11-30 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 373,
+          "deletions": 136
+        },
+        {
+          "path": "console",
+          "commits": 4,
+          "insertions": 156,
+          "deletions": 58
+        },
+        {
+          "path": "capability/canvas",
+          "commits": 1,
+          "insertions": 75,
+          "deletions": 13
+        },
+        {
+          "path": "capability/imaging",
+          "commits": 1,
+          "insertions": 38,
+          "deletions": 4
+        },
+        {
+          "path": "augmented-reality",
+          "commits": 9,
+          "insertions": 10578,
+          "deletions": 317
+        },
+        {
+          "path": "AIVA/interactive",
+          "commits": 2,
+          "insertions": 100,
+          "deletions": 11
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 3,
+          "insertions": 46,
+          "deletions": 4
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 34,
+          "insertions": 207677,
+          "deletions": 41290
+        }
+      ],
+      "totals": {
+        "commits": 58,
+        "insertions": 219043,
+        "deletions": 41833
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-11-30",
+      "label": "Nov 30, 2026",
+      "title": "Coding Journal \u2014 Nov 30, 2026",
+      "file": "docs/journal/Nov-2026/11-30-2026.md",
+      "window": {
+        "since": "2026-11-30 00:00:00 -0700",
+        "until": "2026-12-01 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 87,
+          "deletions": 21
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 10,
+          "insertions": 12133,
+          "deletions": 101
+        }
+      ],
+      "totals": {
+        "commits": 14,
+        "insertions": 12220,
+        "deletions": 122
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 5
+    },
+    {
+      "date": "2026-12-01",
+      "label": "Dec 1, 2026",
+      "title": "Coding Journal \u2014 Dec 1, 2026",
+      "file": "docs/journal/Dec-2026/12-01-2026.md",
+      "window": {
+        "since": "2026-12-01 00:00:00 -0700",
+        "until": "2026-12-02 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 9,
+          "insertions": 1228,
+          "deletions": 336
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 19,
+          "insertions": 120000,
+          "deletions": 4870
+        }
+      ],
+      "totals": {
+        "commits": 28,
+        "insertions": 121228,
+        "deletions": 5206
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 7
+    },
+    {
+      "date": "2026-12-02",
+      "label": "Dec 2, 2026",
+      "title": "Coding Journal \u2014 Dec 2, 2026",
+      "file": "docs/journal/Dec-2026/12-02-2026.md",
+      "window": {
+        "since": "2026-12-02 00:00:00 -0700",
+        "until": "2026-12-03 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 36,
+          "insertions": 1060,
+          "deletions": 391
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 2,
+          "insertions": 32,
+          "deletions": 1
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 28,
+          "insertions": 12834,
+          "deletions": 83169
+        }
+      ],
+      "totals": {
+        "commits": 66,
+        "insertions": 13926,
+        "deletions": 83561
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 8
+    },
+    {
+      "date": "2026-12-03",
+      "label": "Dec 3, 2026",
+      "title": "Coding Journal \u2014 Dec 3, 2026",
+      "file": "docs/journal/Dec-2026/12-03-2026.md",
+      "window": {
+        "since": "2026-12-03 00:00:00 -0700",
+        "until": "2026-12-04 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 6,
+          "insertions": 125,
+          "deletions": 90
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 35,
+          "insertions": 32409,
+          "deletions": 691
+        }
+      ],
+      "totals": {
+        "commits": 41,
+        "insertions": 32534,
+        "deletions": 781
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 8
+    },
+    {
+      "date": "2026-12-04",
+      "label": "Dec 4, 2026",
+      "title": "Coding Journal \u2014 Dec 4, 2026",
+      "file": "docs/journal/Dec-2026/12-04-2026.md",
+      "window": {
+        "since": "2026-12-04 00:00:00 -0700",
+        "until": "2026-12-05 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 4,
+          "insertions": 68,
+          "deletions": 38
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 47,
+          "insertions": 38050,
+          "deletions": 10297
+        }
+      ],
+      "totals": {
+        "commits": 51,
+        "insertions": 38118,
+        "deletions": 10335
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 7
+    },
+    {
+      "date": "2026-12-05",
+      "label": "Dec 5, 2026",
+      "title": "Coding Journal \u2014 Dec 5, 2026",
+      "file": "docs/journal/Dec-2026/12-05-2026.md",
+      "window": {
+        "since": "2026-12-05 00:00:00 -0700",
+        "until": "2026-12-06 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 3,
+          "insertions": 116,
+          "deletions": 44
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 51,
+          "insertions": 131381,
+          "deletions": 70782
+        }
+      ],
+      "totals": {
+        "commits": 54,
+        "insertions": 131497,
+        "deletions": 70826
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 6
+    },
+    {
+      "date": "2026-12-06",
+      "label": "Dec 6, 2026",
+      "title": "Coding Journal \u2014 Dec 6, 2026",
+      "file": "docs/journal/Dec-2026/12-06-2026.md",
+      "window": {
+        "since": "2026-12-06 00:00:00 -0700",
+        "until": "2026-12-07 00:00:00 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 10,
+          "insertions": 180,
+          "deletions": 234
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 84,
+          "insertions": 362973,
+          "deletions": 274150
+        }
+      ],
+      "totals": {
+        "commits": 94,
+        "insertions": 363153,
+        "deletions": 274384
+      },
+      "tags": [],
+      "drafting": null,
+      "sections": 7
+    }
+  ]
+}
