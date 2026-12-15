@@ -20,6 +20,9 @@ name: Deploy AGi front door to Pages
 on:
   push:
     branches: [dev]
+  # Roadmap board changes do not push to this repo; re-sync on a clock.
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -53,6 +56,20 @@ jobs:
       # builder on the home box to refresh those numbers.
       - name: Build journal index
         run: python3 scripts/build_journal_index.py
+
+      # Refresh roadmap-data.json from GitHub Project AGi #1 for the
+      # deploy artifact only (no commit-back). Needs a PAT secret with
+      # project read access: the workflow token cannot read the org
+      # board. Without the secret, the committed snapshot is deployed.
+      - name: Sync roadmap from GitHub Project
+        env:
+          GH_TOKEN: ${{ secrets.ROADMAP_PAT }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::ROADMAP_PAT secret not set; deploying committed roadmap-data.json snapshot."
+          else
+            python3 scripts/update-roadmap.py --write
+          fi
 
       - name: Stage the front door
         run: |

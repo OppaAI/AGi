@@ -4,6 +4,7 @@
 Default mode is a dry run: it prints a diff summary and writes nothing.
 Use --commit to write the JSON, stage only roadmap-data.json, and commit.
 Add --push to push the current branch after a commit.
+Use --write to only write the JSON (CI deploy artifact, no commit).
 
 The script uses the existing gh auth. It never prints or embeds a token.
 """
@@ -11,6 +12,7 @@ The script uses the existing gh auth. It never prints or embeds a token.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import re
 import subprocess
@@ -55,7 +57,9 @@ def check_gh_auth() -> None:
         detail = redact((proc.stderr or proc.stdout or "gh auth status failed").strip())
         raise SyncError(f"gh auth failed: {detail}")
     combined = (proc.stdout + proc.stderr).lower()
-    if "project" not in combined:
+    if "project" not in combined and not os.environ.get("GH_TOKEN"):
+        # CI passes a PAT via GH_TOKEN; gh auth status may not list its
+        # scopes, so let the GraphQL call itself prove access.
         raise SyncError("gh auth is missing the required 'project' scope; refusing to continue")
 
 
@@ -445,6 +449,11 @@ def main() -> int:
         help="write roadmap-data.json and commit it if content changed",
     )
     parser.add_argument(
+        "--write",
+        action="store_true",
+        help="write roadmap-data.json only, no commit (CI artifact)",
+    )
+    parser.add_argument(
         "--push",
         action="store_true",
         help="push the current branch after a commit (requires --commit)",
@@ -466,11 +475,20 @@ def main() -> int:
         validate_schema(old, "existing roadmap-data.json")
 
         if without_generated_at(old) == without_generated_at(new):
-            print("No content changes ignoring generatedAt; not writing.")
+            if args.write:
+                write_data(new)
+                print("No content changes; refreshed generatedAt (--write).")
+            else:
+                print("No content changes ignoring generatedAt; not writing.")
             return 0
 
         added, removed, changed = print_diff(old, new)
         print(f"Diff summary: +{added} -{removed} ~{changed}")
+
+        if args.write and not args.commit:
+            write_data(new)
+            print("Wrote roadmap-data.json (--write, no commit).")
+            return 0
 
         if not args.commit:
             print("DRY RUN: no file written, no commit, no push.")
