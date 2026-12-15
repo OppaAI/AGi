@@ -3,9 +3,10 @@
 
 Scans docs/journal/**/*.md (files named MM-DD-YYYY.md), parses each file's
 Source commits repo loop, and re-runs git against the CANONICAL window --
-06:00 to next-day 06:00 at the box's fixed UTC-7 wall clock (see JOURNAL_TZ),
-so 00:00-06:00 work counts with the previous day, never taken from the file
-text -- to get per-repo commit counts and +/- line totals. When a nested
+calendar day 00:00:00-23:59:59 at the box's fixed UTC-7 wall clock (see
+JOURNAL_TZ), so 00:00-06:00 work stays on its own date (labelled continued
+from the previous day in the entry text), never taken from the file text --
+to get per-repo commit counts and +/- line totals. When a nested
 checkout is absent on this machine, previously indexed stats for that day are
 preserved instead of being zeroed.
 Hashtags are only the #tokens actually present in the journal text (code
@@ -41,22 +42,22 @@ FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 TAG_RE = re.compile(r"(?<![\w/#&-])#([A-Za-z][A-Za-z0-9_-]*)")
 FILE_DATE_RE = re.compile(r"^(\d{2})-(\d{2})-(\d{4})\.md$")
 
-# The one window constant: 06:00-06:00 on the box's wall clock, fixed UTC-7.
+# The one window constant: calendar day on the box's wall clock, fixed UTC-7.
 # Evidence (verified 2026-12-14): /etc/timezone says America/Vancouver, but
 # `date` reports MST -0700 in December and every journal-period commit stamp
 # in AGi and diagnostic/scorecard is -0700 -- the clock runs fixed -07, so a
-# DST-aware Pacific zone would misassign the midnight hour (00:38 -0700 on
-# Dec 14 would fall into Dec 13). Keep this a FIXED offset; if the box clock
-# is ever truly corrected to Vancouver, re-derive the window convention and
-# re-pin the index rather than switching the constant silently.
+# DST-aware Pacific zone would misassign the midnight hour. Keep this a
+# FIXED offset; if the box clock is ever truly corrected to Vancouver,
+# re-derive the window convention and re-pin the index rather than switching
+# the constant silently.
 JOURNAL_TZ = timezone(timedelta(hours=-7))
 
 
 def journal_window(iso_date: str):
-    """Git --since/--until strings covering 06:00 local to next-day 06:00."""
+    """Git --since/--until strings covering the calendar day 00:00-23:59."""
     day = datetime.strptime(iso_date, "%Y-%m-%d").date()
-    start = datetime.combine(day, time(6, 0), tzinfo=JOURNAL_TZ)
-    end = datetime.combine(day + timedelta(days=1), time(6, 0), tzinfo=JOURNAL_TZ)
+    start = datetime.combine(day, time(0, 0), tzinfo=JOURNAL_TZ)
+    end = datetime.combine(day, time(23, 59, 59), tzinfo=JOURNAL_TZ)
     return f"{start:%Y-%m-%d %H:%M:%S} {start:%z}", f"{end:%Y-%m-%d %H:%M:%S} {end:%z}"
 
 
@@ -119,6 +120,11 @@ def build_entry(root: Path, iso_date: str, md: Path, prior: dict | None = None) 
     since, until = journal_window(iso_date)
 
     repos = []
+    # Only preserve prior stats indexed under the same window; stats from a
+    # superseded window convention would silently keep wrong numbers.
+    prior_window = (prior or {}).get("window", {})
+    if prior_window.get("since") != since or prior_window.get("until") != until:
+        prior = None
     prior_repos = {r["path"]: r for r in (prior or {}).get("repos", [])}
     if repo_list_match:
         for repo in repo_list_match.group(1).split():
@@ -187,7 +193,7 @@ def main() -> int:
     days = [build_entry(root, iso, md, prior_days.get(iso))
             for iso, md in discover_days(root / "docs" / "journal")]
     payload = {
-        "windowRule": "06:00 to next-day 06:00 at fixed UTC-7 (box wall clock; 00:00-06:00 counts with the previous day)",
+        "windowRule": "calendar day 00:00:00-23:59:59 at fixed UTC-7 (box wall clock; 00:00-06:00 stays on the same date, labelled continued from the previous day)",
         "days": days,
     }
     rendered = json.dumps(payload, indent=2) + "\n"

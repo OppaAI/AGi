@@ -18,14 +18,13 @@ via CNAME + `.nojekyll`).
 - Format: `# Dev Journal — <Mon D, YYYY>`; a `## Source commits` block
   containing the repo-loop `sh` command (loop: `.` `console` `capability/*`
   `augmented-reality` `AIVA/*` `diagnostic/scorecard`); time-boxed
-  `## <title> — HH:MM[–HH:MM]` narrative sections; legacy files end with a
-  `## Midnight–6am (continued from …)` section — legacy window text is stale
-  and never trusted.
-- Canonical window: 06:00 → next-day 06:00 at FIXED UTC-7 (the authoring
-  box's actual clock; the zone file disagrees with it — see the `JOURNAL_TZ`
-  comment in the builder). Work from 00:00–06:00 counts with, and is labelled
-  continued from, the previous day. The builder ignores window strings in
-  file text.
+  `## <title> — HH:MM[–HH:MM]` narrative sections; after-midnight work opens
+  the entry as a `## Midnight–6am (continued from …)` section.
+- Canonical window: calendar day 00:00:00 → 23:59:59 at FIXED UTC-7 (the
+  authoring box's actual clock; the zone file disagrees with it — see the
+  `JOURNAL_TZ` comment in the builder). Work from 00:00–06:00 stays on its
+  own date, labelled continued from the previous day. The builder ignores
+  window strings in file text.
 
 ## Builder
 
@@ -35,7 +34,9 @@ via CNAME + `.nojekyll`).
   repos[{path, commits, insertions, deletions}], totals, tags, drafting,
   sections, words}. When a nested checkout is absent on the machine running
   the builder, that day's previously indexed repo stats are preserved rather
-  than zeroed; rerun on the box with the checkouts to re-derive them.
+  than zeroed — but only if they were indexed under the same window; stats
+  from a superseded window convention are never carried over. Rerun on the
+  box with the checkouts to re-derive them.
 - Stdout: exactly one of `unchanged:` / `wrote:`, then
   `days: N (first .. last)` and `commits total: X; days with tags: Y` — the
   printed range/count is the machine-checkable stage assertion (32 after the
@@ -67,7 +68,7 @@ via CNAME + `.nojekyll`).
 ## Adding a new entry
 
 1. Write `docs/journal/<Mon>-<YYYY>/MM-DD-YYYY.md` in the established format
-   (title, tags line, Source commits block with the 06:00–06:00 window,
+   (title, tags line, Source commits block with the calendar-day window,
    time-boxed sections, midnight–6am continued section when applicable).
 2. Run `python3 scripts/build_journal_index.py` — it auto-discovers the new
    file and refreshes `journal-index.json`; `journal.html` picks it up as the

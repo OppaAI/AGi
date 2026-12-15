@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AGi — Dev Journal</title>
-  <meta name="description" content="Project AGi coding journal: one entry per day (06:00–06:00 Pacific, overnight counts with the previous day), with per-repo commit counts, +/- line totals and hashtags, re-derived from git.">
+  <meta name="description" content="Project AGi dev journal: one entry per calendar day (00:00–23:59 Pacific; after-midnight work stays on its date, labelled continued from the previous day), with per-repo commit counts, +/- line totals and hashtags, re-derived from git.">
   <meta name="theme-color" content="#05080a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080a'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' fill='%235eead4' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -324,10 +324,10 @@
       <div class="eyebrow">// AGi / DEV JOURNAL</div>
       <h1>Dev Journal</h1>
       <p class="sub">
-        A dev blog of building AGi / Grace, one entry per day. Each day runs
-        06:00–06:00 Pacific — work after midnight counts with the day it continued.
-        Commit counts and +/- line totals are re-derived from git; tags come from
-        the entries themselves.
+        A dev blog of building AGi / Grace, one entry per calendar day,
+        00:00–23:59 Pacific — work after midnight stays on its date, labelled
+        continued from the previous day. Commit counts and +/- line totals are
+        re-derived from git; tags come from the entries themselves.
       </p>
       <div class="actions">
         <a class="btn primary" href="#" id="latest-link">Latest entry</a>
@@ -399,7 +399,7 @@
         <div class="panel">
           <h3>About this journal</h3>
           <p class="muted" style="margin:0;font-size:13px">Daily build log for AGi / Grace.
-          Days run 06:00–06:00 Pacific. Stats re-derived from git; entries in
+          Days run 00:00–23:59 Pacific. Stats re-derived from git; entries in
           <code>docs/journal/</code>.</p>
         </div>
       </aside>
@@ -451,8 +451,8 @@
         <a href="roadmap.html">Roadmap</a>
         <a href="https://github.com/OppaAI/AGi">GitHub</a>
       </nav>
-      <p id="snapshot-note">Journals live in <code>docs/journal/</code>; stats are re-derived from git over each entry's 06:00–06:00 window.</p>
-      <p>OppaAI / AGi — windows run 06:00 → next-day 06:00 Pacific; 00:00–06:00 is labelled continued from the previous day.</p>
+      <p id="snapshot-note">Journals live in <code>docs/journal/</code>; stats are re-derived from git over each entry's calendar-day window.</p>
+      <p>OppaAI / AGi — windows run 00:00 → 23:59 Pacific; 00:00–06:00 stays on the same date, labelled continued from the previous day.</p>
     </footer>
   </main>
 </div>

@@ -1,5 +1,5 @@
 {
-  "windowRule": "06:00 to next-day 06:00 at fixed UTC-7 (box wall clock; 00:00-06:00 counts with the previous day)",
+  "windowRule": "calendar day 00:00:00-23:59:59 at fixed UTC-7 (box wall clock; 00:00-06:00 stays on the same date, labelled continued from the previous day)",
   "days": [
     {
       "date": "2026-11-05",
@@ -7,15 +7,15 @@
       "title": "Dev Journal \u2014 Nov 5, 2026",
       "file": "docs/journal/Nov-2026/11-05-2026.md",
       "window": {
-        "since": "2026-11-05 06:00:00 -0700",
-        "until": "2026-11-06 06:00:00 -0700"
+        "since": "2026-11-05 00:00:00 -0700",
+        "until": "2026-11-05 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 36,
-          "insertions": 5520,
-          "deletions": 3959
+          "commits": 32,
+          "insertions": 5432,
+          "deletions": 3871
         },
         {
           "path": "AIVA/shell",
@@ -31,14 +31,14 @@
         }
       ],
       "totals": {
-        "commits": 38,
-        "insertions": 5700,
-        "deletions": 3959
+        "commits": 34,
+        "insertions": 5612,
+        "deletions": 3871
       },
       "tags": [],
       "drafting": null,
       "sections": 7,
-      "words": 557
+      "words": 563
     },
     {
       "date": "2026-11-06",
@@ -46,15 +46,15 @@
       "title": "Dev Journal \u2014 Nov 6, 2026",
       "file": "docs/journal/Nov-2026/11-06-2026.md",
       "window": {
-        "since": "2026-11-06 06:00:00 -0700",
-        "until": "2026-11-07 06:00:00 -0700"
+        "since": "2026-11-06 00:00:00 -0700",
+        "until": "2026-11-06 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 19,
-          "insertions": 995,
-          "deletions": 492
+          "commits": 21,
+          "insertions": 975,
+          "deletions": 576
         },
         {
           "path": "console",
@@ -82,14 +82,14 @@
         }
       ],
       "totals": {
-        "commits": 60,
-        "insertions": 13718,
-        "deletions": 1159
+        "commits": 62,
+        "insertions": 13698,
+        "deletions": 1243
       },
       "tags": [],
       "drafting": null,
       "sections": 7,
-      "words": 424
+      "words": 417
     },
     {
       "date": "2026-11-07",
@@ -97,15 +97,15 @@
       "title": "Dev Journal \u2014 Nov 7, 2026",
       "file": "docs/journal/Nov-2026/11-07-2026.md",
       "window": {
-        "since": "2026-11-07 06:00:00 -0700",
-        "until": "2026-11-08 06:00:00 -0700"
+        "since": "2026-11-07 00:00:00 -0700",
+        "until": "2026-11-07 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 5,
-          "insertions": 511,
-          "deletions": 112
+          "commits": 7,
+          "insertions": 619,
+          "deletions": 116
         },
         {
           "path": "console",
@@ -127,14 +127,14 @@
         }
       ],
       "totals": {
-        "commits": 23,
-        "insertions": 2267,
-        "deletions": 428
+        "commits": 25,
+        "insertions": 2375,
+        "deletions": 432
       },
       "tags": [],
       "drafting": null,
-      "sections": 4,
-      "words": 151
+      "sections": 5,
+      "words": 173
     },
     {
       "date": "2026-11-08",
@@ -142,8 +142,8 @@
       "title": "Dev Journal \u2014 Nov 8, 2026",
       "file": "docs/journal/Nov-2026/11-08-2026.md",
       "window": {
-        "since": "2026-11-08 06:00:00 -0700",
-        "until": "2026-11-09 06:00:00 -0700"
+        "since": "2026-11-08 00:00:00 -0700",
+        "until": "2026-11-08 23:59:59 -0700"
       },
       "repos": [
         {
@@ -179,7 +179,7 @@
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 326
+      "words": 332
     },
     {
       "date": "2026-11-09",
@@ -187,8 +187,8 @@
       "title": "Dev Journal \u2014 Nov 9, 2026",
       "file": "docs/journal/Nov-2026/11-09-2026.md",
       "window": {
-        "since": "2026-11-09 06:00:00 -0700",
-        "until": "2026-11-10 06:00:00 -0700"
+        "since": "2026-11-09 00:00:00 -0700",
+        "until": "2026-11-09 23:59:59 -0700"
       },
       "repos": [
         {
@@ -224,7 +224,7 @@
       "tags": [],
       "drafting": null,
       "sections": 4,
-      "words": 189
+      "words": 195
     },
     {
       "date": "2026-11-10",
@@ -232,15 +232,15 @@
       "title": "Dev Journal \u2014 Nov 10, 2026",
       "file": "docs/journal/Nov-2026/11-10-2026.md",
       "window": {
-        "since": "2026-11-10 06:00:00 -0700",
-        "until": "2026-11-11 06:00:00 -0700"
+        "since": "2026-11-10 00:00:00 -0700",
+        "until": "2026-11-10 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 13,
-          "insertions": 1121,
-          "deletions": 44
+          "commits": 12,
+          "insertions": 1025,
+          "deletions": 22
         },
         {
           "path": "console",
@@ -274,14 +274,14 @@
         }
       ],
       "totals": {
-        "commits": 64,
-        "insertions": 3586,
-        "deletions": 210
+        "commits": 63,
+        "insertions": 3490,
+        "deletions": 188
       },
       "tags": [],
       "drafting": null,
       "sections": 7,
-      "words": 405
+      "words": 411
     },
     {
       "date": "2026-11-11",
@@ -289,15 +289,15 @@
       "title": "Dev Journal \u2014 Nov 11, 2026",
       "file": "docs/journal/Nov-2026/11-11-2026.md",
       "window": {
-        "since": "2026-11-11 06:00:00 -0700",
-        "until": "2026-11-12 06:00:00 -0700"
+        "since": "2026-11-11 00:00:00 -0700",
+        "until": "2026-11-11 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 16,
-          "insertions": 3964,
-          "deletions": 1147
+          "commits": 17,
+          "insertions": 4060,
+          "deletions": 1169
         },
         {
           "path": "console",
@@ -325,14 +325,14 @@
         }
       ],
       "totals": {
-        "commits": 82,
-        "insertions": 12230,
-        "deletions": 2089
+        "commits": 83,
+        "insertions": 12326,
+        "deletions": 2111
       },
       "tags": [],
       "drafting": null,
       "sections": 6,
-      "words": 299
+      "words": 305
     },
     {
       "date": "2026-11-12",
@@ -340,8 +340,8 @@
       "title": "Dev Journal \u2014 Nov 12, 2026",
       "file": "docs/journal/Nov-2026/11-12-2026.md",
       "window": {
-        "since": "2026-11-12 06:00:00 -0700",
-        "until": "2026-11-13 06:00:00 -0700"
+        "since": "2026-11-12 00:00:00 -0700",
+        "until": "2026-11-12 23:59:59 -0700"
       },
       "repos": [
         {
@@ -377,7 +377,7 @@
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 451
+      "words": 457
     },
     {
       "date": "2026-11-13",
@@ -385,15 +385,15 @@
       "title": "Dev Journal \u2014 Nov 13, 2026",
       "file": "docs/journal/Nov-2026/11-13-2026.md",
       "window": {
-        "since": "2026-11-13 06:00:00 -0700",
-        "until": "2026-11-14 06:00:00 -0700"
+        "since": "2026-11-13 00:00:00 -0700",
+        "until": "2026-11-13 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 4,
-          "insertions": 266,
-          "deletions": 56
+          "commits": 2,
+          "insertions": 260,
+          "deletions": 42
         },
         {
           "path": "console",
@@ -427,14 +427,14 @@
         }
       ],
       "totals": {
-        "commits": 12,
-        "insertions": 3133,
-        "deletions": 1598
+        "commits": 10,
+        "insertions": 3127,
+        "deletions": 1584
       },
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 290
+      "words": 296
     },
     {
       "date": "2026-11-14",
@@ -442,15 +442,15 @@
       "title": "Dev Journal \u2014 Nov 14, 2026",
       "file": "docs/journal/Nov-2026/11-14-2026.md",
       "window": {
-        "since": "2026-11-14 06:00:00 -0700",
-        "until": "2026-11-15 06:00:00 -0700"
+        "since": "2026-11-14 00:00:00 -0700",
+        "until": "2026-11-14 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 5,
-          "insertions": 476,
-          "deletions": 171
+          "commits": 6,
+          "insertions": 396,
+          "deletions": 183
         },
         {
           "path": "console",
@@ -484,14 +484,14 @@
         }
       ],
       "totals": {
-        "commits": 23,
-        "insertions": 2554,
-        "deletions": 543
+        "commits": 24,
+        "insertions": 2474,
+        "deletions": 555
       },
       "tags": [],
       "drafting": null,
       "sections": 4,
-      "words": 244
+      "words": 250
     },
     {
       "date": "2026-11-15",
@@ -499,10 +499,16 @@
       "title": "Dev Journal \u2014 Nov 15, 2026",
       "file": "docs/journal/Nov-2026/11-15-2026.md",
       "window": {
-        "since": "2026-11-15 06:00:00 -0700",
-        "until": "2026-11-16 06:00:00 -0700"
+        "since": "2026-11-15 00:00:00 -0700",
+        "until": "2026-11-15 23:59:59 -0700"
       },
       "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 86,
+          "deletions": 2
+        },
         {
           "path": "console",
           "commits": 1,
@@ -529,14 +535,14 @@
         }
       ],
       "totals": {
-        "commits": 13,
-        "insertions": 18138,
-        "deletions": 2007
+        "commits": 14,
+        "insertions": 18224,
+        "deletions": 2009
       },
       "tags": [],
       "drafting": null,
       "sections": 2,
-      "words": 204
+      "words": 210
     },
     {
       "date": "2026-11-16",
@@ -544,8 +550,8 @@
       "title": "Dev Journal \u2014 Nov 16, 2026",
       "file": "docs/journal/Nov-2026/11-16-2026.md",
       "window": {
-        "since": "2026-11-16 06:00:00 -0700",
-        "until": "2026-11-17 06:00:00 -0700"
+        "since": "2026-11-16 00:00:00 -0700",
+        "until": "2026-11-16 23:59:59 -0700"
       },
       "repos": [
         {
@@ -575,7 +581,7 @@
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 250
+      "words": 256
     },
     {
       "date": "2026-11-17",
@@ -583,15 +589,15 @@
       "title": "Dev Journal \u2014 Nov 17, 2026",
       "file": "docs/journal/Nov-2026/11-17-2026.md",
       "window": {
-        "since": "2026-11-17 06:00:00 -0700",
-        "until": "2026-11-18 06:00:00 -0700"
+        "since": "2026-11-17 00:00:00 -0700",
+        "until": "2026-11-17 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 24,
-          "insertions": 1022,
-          "deletions": 8425
+          "commits": 17,
+          "insertions": 895,
+          "deletions": 8374
         },
         {
           "path": "console",
@@ -643,14 +649,14 @@
         }
       ],
       "totals": {
-        "commits": 131,
-        "insertions": 21250,
-        "deletions": 11059
+        "commits": 124,
+        "insertions": 21123,
+        "deletions": 11008
       },
       "tags": [],
       "drafting": null,
       "sections": 8,
-      "words": 483
+      "words": 493
     },
     {
       "date": "2026-11-18",
@@ -658,15 +664,15 @@
       "title": "Dev Journal \u2014 Nov 18, 2026",
       "file": "docs/journal/Nov-2026/11-18-2026.md",
       "window": {
-        "since": "2026-11-18 06:00:00 -0700",
-        "until": "2026-11-19 06:00:00 -0700"
+        "since": "2026-11-18 00:00:00 -0700",
+        "until": "2026-11-18 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 14,
-          "insertions": 157,
-          "deletions": 38
+          "commits": 21,
+          "insertions": 284,
+          "deletions": 89
         },
         {
           "path": "console",
@@ -706,14 +712,14 @@
         }
       ],
       "totals": {
-        "commits": 52,
-        "insertions": 1984,
-        "deletions": 632
+        "commits": 59,
+        "insertions": 2111,
+        "deletions": 683
       },
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 193
+      "words": 199
     },
     {
       "date": "2026-11-19",
@@ -721,8 +727,8 @@
       "title": "Dev Journal \u2014 Nov 19, 2026",
       "file": "docs/journal/Nov-2026/11-19-2026.md",
       "window": {
-        "since": "2026-11-19 06:00:00 -0700",
-        "until": "2026-11-20 06:00:00 -0700"
+        "since": "2026-11-19 00:00:00 -0700",
+        "until": "2026-11-19 23:59:59 -0700"
       },
       "repos": [
         {
@@ -800,7 +806,7 @@
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 320
+      "words": 326
     },
     {
       "date": "2026-11-20",
@@ -808,8 +814,8 @@
       "title": "Dev Journal \u2014 Nov 20, 2026",
       "file": "docs/journal/Nov-2026/11-20-2026.md",
       "window": {
-        "since": "2026-11-20 06:00:00 -0700",
-        "until": "2026-11-21 06:00:00 -0700"
+        "since": "2026-11-20 00:00:00 -0700",
+        "until": "2026-11-20 23:59:59 -0700"
       },
       "repos": [
         {
@@ -845,7 +851,7 @@
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 214
+      "words": 220
     },
     {
       "date": "2026-11-21",
@@ -853,14 +859,14 @@
       "title": "Dev Journal \u2014 Nov 21, 2026",
       "file": "docs/journal/Nov-2026/11-21-2026.md",
       "window": {
-        "since": "2026-11-21 06:00:00 -0700",
-        "until": "2026-11-22 06:00:00 -0700"
+        "since": "2026-11-21 00:00:00 -0700",
+        "until": "2026-11-21 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 7,
-          "insertions": 276,
+          "commits": 6,
+          "insertions": 262,
           "deletions": 105
         },
         {
@@ -889,14 +895,14 @@
         }
       ],
       "totals": {
-        "commits": 48,
-        "insertions": 77540,
+        "commits": 47,
+        "insertions": 77526,
         "deletions": 214763
       },
       "tags": [],
       "drafting": null,
       "sections": 6,
-      "words": 233
+      "words": 239
     },
     {
       "date": "2026-11-22",
@@ -904,14 +910,14 @@
       "title": "Dev Journal \u2014 Nov 22, 2026",
       "file": "docs/journal/Nov-2026/11-22-2026.md",
       "window": {
-        "since": "2026-11-22 06:00:00 -0700",
-        "until": "2026-11-23 06:00:00 -0700"
+        "since": "2026-11-22 00:00:00 -0700",
+        "until": "2026-11-22 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 8,
-          "insertions": 144,
+          "commits": 9,
+          "insertions": 158,
           "deletions": 40
         },
         {
@@ -940,14 +946,14 @@
         }
       ],
       "totals": {
-        "commits": 89,
-        "insertions": 12743,
+        "commits": 90,
+        "insertions": 12757,
         "deletions": 1591
       },
       "tags": [],
       "drafting": null,
       "sections": 7,
-      "words": 457
+      "words": 463
     },
     {
       "date": "2026-11-23",
@@ -955,16 +961,10 @@
       "title": "Dev Journal \u2014 Nov 23, 2026",
       "file": "docs/journal/Nov-2026/11-23-2026.md",
       "window": {
-        "since": "2026-11-23 06:00:00 -0700",
-        "until": "2026-11-24 06:00:00 -0700"
+        "since": "2026-11-23 00:00:00 -0700",
+        "until": "2026-11-23 23:59:59 -0700"
       },
       "repos": [
-        {
-          "path": ".",
-          "commits": 1,
-          "insertions": 1,
-          "deletions": 0
-        },
         {
           "path": "diagnostic/scorecard",
           "commits": 6,
@@ -973,14 +973,14 @@
         }
       ],
       "totals": {
-        "commits": 7,
-        "insertions": 39,
+        "commits": 6,
+        "insertions": 38,
         "deletions": 4
       },
       "tags": [],
       "drafting": null,
       "sections": 2,
-      "words": 91
+      "words": 97
     },
     {
       "date": "2026-11-24",
@@ -988,8 +988,8 @@
       "title": "Dev Journal \u2014 Nov 24, 2026",
       "file": "docs/journal/Nov-2026/11-24-2026.md",
       "window": {
-        "since": "2026-11-24 06:00:00 -0700",
-        "until": "2026-11-25 06:00:00 -0700"
+        "since": "2026-11-24 00:00:00 -0700",
+        "until": "2026-11-24 23:59:59 -0700"
       },
       "repos": [
         {
@@ -1007,7 +1007,7 @@
       "tags": [],
       "drafting": null,
       "sections": 2,
-      "words": 88
+      "words": 80
     },
     {
       "date": "2026-11-25",
@@ -1015,15 +1015,15 @@
       "title": "Dev Journal \u2014 Nov 25, 2026",
       "file": "docs/journal/Nov-2026/11-25-2026.md",
       "window": {
-        "since": "2026-11-25 06:00:00 -0700",
-        "until": "2026-11-26 06:00:00 -0700"
+        "since": "2026-11-25 00:00:00 -0700",
+        "until": "2026-11-25 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 4,
-          "insertions": 31,
-          "deletions": 81
+          "commits": 3,
+          "insertions": 30,
+          "deletions": 80
         },
         {
           "path": "console",
@@ -1075,14 +1075,14 @@
         }
       ],
       "totals": {
-        "commits": 54,
-        "insertions": 15586,
-        "deletions": 362
+        "commits": 53,
+        "insertions": 15585,
+        "deletions": 361
       },
       "tags": [],
       "drafting": null,
       "sections": 4,
-      "words": 242
+      "words": 248
     },
     {
       "date": "2026-11-26",
@@ -1090,15 +1090,15 @@
       "title": "Dev Journal \u2014 Nov 26, 2026",
       "file": "docs/journal/Nov-2026/11-26-2026.md",
       "window": {
-        "since": "2026-11-26 06:00:00 -0700",
-        "until": "2026-11-27 06:00:00 -0700"
+        "since": "2026-11-26 00:00:00 -0700",
+        "until": "2026-11-26 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 10,
-          "insertions": 1106,
-          "deletions": 1052
+          "insertions": 1082,
+          "deletions": 1037
         },
         {
           "path": "console",
@@ -1181,13 +1181,13 @@
       ],
       "totals": {
         "commits": 78,
-        "insertions": 21003,
-        "deletions": 3183
+        "insertions": 20979,
+        "deletions": 3168
       },
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 317
+      "words": 323
     },
     {
       "date": "2026-11-27",
@@ -1195,15 +1195,15 @@
       "title": "Dev Journal \u2014 Nov 27, 2026",
       "file": "docs/journal/Nov-2026/11-27-2026.md",
       "window": {
-        "since": "2026-11-27 06:00:00 -0700",
-        "until": "2026-11-28 06:00:00 -0700"
+        "since": "2026-11-27 00:00:00 -0700",
+        "until": "2026-11-27 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 4,
-          "insertions": 58,
-          "deletions": 28
+          "insertions": 81,
+          "deletions": 40
         },
         {
           "path": "diagnostic/scorecard",
@@ -1214,13 +1214,13 @@
       ],
       "totals": {
         "commits": 22,
-        "insertions": 77017,
-        "deletions": 21600
+        "insertions": 77040,
+        "deletions": 21612
       },
       "tags": [],
       "drafting": null,
       "sections": 3,
-      "words": 187
+      "words": 193
     },
     {
       "date": "2026-11-28",
@@ -1228,15 +1228,15 @@
       "title": "Dev Journal \u2014 Nov 28, 2026",
       "file": "docs/journal/Nov-2026/11-28-2026.md",
       "window": {
-        "since": "2026-11-28 06:00:00 -0700",
-        "until": "2026-11-29 06:00:00 -0700"
+        "since": "2026-11-28 00:00:00 -0700",
+        "until": "2026-11-28 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 1,
-          "insertions": 148,
-          "deletions": 121
+          "insertions": 2,
+          "deletions": 4
         },
         {
           "path": "console",
@@ -1253,13 +1253,13 @@
       ],
       "totals": {
         "commits": 52,
-        "insertions": 96874,
-        "deletions": 37585
+        "insertions": 96728,
+        "deletions": 37468
       },
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 247
+      "words": 253
     },
     {
       "date": "2026-11-29",
@@ -1267,15 +1267,15 @@
       "title": "Dev Journal \u2014 Nov 29, 2026",
       "file": "docs/journal/Nov-2026/11-29-2026.md",
       "window": {
-        "since": "2026-11-29 06:00:00 -0700",
-        "until": "2026-11-30 06:00:00 -0700"
+        "since": "2026-11-29 00:00:00 -0700",
+        "until": "2026-11-29 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 3,
-          "insertions": 225,
-          "deletions": 15
+          "commits": 4,
+          "insertions": 373,
+          "deletions": 136
         },
         {
           "path": "console",
@@ -1321,14 +1321,14 @@
         }
       ],
       "totals": {
-        "commits": 57,
-        "insertions": 218895,
-        "deletions": 41712
+        "commits": 58,
+        "insertions": 219043,
+        "deletions": 41833
       },
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 340
+      "words": 346
     },
     {
       "date": "2026-11-30",
@@ -1336,15 +1336,15 @@
       "title": "Dev Journal \u2014 Nov 30, 2026",
       "file": "docs/journal/Nov-2026/11-30-2026.md",
       "window": {
-        "since": "2026-11-30 06:00:00 -0700",
-        "until": "2026-12-01 06:00:00 -0700"
+        "since": "2026-11-30 00:00:00 -0700",
+        "until": "2026-11-30 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 5,
-          "insertions": 148,
-          "deletions": 22
+          "commits": 4,
+          "insertions": 87,
+          "deletions": 21
         },
         {
           "path": "diagnostic/scorecard",
@@ -1354,14 +1354,14 @@
         }
       ],
       "totals": {
-        "commits": 15,
-        "insertions": 12281,
-        "deletions": 123
+        "commits": 14,
+        "insertions": 12220,
+        "deletions": 122
       },
       "tags": [],
       "drafting": null,
       "sections": 5,
-      "words": 227
+      "words": 233
     },
     {
       "date": "2026-12-01",
@@ -1369,15 +1369,15 @@
       "title": "Dev Journal \u2014 Dec 1, 2026",
       "file": "docs/journal/Dec-2026/12-01-2026.md",
       "window": {
-        "since": "2026-12-01 06:00:00 -0700",
-        "until": "2026-12-02 06:00:00 -0700"
+        "since": "2026-12-01 00:00:00 -0700",
+        "until": "2026-12-01 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 12,
-          "insertions": 1334,
-          "deletions": 526
+          "commits": 9,
+          "insertions": 1228,
+          "deletions": 336
         },
         {
           "path": "diagnostic/scorecard",
@@ -1387,14 +1387,14 @@
         }
       ],
       "totals": {
-        "commits": 31,
-        "insertions": 121334,
-        "deletions": 5396
+        "commits": 28,
+        "insertions": 121228,
+        "deletions": 5206
       },
       "tags": [],
       "drafting": null,
       "sections": 7,
-      "words": 392
+      "words": 398
     },
     {
       "date": "2026-12-02",
@@ -1402,15 +1402,15 @@
       "title": "Dev Journal \u2014 Dec 2, 2026",
       "file": "docs/journal/Dec-2026/12-02-2026.md",
       "window": {
-        "since": "2026-12-02 06:00:00 -0700",
-        "until": "2026-12-03 06:00:00 -0700"
+        "since": "2026-12-02 00:00:00 -0700",
+        "until": "2026-12-02 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 35,
-          "insertions": 961,
-          "deletions": 231
+          "commits": 36,
+          "insertions": 1060,
+          "deletions": 391
         },
         {
           "path": "AIVA/telepathy",
@@ -1426,14 +1426,14 @@
         }
       ],
       "totals": {
-        "commits": 65,
-        "insertions": 13827,
-        "deletions": 83401
+        "commits": 66,
+        "insertions": 13926,
+        "deletions": 83561
       },
       "tags": [],
       "drafting": null,
-      "sections": 8,
-      "words": 416
+      "sections": 7,
+      "words": 380
     },
     {
       "date": "2026-12-03",
@@ -1441,15 +1441,15 @@
       "title": "Dev Journal \u2014 Dec 3, 2026",
       "file": "docs/journal/Dec-2026/12-03-2026.md",
       "window": {
-        "since": "2026-12-03 06:00:00 -0700",
-        "until": "2026-12-04 06:00:00 -0700"
+        "since": "2026-12-03 00:00:00 -0700",
+        "until": "2026-12-03 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 3,
-          "insertions": 57,
-          "deletions": 59
+          "commits": 6,
+          "insertions": 125,
+          "deletions": 90
         },
         {
           "path": "diagnostic/scorecard",
@@ -1459,14 +1459,14 @@
         }
       ],
       "totals": {
-        "commits": 38,
-        "insertions": 32466,
-        "deletions": 750
+        "commits": 41,
+        "insertions": 32534,
+        "deletions": 781
       },
       "tags": [],
       "drafting": null,
       "sections": 8,
-      "words": 305
+      "words": 323
     },
     {
       "date": "2026-12-04",
@@ -1474,15 +1474,15 @@
       "title": "Dev Journal \u2014 Dec 4, 2026",
       "file": "docs/journal/Dec-2026/12-04-2026.md",
       "window": {
-        "since": "2026-12-04 06:00:00 -0700",
-        "until": "2026-12-05 06:00:00 -0700"
+        "since": "2026-12-04 00:00:00 -0700",
+        "until": "2026-12-04 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 5,
-          "insertions": 132,
-          "deletions": 52
+          "commits": 4,
+          "insertions": 68,
+          "deletions": 38
         },
         {
           "path": "diagnostic/scorecard",
@@ -1492,14 +1492,14 @@
         }
       ],
       "totals": {
-        "commits": 52,
-        "insertions": 38182,
-        "deletions": 10349
+        "commits": 51,
+        "insertions": 38118,
+        "deletions": 10335
       },
       "tags": [],
       "drafting": null,
       "sections": 7,
-      "words": 376
+      "words": 371
     },
     {
       "date": "2026-12-05",
@@ -1507,15 +1507,15 @@
       "title": "Dev Journal \u2014 Dec 5, 2026",
       "file": "docs/journal/Dec-2026/12-05-2026.md",
       "window": {
-        "since": "2026-12-05 06:00:00 -0700",
-        "until": "2026-12-06 06:00:00 -0700"
+        "since": "2026-12-05 00:00:00 -0700",
+        "until": "2026-12-05 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 3,
-          "insertions": 60,
-          "deletions": 65
+          "insertions": 116,
+          "deletions": 44
         },
         {
           "path": "diagnostic/scorecard",
@@ -1526,13 +1526,13 @@
       ],
       "totals": {
         "commits": 54,
-        "insertions": 131441,
-        "deletions": 70847
+        "insertions": 131497,
+        "deletions": 70826
       },
       "tags": [],
       "drafting": null,
       "sections": 6,
-      "words": 273
+      "words": 271
     },
     {
       "date": "2026-12-06",
@@ -1540,15 +1540,15 @@
       "title": "Dev Journal \u2014 Dec 6, 2026",
       "file": "docs/journal/Dec-2026/12-06-2026.md",
       "window": {
-        "since": "2026-12-06 06:00:00 -0700",
-        "until": "2026-12-07 06:00:00 -0700"
+        "since": "2026-12-06 00:00:00 -0700",
+        "until": "2026-12-06 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 10,
-          "insertions": 176,
-          "deletions": 201
+          "insertions": 180,
+          "deletions": 234
         },
         {
           "path": "diagnostic/scorecard",
@@ -1559,13 +1559,13 @@
       ],
       "totals": {
         "commits": 94,
-        "insertions": 363149,
-        "deletions": 274351
+        "insertions": 363153,
+        "deletions": 274384
       },
       "tags": [],
       "drafting": null,
       "sections": 7,
-      "words": 510
+      "words": 501
     },
     {
       "date": "2026-12-07",
@@ -1573,27 +1573,27 @@
       "title": "Dev Journal \u2014 Dec 7, 2026",
       "file": "docs/journal/Dec-2026/12-07-2026.md",
       "window": {
-        "since": "2026-12-07 06:00:00 -0700",
-        "until": "2026-12-08 06:00:00 -0700"
+        "since": "2026-12-07 00:00:00 -0700",
+        "until": "2026-12-07 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
           "commits": 4,
-          "insertions": 203,
-          "deletions": 31
+          "insertions": 202,
+          "deletions": 29
         },
         {
           "path": "diagnostic/scorecard",
-          "commits": 34,
-          "insertions": 950901,
-          "deletions": 18390
+          "commits": 30,
+          "insertions": 325598,
+          "deletions": 4774
         }
       ],
       "totals": {
-        "commits": 38,
-        "insertions": 951104,
-        "deletions": 18421
+        "commits": 34,
+        "insertions": 325800,
+        "deletions": 4803
       },
       "tags": [
         "docs",
@@ -1603,7 +1603,7 @@
       ],
       "drafting": null,
       "sections": 5,
-      "words": 219
+      "words": 268
     },
     {
       "date": "2026-12-08",
@@ -1611,21 +1611,21 @@
       "title": "Dev Journal \u2014 Dec 8, 2026",
       "file": "docs/journal/Dec-2026/12-08-2026.md",
       "window": {
-        "since": "2026-12-08 06:00:00 -0700",
-        "until": "2026-12-09 06:00:00 -0700"
+        "since": "2026-12-08 00:00:00 -0700",
+        "until": "2026-12-08 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 4,
-          "insertions": 49,
-          "deletions": 26
+          "commits": 3,
+          "insertions": 13,
+          "deletions": 13
         },
         {
           "path": "diagnostic/scorecard",
-          "commits": 26,
-          "insertions": 79301,
-          "deletions": 1738
+          "commits": 30,
+          "insertions": 136845,
+          "deletions": 10066
         },
         {
           "path": "rnd_lab",
@@ -1635,9 +1635,9 @@
         }
       ],
       "totals": {
-        "commits": 31,
-        "insertions": 80011,
-        "deletions": 1764
+        "commits": 34,
+        "insertions": 137519,
+        "deletions": 10079
       },
       "tags": [
         "eval",
@@ -1646,7 +1646,7 @@
       ],
       "drafting": null,
       "sections": 4,
-      "words": 194
+      "words": 208
     },
     {
       "date": "2026-12-09",
@@ -1654,27 +1654,27 @@
       "title": "Dev Journal \u2014 Dec 9, 2026",
       "file": "docs/journal/Dec-2026/12-09-2026.md",
       "window": {
-        "since": "2026-12-09 06:00:00 -0700",
-        "until": "2026-12-10 06:00:00 -0700"
+        "since": "2026-12-09 00:00:00 -0700",
+        "until": "2026-12-09 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 12,
-          "insertions": 139,
-          "deletions": 57
+          "commits": 13,
+          "insertions": 173,
+          "deletions": 68
         },
         {
           "path": "diagnostic/scorecard",
-          "commits": 96,
-          "insertions": 540891,
-          "deletions": 138103
+          "commits": 77,
+          "insertions": 392575,
+          "deletions": 40446
         }
       ],
       "totals": {
-        "commits": 108,
-        "insertions": 541030,
-        "deletions": 138160
+        "commits": 90,
+        "insertions": 392748,
+        "deletions": 40514
       },
       "tags": [
         "automation",
@@ -1684,7 +1684,7 @@
       ],
       "drafting": null,
       "sections": 5,
-      "words": 299
+      "words": 271
     },
     {
       "date": "2026-12-10",
@@ -1692,15 +1692,15 @@
       "title": "Dev Journal \u2014 Dec 10, 2026",
       "file": "docs/journal/Dec-2026/12-10-2026.md",
       "window": {
-        "since": "2026-12-10 06:00:00 -0700",
-        "until": "2026-12-11 06:00:00 -0700"
+        "since": "2026-12-10 00:00:00 -0700",
+        "until": "2026-12-10 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 9,
-          "insertions": 170,
-          "deletions": 43
+          "commits": 10,
+          "insertions": 177,
+          "deletions": 49
         },
         {
           "path": "capability/canvas",
@@ -1716,15 +1716,15 @@
         },
         {
           "path": "diagnostic/scorecard",
-          "commits": 41,
-          "insertions": 303015,
-          "deletions": 3352
+          "commits": 51,
+          "insertions": 421574,
+          "deletions": 100674
         }
       ],
       "totals": {
-        "commits": 84,
-        "insertions": 326592,
-        "deletions": 4040
+        "commits": 95,
+        "insertions": 445158,
+        "deletions": 101368
       },
       "tags": [
         "aiva",
@@ -1733,7 +1733,7 @@
       ],
       "drafting": null,
       "sections": 5,
-      "words": 262
+      "words": 282
     },
     {
       "date": "2026-12-11",
@@ -1741,27 +1741,27 @@
       "title": "Dev Journal \u2014 Dec 11, 2026",
       "file": "docs/journal/Dec-2026/12-11-2026.md",
       "window": {
-        "since": "2026-12-11 06:00:00 -0700",
-        "until": "2026-12-12 06:00:00 -0700"
+        "since": "2026-12-11 00:00:00 -0700",
+        "until": "2026-12-11 23:59:59 -0700"
       },
       "repos": [
         {
           "path": "diagnostic/scorecard",
-          "commits": 22,
-          "insertions": 88421,
-          "deletions": 4763
+          "commits": 28,
+          "insertions": 101636,
+          "deletions": 4996
         },
         {
           "path": "rnd_lab",
-          "commits": 13,
-          "insertions": 14229,
+          "commits": 9,
+          "insertions": 4872,
           "deletions": 355
         }
       ],
       "totals": {
-        "commits": 35,
-        "insertions": 102650,
-        "deletions": 5118
+        "commits": 37,
+        "insertions": 106508,
+        "deletions": 5351
       },
       "tags": [
         "eval",
@@ -1770,7 +1770,7 @@
       ],
       "drafting": null,
       "sections": 5,
-      "words": 233
+      "words": 240
     },
     {
       "date": "2026-12-12",
@@ -1778,33 +1778,33 @@
       "title": "Dev Journal \u2014 Dec 12, 2026",
       "file": "docs/journal/Dec-2026/12-12-2026.md",
       "window": {
-        "since": "2026-12-12 06:00:00 -0700",
-        "until": "2026-12-13 06:00:00 -0700"
+        "since": "2026-12-12 00:00:00 -0700",
+        "until": "2026-12-12 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 4,
-          "insertions": 1945,
+          "commits": 2,
+          "insertions": 1,
           "deletions": 0
         },
         {
           "path": "diagnostic/scorecard",
-          "commits": 21,
-          "insertions": 214441,
-          "deletions": 4540
+          "commits": 14,
+          "insertions": 124392,
+          "deletions": 1641
         },
         {
           "path": "rnd_lab",
-          "commits": 19,
-          "insertions": 26229,
+          "commits": 22,
+          "insertions": 33993,
           "deletions": 134
         }
       ],
       "totals": {
-        "commits": 44,
-        "insertions": 242615,
-        "deletions": 4674
+        "commits": 38,
+        "insertions": 158386,
+        "deletions": 1775
       },
       "tags": [
         "eval",
@@ -1812,8 +1812,8 @@
         "scorecard"
       ],
       "drafting": null,
-      "sections": 4,
-      "words": 222
+      "sections": 5,
+      "words": 249
     },
     {
       "date": "2026-12-13",
@@ -1821,21 +1821,65 @@
       "title": "Dev Journal \u2014 Dec 13, 2026",
       "file": "docs/journal/Dec-2026/12-13-2026.md",
       "window": {
-        "since": "2026-12-13 06:00:00 -0700",
-        "until": "2026-12-14 06:00:00 -0700"
+        "since": "2026-12-13 00:00:00 -0700",
+        "until": "2026-12-13 23:59:59 -0700"
       },
       "repos": [
         {
           "path": ".",
-          "commits": 5,
-          "insertions": 3058,
+          "commits": 7,
+          "insertions": 5002,
           "deletions": 1386
         },
         {
           "path": "console",
-          "commits": 3,
-          "insertions": 131,
-          "deletions": 19
+          "commits": 1,
+          "insertions": 42,
+          "deletions": 12
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 15,
+          "insertions": 114244,
+          "deletions": 3507
+        }
+      ],
+      "totals": {
+        "commits": 23,
+        "insertions": 119288,
+        "deletions": 4905
+      },
+      "tags": [
+        "automation",
+        "console",
+        "docs",
+        "scorecard"
+      ],
+      "drafting": null,
+      "sections": 4,
+      "words": 172
+    },
+    {
+      "date": "2026-12-14",
+      "label": "Dec 14, 2026",
+      "title": "Dev Journal \u2014 Dec 14, 2026",
+      "file": "docs/journal/Dec-2026/12-14-2026.md",
+      "window": {
+        "since": "2026-12-14 00:00:00 -0700",
+        "until": "2026-12-14 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 2,
+          "insertions": 94,
+          "deletions": 38
+        },
+        {
+          "path": "console",
+          "commits": 2,
+          "insertions": 89,
+          "deletions": 7
         },
         {
           "path": "capability/canvas",
@@ -1848,56 +1892,12 @@
           "commits": 1,
           "insertions": 104,
           "deletions": 11
-        },
-        {
-          "path": "diagnostic/scorecard",
-          "commits": 5,
-          "insertions": 7653,
-          "deletions": 506
         }
       ],
       "totals": {
-        "commits": 15,
-        "insertions": 10979,
-        "deletions": 1936
-      },
-      "tags": [
-        "automation",
-        "console",
-        "docs",
-        "scorecard"
-      ],
-      "drafting": null,
-      "sections": 4,
-      "words": 174
-    },
-    {
-      "date": "2026-12-14",
-      "label": "Dec 14, 2026",
-      "title": "Dev Journal \u2014 Dec 14, 2026",
-      "file": "docs/journal/Dec-2026/12-14-2026.md",
-      "window": {
-        "since": "2026-12-14 06:00:00 -0700",
-        "until": "2026-12-15 06:00:00 -0700"
-      },
-      "repos": [
-        {
-          "path": ".",
-          "commits": 3,
-          "insertions": 2686,
-          "deletions": 38
-        },
-        {
-          "path": "diagnostic/scorecard",
-          "commits": 1,
-          "insertions": 2,
-          "deletions": 0
-        }
-      ],
-      "totals": {
-        "commits": 4,
-        "insertions": 2688,
-        "deletions": 38
+        "commits": 6,
+        "insertions": 320,
+        "deletions": 70
       },
       "tags": [
         "aiva",
@@ -1906,7 +1906,7 @@
       ],
       "drafting": null,
       "sections": 3,
-      "words": 115
+      "words": 118
     }
   ]
 }
