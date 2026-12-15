@@ -1,0 +1,17 @@
+# RustingStrata preset for SenseNova-Loop-9B (sensenova_loop, AtomicChat AD-Q4_K_M).
+# RS implements the sensenova_loop text arch (looped layers + mHC), but
+# SenseNova-Loop is NOT in RS docs/VISION.md image models -- text only here.
+# Vision path is SenseNova's llama.cpp fork (24ea7bb7) + mmproj beside the
+# weights; stock llama.cpp has no sensenova_loop class yet (issue #31571).
+# GGUF carries an MTP head (blk.56); mtp=0 until RS sensenova MTP is
+# smoke-tested. Uncalibrated starting point -- calibrate before trusting.
+model = "/home/oppa-ai/AGi/models/sensenova-loop-9b/SenseNova-Loop-9B-AD-Q4_K_M.gguf"
+gpu = true
+device = "0"
+ctx = 16384
+mtp = 0
+spec_type = "none"
+kv = "q4"
+alias = "sensenova-loop-9b"
+addr = "127.0.0.1:8080"
+prefill_cpu = false

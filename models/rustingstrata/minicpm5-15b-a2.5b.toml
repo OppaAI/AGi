@@ -1,0 +1,19 @@
+# RustingStrata preset for MiniCPM5-15B-A2.5B (minicpm5_moe, AtomicChat
+# Uncensored AD-Q4_K_M: abliterated + imatrix/dynamic layout).
+# Only one of the Dec-14 small models RustingStrata runs (docs/MODELS.md):
+# CUDA only --gpu (no Vulkan/HIP), text-only, --mtp 0 mandatory.
+# Speculative decoding (MTP/ngram/DSpark draft) is NOT implemented for
+# MiniCPM5 in RustingStrata; the DSpark draft file alongside the weights
+# is for llama.cpp only. Uncalibrated starting point (RS doc example:
+# serve --gpu --backend cuda --ctx 8192 --mtp 0) -- calibrate before
+# trusting; do not carry numbers over from other architectures.
+model = "/home/oppa-ai/AGi/models/minicpm5-15b-a2.5b/MiniCPM5-15B-A2.5B-Uncensored-AD-Q4_K_M.gguf"
+gpu = true
+device = "0"
+ctx = 8192
+mtp = 0
+spec_type = "none"
+kv = "q4"
+alias = "minicpm5-15b-a2.5b"
+addr = "127.0.0.1:8080"
+prefill_cpu = false

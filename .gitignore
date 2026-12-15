@@ -68,6 +68,11 @@ models/smollm2-135m
 models/swift-1.5-qwen3.8-27b
 models/voyage-4-nano
 models/qwen4-35b-gsq-iq3xxs
+models/nanbeige4.3-3b
+models/minicpm5-15b-a2.5b
+models/twil-8b
+models/zaya1.5-8b-diffusion
+models/sensenova-loop-9b
 models/agents-a1-mtp-apex-i-quality
 models/caveling-gsq-iq3s
 models/cyber-tiel-coder-35b-a3b-mtp
