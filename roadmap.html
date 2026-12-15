@@ -309,8 +309,8 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
     }
 
     .card {
@@ -318,7 +318,7 @@
       border-left: 4px solid var(--border);
       background: var(--panel);
       border-radius: 11px;
-      padding: 17px 18px 15px;
+      padding: 11px 12px 9px;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
     }
     .card[data-status="done"] { border-left-color: var(--green); }
@@ -368,7 +368,7 @@
     .status.done { color: #d2a8ff; border-color: #4a3566; background: #211733; }
 
     .card h2 {
-      margin: 0 0 8px;
+      margin: 0 0 4px;
       font-size: 1.12rem;
       line-height: 1.35;
     }
