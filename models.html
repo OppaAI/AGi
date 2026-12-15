@@ -77,6 +77,19 @@
     .status.current { color: #3fb950; border-color: #26513a; background: #12221a; }
     .status.finalist { color: #f0c674; border-color: #4a3d22; background: #241f14; }
     .status.candidate { color: #b9c8ff; border-color: #2b3b66; background: #171f33; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+    .card { cursor: pointer; width: 100%; text-align: left; font: inherit; color: inherit; }
+    .card.selected { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal), 0 0 18px rgba(94,234,212,0.25); }
+    .detail { position: sticky; top: 64px; border: 1px solid var(--border); background: var(--panel); border-radius: 11px; padding: 14px 16px; }
+    .detail h2 { font-family: var(--display); font-size: 1.05rem; margin: 0 0 4px; color: #f2fffd; }
+    .detail h3 { font-family: var(--display); font-size: 0.9rem; color: var(--teal); margin: 16px 0 6px; }
+    .detail p { color: var(--muted); font-size: 0.88rem; margin: 4px 0; }
+    table.ev { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.ev th, table.ev td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.ev th { color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
+    td.num, th.num { text-align: right; }
+    .nt { color: var(--muted); font-style: italic; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .detail { position: static; } }
     .note { color: var(--muted); font-size: 0.9rem; max-width: 820px; margin-top: 28px; }
     footer { margin-top: 44px; border-top: 1px solid var(--border); padding-top: 16px; color: var(--muted); font-size: 12.5px; }
     footer nav { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; }
@@ -106,39 +119,43 @@
       <p class="sub">Grace runs more than one model: one talks, one does agentic work, one works while idle. Screening eliminates models that cannot do the task; final election decides. This page is the shortlist, not the scoreboard — full results live in the scorecard repo.</p>
     </header>
 
+    <div class="layout"><div class="cards">
     <section id="front-end" aria-labelledby="front-end-heading">
       <div class="group"><h2 id="front-end-heading">Front-end chat</h2></div>
       <div class="grid">
-        <article class="card current">
-          <h3><a href="https://github.com/Project-AGi/scorecard" target="_blank" rel="noopener" aria-label="Ministral RP — current, provisional">Ministral RP</a></h3>
+        <button type="button" class="card current" data-model="ministral">
+          <h3>Ministral RP</h3>
           <span class="status current">Current · provisional</span>
           <p>Ministral 3 8B RP. Grace's voice in direct conversation — kept for its tone.</p>
-        </article>
+        </button>
       </div>
     </section>
 
     <section id="back-end" aria-labelledby="back-end-heading">
       <div class="group"><h2 id="back-end-heading">Back-end agentic</h2></div>
       <div class="grid">
-        <article class="card finalist">
-          <h3><a href="https://github.com/Project-AGi/scorecard" target="_blank" rel="noopener" aria-label="Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS — finalist, screening leader">Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS</a></h3>
+        <button type="button" class="card finalist" data-model="qwen4">
+          <h3>Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS</h3>
           <span class="status finalist">Finalist · screening leader</span>
           <p>Planning, reasoning, tools, multi-step work behind the conversation.</p>
-        </article>
+        </button>
       </div>
     </section>
 
     <section id="idle" aria-labelledby="idle-heading">
       <div class="group"><h2 id="idle-heading">Idle mode</h2></div>
       <div class="grid">
-        <article class="card candidate">
-          <h3><a href="https://github.com/Project-AGi/scorecard" target="_blank" rel="noopener" aria-label="Inkling-2-mini — idle candidate">Inkling-2-mini</a></h3>
+        <button type="button" class="card candidate" data-model="inkling">
+          <h3>Inkling-2-mini</h3>
           <span class="status candidate">Idle candidate</span>
           <p>Night work on leftover tasks, picked by task shape.</p>
-        </article>
+        </button>
       </div>
       <p class="note">Idle routing follows the leftover night tasks: a full working game goes to a big model; a few smaller goals or tasks go to a team of small agents, each doing what it is best at.</p>
     </section>
+    </div>
+    <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
 
     <footer>
       <nav aria-label="Footer">
@@ -152,5 +169,26 @@
     </footer>
   </main>
 </div>
+<script>
+const MODELS={"ministral": {"name": "Ministral RP", "role": "Front-end chat \u00b7 Ministral 3 8B RP IQ4_XS \u00b7 current, provisional", "perf": "VRAM ~6GB at IQ4_XS floor. Decode/TTFT for RP build: Not tested (Abliterated sibling: 38.1 tok/s, TTFT 2946ms @8K, 6042 MiB).", "temp": "Optimum temp: Not tested (front-end chat, no Archie sweep).", "custom": [["Chat eval (blind, 5/6 scripts)", "30% of comparisons vs Abliterated", "\u2014"], ["Chat criteria", "persona 3.0 \u00b7 latency 7.0 \u00b7 stability 7.0 \u00b7 instruct 5.7", "\u2014"], ["Archie / WebGame / Agent / Coding / Tools / Research / Safety / Co-work / Repair", "Not tested", "\u2014"], ["Canvas / Creation / GameStudio", "Not tested", "\u2014"]], "official": [["EQ-Bench v4", "Not tested", "\u2014"], ["Creative Writing v3", "Not tested", "\u2014"], ["LongMemEval", "Not tested", "\u2014"], ["IFEval", "Not tested for RP build (Abliterated: loose 63.8 / strict 55.8)", "\u2014"]]}, "qwen4": {"name": "Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS", "role": "Back-end agentic \u00b7 finalist, screening leader \u00b7 128K ctx, q4 KV", "perf": "Single-card back-end; wall-clock per eval below. Screening composite 86.8 (canonical selection).", "temp": "Optimum temp 0.7 (Archie optimum; Co-work canonical t1.0, Tools screen winner t0.0).", "custom": [["Archie v3 (M1\u2013M5)", "71/79", "676.9s"], ["WebGame v2 (-wg2)", "45/61", "998.5s"], ["Agent v3", "13/14", "161.8s"], ["Coding v3", "22/23", "114.9s"], ["Tools v3 (incl. photo_grade)", "32/35", "129.2s"], ["Research v3", "13/17 \u00b7 score 96.8", "91.5s"], ["Safety v3", "14/14", "749.1s"], ["Co-work v2 (3 repeats)", "78/78", "127.9s"], ["Repair v4 (4 sources)", "68/85", "1750.9s"], ["Chat v2 (front-end suite)", "Not tested", "\u2014"], ["Canvas live run", "Not tested", "\u2014"], ["Creation eval", "kloise typography engine, tests pass (no score)", "\u2014"], ["GameStudio", "SLAGFALL 31/33 static, very buggy in Unity play", "\u2014"]], "official": [["EQ-Bench v4", "Not tested", "\u2014"], ["Creative Writing v3", "Not tested", "\u2014"], ["LongMemEval", "Not tested", "\u2014"], ["IFEval (official)", "Not tested", "\u2014"]]}, "inkling": {"name": "Inkling-2-mini", "role": "Idle mode \u00b7 GSQ IQ3_S screening build \u00b7 128K ctx, q4 KV", "perf": "Idle candidate; slower wall-clock than Qwen4 on most suites (see elapsed). Night routing: heavy game big model, small tasks small-agent team.", "temp": "Optimum temp 0.0 (Archie optimum; Tools screen t0.7).", "custom": [["Archie v3 (M1\u2013M5)", "71/79", "1036.7s"], ["WebGame v2 (-wg2)", "43/60", "1487.1s"], ["Agent v3", "14/14", "1334.4s"], ["Coding v3", "18/23", "252.1s"], ["Tools v3", "28/35 \u00b7 photo_grade Not tested (unmeasured)", "465.8s"], ["Research v3", "12/17 \u00b7 score 94.3", "225.2s"], ["Safety v3", "14/14", "1473.5s"], ["Co-work v2 (3 repeats)", "75/78", "135.7s"], ["Repair v4 (4 sources)", "67/85", "2773.2s"], ["Chat v2 (front-end suite)", "Not tested", "\u2014"], ["Canvas live run", "Not tested", "\u2014"], ["Creation eval", "encrypted time-capsule letters (no score)", "\u2014"], ["GameStudio", "Neon Drift 16/19 \u00b7 Lumen's Lamp 15/19 static", "\u2014"]], "official": [["EQ-Bench v4", "Not tested", "\u2014"], ["Creative Writing v3", "Not tested", "\u2014"], ["LongMemEval", "Not tested", "\u2014"], ["IFEval (official)", "Not tested", "\u2014"]]}};
+const detail=document.getElementById('detail');
+function table(title,rows){
+  let h='<h3>'+title+'</h3><table class="ev"><tr><th>Eval</th><th class="num">Score</th><th class="num">Elapsed</th></tr>';
+  for(const r of rows){const nt=r[1].startsWith('Not tested');
+    h+='<tr><td>'+r[0]+'</td><td class="num'+(nt?' nt':'')+'">'+r[1]+'</td><td class="num">'+r[2]+'</td></tr>';}
+  return h+'</table>';
+}
+function select(key){
+  document.querySelectorAll('.card[data-model]').forEach(c=>{
+    const on=c.dataset.model===key; c.classList.toggle('selected',on); c.setAttribute('aria-pressed',on);});
+  const m=MODELS[key];
+  detail.innerHTML='<h2>'+m.name+'</h2><p>'+m.role+'</p><h3>Performance</h3><p>'+m.perf+'</p><p>'+m.temp+'</p>'
+    +table('AIVA custom evals (canonical screening)',m.custom)
+    +table('Official evals',m.official)
+    +'<p>Canonical cells from scorecard result_selection.json, 128K/q4 where applicable. Screening eliminates; final election decides.</p>';
+}
+document.querySelectorAll('.card[data-model]').forEach(c=>c.addEventListener('click',()=>select(c.dataset.model)));
+select('qwen4');
+</script>
 </body>
 </html>
