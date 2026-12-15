@@ -22,8 +22,8 @@
       --teal: #5eead4;
       --cyan: #67e8f9;
       --amber: #f0c674;
-      --green: #86efac;
-      --rose: #fca5a5;
+      --green: #3fb950;
+      --rose: #f85149;
       --mono: "Courier Prime", "Share Tech Mono", "Courier New", monospace;
       --display: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
     }
@@ -158,15 +158,19 @@
     .summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin: 0 0 14px;
+      gap: 8px;
+      margin: 0 0 10px;
     }
     .stat {
       border: 1px solid var(--border);
       background: var(--panel);
-      padding: 12px 14px;
+      padding: 7px 10px;
       border-radius: 9px;
     }
+    .stat .value.add, .add { color: var(--green); }
+    .stat .value.del, .del { color: var(--rose); }
+    .entry-meta { margin-top: 18px; }
+    .entry-meta h3 { color: var(--teal); font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.04em; margin: 0 0 10px; }
     .stat .label {
       display: block;
       color: var(--muted);
@@ -175,7 +179,7 @@
       text-transform: uppercase;
       margin-bottom: 4px;
     }
-    .stat .value { font-family: var(--display); font-size: 1.15rem; color: #f2fffd; }
+    .stat .value { font-family: var(--display); font-size: 1rem; color: #f2fffd; }
 
     .day-nav {
       display: flex;
@@ -344,6 +348,11 @@
       <div class="featured-label" id="featured-label">Latest post</div>
       <h2 id="day-title">Loading…</h2>
       <div id="day-tags" class="chips"></div>
+      <article class="journal-body panel" id="journal-body">
+        <p class="empty">Loading…</p>
+      </article>
+      <div class="entry-meta">
+        <h3>Entry info</h3>
       <section class="summary" id="summary" aria-label="Day stats"></section>
       <div class="table-wrap" style="margin-bottom:14px">
         <table class="jt info-table" id="info-table" aria-label="Entry information">
@@ -366,9 +375,7 @@
         </table>
       </div>
       <p id="window-line"></p>
-      <article class="journal-body panel" id="journal-body">
-        <p class="empty">Loading…</p>
-      </article>
+      </div>
       <div class="day-nav bottom">
         <button class="btn" id="prev-day-bottom" type="button">← Prev day</button>
         <span class="spacer"></span>
@@ -573,15 +580,15 @@
     const summary = document.getElementById('summary')
     summary.replaceChildren()
     const stats = [
-      ['Commits', fmtNum(entry.totals.commits)],
-      ['Added', '+' + fmtNum(entry.totals.insertions)],
-      ['Removed', '−' + fmtNum(entry.totals.deletions)],
-      ['Repos', String(entry.repos.length)],
-      ['Sections', String(entry.sections)],
+      ['Commits', fmtNum(entry.totals.commits), ''],
+      ['Added', '+' + fmtNum(entry.totals.insertions), 'add'],
+      ['Removed', '−' + fmtNum(entry.totals.deletions), 'del'],
+      ['Repos', String(entry.repos.length), ''],
+      ['Sections', String(entry.sections), ''],
     ]
-    for (const [label, value] of stats) {
+    for (const [label, value, cls] of stats) {
       const stat = el('div', 'stat')
-      stat.append(el('span', 'label', label), el('span', 'value', value))
+      stat.append(el('span', 'label', label), el('span', 'value' + (cls ? ' ' + cls : ''), value))
       summary.append(stat)
     }
 
@@ -601,7 +608,14 @@
     ]
     for (const [k, v] of infoRows) {
       const row = el('tr')
-      row.append(el('td', null, k), el('td', null, v))
+      const cell = el('td')
+      if (k === 'Code change') {
+        cell.append(el('span', 'add', '+' + fmtNum(entry.totals.insertions)), ' / ',
+                    el('span', 'del', '−' + fmtNum(entry.totals.deletions)))
+      } else {
+        cell.textContent = v
+      }
+      row.append(el('td', null, k), cell)
       infoBody.append(row)
     }
 
@@ -678,9 +692,11 @@
       const li = el('li')
       const link = el('a', null, day.title.replace(/^Coding Journal — /, ''))
       link.href = '#' + day.date
-      li.append(link, el('span', 'when',
-        day.label + ' · ' + fmtNum(day.totals.commits) + ' commits · +' +
-        fmtNum(day.totals.insertions) + '/−' + fmtNum(day.totals.deletions)))
+      const when = el('span', 'when')
+      when.append(day.label + ' · ' + fmtNum(day.totals.commits) + ' commits · ',
+                  el('span', 'add', '+' + fmtNum(day.totals.insertions)), '/',
+                  el('span', 'del', '−' + fmtNum(day.totals.deletions)))
+      li.append(link, when)
       recent.append(li)
     }
     const months = new Map()
