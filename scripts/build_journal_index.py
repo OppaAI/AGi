@@ -141,9 +141,6 @@ def build_entry(root: Path, iso_date: str, md: Path, prior: dict | None = None) 
                     "insertions": stats[1],
                     "deletions": stats[2],
                 })
-    if not repos and prior_repos:
-        repos = list(prior_repos.values())
-
     title_match = TITLE_RE.search(text)
     draft_match = DRAFTING_RE.search(text)
     tags = sorted({tag.lower() for tag in TAG_RE.findall(FENCE_RE.sub("", text))})
