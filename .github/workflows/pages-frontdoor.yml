@@ -67,8 +67,9 @@ jobs:
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "::notice::ROADMAP_PAT secret not set; deploying committed roadmap-data.json snapshot."
-          else
-            python3 scripts/update-roadmap.py --write
+          elif ! python3 scripts/update-roadmap.py --write; then
+            echo "::warning::Roadmap sync failed; deploying committed roadmap-data.json snapshot."
+            git checkout -- roadmap-data.json 2>/dev/null || true
           fi
 
       - name: Stage the front door

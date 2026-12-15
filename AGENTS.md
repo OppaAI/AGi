@@ -82,7 +82,7 @@ After a `colcon build` you can instead `source AIVA/shell/install/setup.bash`.
 - `AIVA/spec.yaml` owns core routes; `AIVA/.env` holds non-secret overrides
   (sourced as Bash, trusted only). Never commit `.env`; weights are gitignored.
 - Daily journals live in `docs/journal/<Mon-YYYY>/<MM-DD-YYYY>.md` with a
-  "Source commits" block for the calendar-day Pacific window (00:00-06:00
+  "Source commits" block for the calendar-day fixed UTC-7 window (00:00-06:00
   stays on its date, labelled continued from the previous day); archived AuRoRA
   milestone docs are in `docs/journal/Archive-AuRoRA-P1M1/`.
 - Update `docs/ARCHITECTURE.md` when a component boundary, process, topic, or
