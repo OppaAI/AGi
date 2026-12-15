@@ -516,6 +516,14 @@ def main() -> int:
         else:
             old = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
+        # Migrate pre-parentRepo snapshots instead of refusing to sync.
+        for item in old.get("items", []):
+            if isinstance(item, dict):
+                item.setdefault("parentRepo", None)
+                for sub in item.get("subIssues", []):
+                    if isinstance(sub, dict):
+                        sub.setdefault("repo", item.get("repo") or "")
+
         validate_schema(new, "new data")
         validate_schema(old, "existing roadmap-data.json")
 
