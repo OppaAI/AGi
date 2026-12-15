@@ -66,18 +66,28 @@ def git_window_stats(root: Path, repo: str, since: str, until: str):
     path = root if repo == "." else root / repo
     if not (path / ".git").exists():
         return None
+    # No --since/--until: git prunes traversal by commit date, so an
+    # older-dated ancestor can hide an in-window commit behind it.
+    # Walk full history and filter by committer date here instead.
     cmd = [
         "git", "-C", str(path), "log",
-        f"--since={since}", f"--until={until}",
-        "--numstat", "--no-color", "--pretty=format:%x1e%H",
+        "--numstat", "--no-color", "--pretty=format:%x1e%H %cI",
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         return None
+    since_dt = datetime.strptime(since, "%Y-%m-%d %H:%M:%S %z")
+    until_dt = datetime.strptime(until, "%Y-%m-%d %H:%M:%S %z")
     commits = insertions = deletions = 0
     for record in proc.stdout.split("\x1e"):
         lines = record.splitlines()
         if not lines or not lines[0].strip():
+            continue
+        parts = lines[0].split()
+        if len(parts) < 2:
+            continue
+        when = datetime.fromisoformat(parts[1])
+        if not (since_dt <= when <= until_dt):
             continue
         commits += 1
         for line in lines[1:]:
