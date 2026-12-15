@@ -7,6 +7,15 @@ Add --push to push the current branch after a commit.
 Use --write to only write the JSON (CI deploy artifact, no commit).
 
 The script uses the existing gh auth. It never prints or embeds a token.
+
+Parent-link convention: goals live in OppaAI/AGi; sub-goals live where the
+work lives (any org repo). Native GitHub sub-issues cannot cross owners, so
+a sub-goal issue declares its goal with a body line:
+
+    Parent: OppaAI/AGi#60
+
+The sync resolves that to parentNumber/parentTitle and lists the sub-goal
+under the goal's subIssues, same as a native sub-issue.
 """
 
 from __future__ import annotations
@@ -30,6 +39,7 @@ PROJECT_NUMBER = 1
 COMMIT_MESSAGE = f"docs: sync roadmap data from Project #{PROJECT_NUMBER}"
 
 TOKEN_RE = re.compile(r"(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)")
+PARENT_RE = re.compile(r"^Parent:\s*([\w.-]+/[\w.-]+)#(\d+)\s*$", re.MULTILINE)
 
 
 class SyncError(Exception):
@@ -102,7 +112,7 @@ query($owner:String!, $number:Int!, $endCursor:String) {
               repository { nameWithOwner }
               parent { id number title }
               subIssues(first:100) {
-                nodes { id number title url }
+                nodes { id number title url repository { nameWithOwner } }
                 pageInfo { hasNextPage endCursor }
               }
             }
@@ -145,7 +155,7 @@ query($issueId:ID!, $endCursor:String) {
   node(id:$issueId) {
     ... on Issue {
       subIssues(first:100, after:$endCursor) {
-        nodes { id number title url }
+        nodes { id number title url repository { nameWithOwner } }
         pageInfo { hasNextPage endCursor }
       }
     }
@@ -226,6 +236,14 @@ def field_values(item: dict[str, Any]) -> dict[str, str]:
 
 
 def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    # Board lookup for Parent: link resolution, keyed "owner/repo#number".
+    board: dict[str, dict[str, Any]] = {}
+    for project_item in project_items:
+        content = project_item.get("content") or {}
+        repo = ((content.get("repository") or {}).get("nameWithOwner") or "")
+        if repo and content.get("number"):
+            board[f"{repo.lower()}#{content['number']}"] = content
+
     items: list[dict[str, Any]] = []
     for index, project_item in enumerate(project_items, start=1):
         content = project_item.get("content") or {}
@@ -255,6 +273,18 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         repo = repository.get("nameWithOwner") if isinstance(repository, dict) else ""
         fields = field_values(project_item)
 
+        parent_number = None
+        parent_title = None
+        parent_repo = None
+        parent_match = PARENT_RE.search(content.get("body") or "")
+        if parent_match:
+            parent_key = f"{parent_match.group(1).lower()}#{parent_match.group(2)}"
+            if parent_key != f"{repo.lower()}#{content.get('number')}":
+                parent_number = int(parent_match.group(2))
+                parent_repo = parent_match.group(1)
+                parent_content = board.get(parent_key) or {}
+                parent_title = parent_content.get("title")
+
         items.append(
             {
                 "type": project_item.get("type") or "ISSUE",
@@ -265,19 +295,33 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "status": fields.get("status", ""),
                 "start": fields.get("start", ""),
                 "target": fields.get("target", ""),
-                "parentNumber": None,
-                "parentTitle": None,
+                "parentNumber": parent_number,
+                "parentTitle": parent_title,
+                "parentRepo": parent_repo,
                 "body": content.get("body") or "",
                 "subIssues": [
                     {
                         "number": sub.get("number"),
                         "title": sub.get("title"),
                         "url": sub.get("url"),
+                        "repo": (sub.get("repository") or {}).get("nameWithOwner") or repo,
                     }
                     for sub in sub_nodes
                 ],
             }
         )
+    by_key = {f"{item['repo'].lower()}#{item['number']}": item for item in items}
+    for item in items:
+        match = PARENT_RE.search(item.get("body") or "")
+        if not match:
+            continue
+        goal = by_key.get(f"{match.group(1).lower()}#{match.group(2)}")
+        if goal is None or goal is item:
+            continue
+        if not any(sub.get("number") == item["number"] and sub.get("url") == item["url"]
+                   for sub in goal["subIssues"]):
+            goal["subIssues"].append(
+                {"number": item["number"], "title": item["title"], "url": item["url"], "repo": item["repo"]})
     return items
 
 
@@ -306,10 +350,11 @@ ITEM_KEYS = {
     "target",
     "parentNumber",
     "parentTitle",
+    "parentRepo",
     "body",
     "subIssues",
 }
-SUBISSUE_KEYS = {"number", "title", "url"}
+SUBISSUE_KEYS = {"number", "title", "url", "repo"}
 
 
 def validate_schema(data: dict[str, Any], label: str) -> None:
