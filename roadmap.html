@@ -188,6 +188,9 @@
       font-size: 1.2rem;
       color: #f2fffd;
     }
+    .stat[data-status="done"] .value { color: #a371f7; }
+    .stat[data-status="in-progress"] .value { color: #58a6ff; }
+    .stat[data-status="todo"] .value { color: #8c959f; }
 
     .progress-wrap {
       grid-column: 1 / -1;
@@ -327,8 +330,8 @@
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
     }
     .card[data-status="done"] { border-left-color: #a371f7; }
-    .card[data-status="in-progress"] { border-left-color: var(--amber); }
-    .card[data-status="todo"] { border-left-color: var(--green); }
+    .card[data-status="in-progress"] { border-left-color: #58a6ff; }
+    .card[data-status="todo"] { border-left-color: #8c959f; }
     .card[hidden] { display: none; }
     .card.is-done h2 a { color: #9fb8b2; }
 
@@ -368,9 +371,9 @@
       white-space: nowrap;
     }
 
-    .status.in-progress { color: #f0c674; border-color: #4a3d22; background: #241f14; }
-    .status.todo { color: #3fb950; border-color: #26513a; background: #12221a; }
-    .status.done { color: #d2a8ff; border-color: #4a3566; background: #211733; }
+    .status.in-progress { color: #58a6ff; border-color: #1f6feb; background: #0d2233; }
+    .status.todo { color: #8c959f; border-color: #4b4b4b; background: #1e1e1e; }
+    .status.done { color: #a371f7; border-color: #8957e5; background: #211733; }
 
     .card h2 {
       margin: 0 0 4px;
@@ -494,6 +497,107 @@
 
     footer p { margin: 6px 0; }
 
+    .roadmap-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .side-rail {
+      position: sticky;
+      top: 76px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 11px;
+      padding: 14px;
+      font-size: 12.5px;
+    }
+    .side-rail-title {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .side-rail .btn { width: 100%; text-align: center; margin-bottom: 8px; }
+    .side-rail .side-note {
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+      margin: 8px 0 10px;
+    }
+    .side-rail .side-link {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .side-rail .side-link:hover { color: var(--cyan); }
+    .side-content { min-width: 0; }
+
+    .phase-table-section {
+      margin: 18px 0 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .phase-table-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .phase-table-head h2 {
+      font-family: var(--display);
+      font-size: 1rem;
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+    .phase-table-head span {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .phase-table-wrap { overflow: auto; max-height: 620px; }
+    #phase-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    #phase-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #0b1417;
+      color: var(--muted);
+      text-align: left;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    #phase-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(23, 58, 56, 0.72);
+      vertical-align: top;
+    }
+    #phase-table tbody tr:last-child td { border-bottom: 0; }
+    #phase-table tbody tr:hover { background: rgba(94, 234, 212, 0.045); }
+    #phase-table td.title-cell { min-width: 260px; }
+    #phase-table .status { margin: 0; }
+    #phase-table .type { margin: 0; }
+    #phase-table .phase-cell { color: #d9f4ee; white-space: nowrap; }
+    #phase-table .dates { color: var(--muted); white-space: nowrap; }
+    #phase-table[hidden], .phase-table-section[hidden] { display: none; }
+
+    @media (max-width: 1100px) {
+      .roadmap-layout { display: block; }
+      .side-rail { display: none; }
+    }
+
     @media (max-width: 640px) {
       main { padding: 0 16px 56px; }
       header { padding: 38px 0 24px; }
@@ -538,6 +642,15 @@
       </div>
     </div>
 
+    <div class="roadmap-layout">
+      <aside class="side-rail" aria-label="Roadmap sidebar">
+        <div class="side-rail-title">Roadmap</div>
+        <a class="btn primary" href="journal.html">Journal</a>
+        <p class="side-note">Dev journal from docs/journal, rendered the same way as journal.html.</p>
+        <a class="side-link" href="https://github.com/orgs/Project-AGi/projects/1/views/1" target="_blank" rel="noopener">Open live board</a>
+      </aside>
+      <div class="side-content">
+
     <header>
       <div class="eyebrow">// AGi / ROADMAP / PUBLIC READOUT</div>
       <h1>Project AGi</h1>
@@ -566,6 +679,21 @@
     </div>
     <p class="result-count" id="result-count" aria-live="polite"></p>
 
+    <section id="phase-table-section" class="phase-table-section" aria-label="Roadmap table with phase">
+      <div class="phase-table-head">
+        <h2>Roadmap table</h2>
+        <span>Phase column</span>
+      </div>
+      <div class="phase-table-wrap">
+        <table id="phase-table">
+          <thead>
+            <tr><th>Type</th><th>Title</th><th>Status</th><th>Phase</th><th>Dates</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="content">
       <p class="empty" role="status">Loading roadmap snapshot…</p>
     </section>
@@ -574,6 +702,8 @@
       <p id="snapshot-note">GitHub is the only source of truth. This is a static snapshot; use the live board for the latest changes.</p>
       <p>OppaAI / AGi — built for the autonomous robot and companion work.</p>
     </footer>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -776,13 +906,14 @@
     const donePct = total > 0 ? Math.round((counts.done / total) * 100) : 0
 
     const stats = [
-      ['Items', String(total)],
-      ['Done', counts.done + ' · ' + donePct + '%'],
-      ['In progress', String(counts['in-progress'])],
-      ['Todo', String(counts.todo)],
+      ['Items', String(total), ''],
+      ['Done', counts.done + ' · ' + donePct + '%', 'done'],
+      ['In progress', String(counts['in-progress']), 'in-progress'],
+      ['Todo', String(counts.todo), 'todo'],
     ]
-    for (const [label, value] of stats) {
+    for (const [label, value, status] of stats) {
       const stat = el('div', 'stat')
+      if (status) stat.dataset.status = status
       stat.append(el('span', 'label', label), el('span', 'value', value))
       summary.append(stat)
     }
@@ -804,9 +935,10 @@
     card.dataset.status = status
     card.dataset.search = [
       item.title || '', '#' + item.number, item.repo || '', item.status || '',
-      item.parentTitle || '', item.body || '',
+      item.parentTitle || '', item.body || '', item.phase || '',
     ].join(' ').toLowerCase()
 
+    const top = el('div', 'card-top')
     const heading = el('h2')
     const link = el('a', null, item.title || ('#' + item.number))
     link.href = item.url || LIVE_BOARD
@@ -815,10 +947,56 @@
     link.title = (item.status || 'Todo') + ' · ' + (item.repo || '') + '#' + item.number
     link.setAttribute('aria-label', (item.title || '') + ' — ' + (item.status || 'Todo'))
     heading.append(link)
-    card.append(heading)
-    card.append(el('span', 'status ' + status, item.status || 'Todo'))
+    top.append(heading)
+    top.append(el('span', 'type ' + typeClass(item), typeLabel(item)))
+    top.append(el('span', 'status ' + status, item.status || 'Todo'))
+    card.append(top)
+
+    const meta = el('div', 'meta')
+    meta.append(el('span', null, 'Phase ' + (item.phase || '—')))
+    meta.append(el('span', null, 'Start ' + formatDate(item.start)))
+    meta.append(el('span', null, 'Target ' + formatDate(item.target)))
+    card.append(meta)
 
     return card
+  }
+
+  function renderTable(data) {
+    const tbody = document.querySelector('#phase-table tbody')
+    if (!tbody) return
+    tbody.replaceChildren()
+
+    for (const item of data.items) {
+      const status = statusClass(item.status)
+      const row = el('tr')
+      row.dataset.status = status
+      row.dataset.search = [
+        item.title || '', '#' + item.number, item.repo || '', item.status || '',
+        item.phase || '', item.parentTitle || '', item.body || '', typeLabel(item),
+      ].join(' ').toLowerCase()
+
+      row.append(el('td', null, typeLabel(item)))
+
+      const titleCell = el('td', 'title-cell')
+      const link = el('a', null, item.title || ('#' + item.number))
+      link.href = item.url || LIVE_BOARD
+      link.target = '_blank'
+      link.rel = 'noopener'
+      titleCell.append(link)
+      row.append(titleCell)
+
+      const statusCell = el('td')
+      statusCell.append(el('span', 'status ' + status, item.status || 'Todo'))
+      row.append(statusCell)
+
+      row.append(el('td', 'phase-cell', item.phase || '—'))
+
+      const dates = el('td', 'dates')
+      dates.append(document.createTextNode(formatDate(item.start) + ' → ' + formatDate(item.target)))
+      row.append(dates)
+
+      tbody.append(row)
+    }
   }
 
   let filterStatus = 'all'
@@ -841,6 +1019,18 @@
       }
       section.hidden = sectionVisible === 0
     }
+
+    const tableRows = document.querySelectorAll('#phase-table tbody tr')
+    let tableVisible = 0
+    for (const row of tableRows) {
+      const matchesStatus = filterStatus === 'all' || row.dataset.status === filterStatus
+      const matchesQuery = !query || (row.dataset.search || '').includes(query)
+      const show = matchesStatus && matchesQuery
+      row.hidden = !show
+      if (show) tableVisible += 1
+    }
+    const tableSection = document.getElementById('phase-table-section')
+    if (tableSection) tableSection.hidden = tableVisible === 0
 
     const noResults = document.getElementById('no-results')
     if (noResults) noResults.hidden = visible !== 0
@@ -875,6 +1065,7 @@
     content.replaceChildren()
 
     const counts = renderSummary(data)
+    renderTable(data)
     const chipCounts = { all: data.items.length, ...counts }
     document.querySelectorAll('.chip').forEach(chip => {
       const countEl = chip.querySelector('.chip-count')

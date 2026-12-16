@@ -140,6 +140,10 @@ query($owner:String!, $number:Int!, $endCursor:String) {
                 field { ... on ProjectV2Field { id name } }
                 date
               }
+              ... on ProjectV2ItemFieldTextValue {
+                field { ... on ProjectV2Field { id name } }
+                text
+              }
             }
           }
         }
@@ -232,6 +236,8 @@ def field_values(item: dict[str, Any]) -> dict[str, str]:
             values["start"] = node.get("date") or ""
         elif name == "End Date" or name == "Target Date":
             values["target"] = node.get("date") or ""
+        elif name == "Phase":
+            values["phase"] = node.get("text") or ""
     return values
 
 
@@ -295,8 +301,9 @@ def build_items(project_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "repo": repo,
                 "status": fields.get("status", ""),
                 "start": fields.get("start", ""),
-                "target": fields.get("target", ""),
-                "parentNumber": parent_number,
+        "target": fields.get("target", ""),
+        "phase": fields.get("phase", ""),
+        "parentNumber": parent_number,
                 "parentTitle": parent_title,
                 "parentRepo": parent_repo,
                 "body": content.get("body") or "",
@@ -349,6 +356,7 @@ ITEM_KEYS = {
     "status",
     "start",
     "target",
+    "phase",
     "parentNumber",
     "parentTitle",
     "parentRepo",
@@ -417,7 +425,7 @@ def print_diff(old: dict[str, Any], new: dict[str, Any]) -> tuple[int, int, int]
         old_item = old_by_key[key]
         new_item = new_by_key[key]
         diffs: list[str] = []
-        for field in ("title", "status", "start", "target", "body"):
+        for field in ("title", "status", "start", "target", "phase", "body"):
             if old_item.get(field) != new_item.get(field):
                 diffs.append(field)
         if diffs:
@@ -521,6 +529,7 @@ def main() -> int:
         for item in old.get("items", []):
             if isinstance(item, dict):
                 item.setdefault("parentRepo", None)
+                item.setdefault("phase", None)
                 for sub in item.get("subIssues", []):
                     if isinstance(sub, dict):
                         sub.setdefault("repo", item.get("repo") or "")

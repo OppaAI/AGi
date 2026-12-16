@@ -102,3 +102,6 @@ AIVA/needle3.cact
 
 # local git bundles / cold backups (never commit)
 backups/
+models/agents-a1-4b
+models/minicpm5-2b
+models/neohorse-1-4b

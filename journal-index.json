@@ -132,12 +132,18 @@
           "commits": 9,
           "insertions": 878,
           "deletions": 158
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 4,
+          "insertions": 157,
+          "deletions": 32
         }
       ],
       "totals": {
-        "commits": 25,
-        "insertions": 2375,
-        "deletions": 432
+        "commits": 29,
+        "insertions": 2532,
+        "deletions": 464
       },
       "tags": [
         "console",
@@ -181,12 +187,18 @@
           "commits": 64,
           "insertions": 1499,
           "deletions": 677
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 1,
+          "insertions": 36,
+          "deletions": 88
         }
       ],
       "totals": {
-        "commits": 167,
-        "insertions": 3669,
-        "deletions": 1788
+        "commits": 168,
+        "insertions": 3705,
+        "deletions": 1876
       },
       "tags": [
         "console",
@@ -230,11 +242,17 @@
           "commits": 17,
           "insertions": 617,
           "deletions": 56
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 1,
+          "insertions": 9,
+          "deletions": 0
         }
       ],
       "totals": {
-        "commits": 38,
-        "insertions": 1292,
+        "commits": 39,
+        "insertions": 1301,
         "deletions": 119
       },
       "tags": [
@@ -345,12 +363,18 @@
           "commits": 32,
           "insertions": 3944,
           "deletions": 447
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 3,
+          "insertions": 19,
+          "deletions": 4
         }
       ],
       "totals": {
-        "commits": 83,
-        "insertions": 12326,
-        "deletions": 2111
+        "commits": 86,
+        "insertions": 12345,
+        "deletions": 2115
       },
       "tags": [
         "canvas",
@@ -394,11 +418,17 @@
           "commits": 8,
           "insertions": 2026,
           "deletions": 462
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 1,
+          "insertions": 2,
+          "deletions": 0
         }
       ],
       "totals": {
-        "commits": 20,
-        "insertions": 4392,
+        "commits": 21,
+        "insertions": 4394,
         "deletions": 997
       },
       "tags": [
@@ -454,11 +484,17 @@
           "commits": 3,
           "insertions": 506,
           "deletions": 771
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 2,
+          "insertions": 541,
+          "deletions": 0
         }
       ],
       "totals": {
-        "commits": 10,
-        "insertions": 3127,
+        "commits": 12,
+        "insertions": 3668,
         "deletions": 1584
       },
       "tags": [
@@ -514,11 +550,17 @@
           "commits": 8,
           "insertions": 378,
           "deletions": 186
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 1,
+          "insertions": 661,
+          "deletions": 0
         }
       ],
       "totals": {
-        "commits": 24,
-        "insertions": 2474,
+        "commits": 25,
+        "insertions": 3135,
         "deletions": 555
       },
       "tags": [
@@ -694,12 +736,18 @@
           "commits": 26,
           "insertions": 2434,
           "deletions": 254
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 17,
+          "insertions": 150,
+          "deletions": 124
         }
       ],
       "totals": {
-        "commits": 124,
-        "insertions": 21123,
-        "deletions": 11008
+        "commits": 141,
+        "insertions": 21273,
+        "deletions": 11132
       },
       "tags": [
         "benchmark",
@@ -762,12 +810,18 @@
           "commits": 6,
           "insertions": 526,
           "deletions": 14
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 2,
+          "insertions": 9,
+          "deletions": 35
         }
       ],
       "totals": {
-        "commits": 59,
-        "insertions": 2111,
-        "deletions": 683
+        "commits": 61,
+        "insertions": 2120,
+        "deletions": 718
       },
       "tags": [
         "automation",
@@ -853,12 +907,18 @@
           "commits": 10,
           "insertions": 34102,
           "deletions": 29072
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 3,
+          "insertions": 47,
+          "deletions": 8
         }
       ],
       "totals": {
-        "commits": 58,
-        "insertions": 46011,
-        "deletions": 38910
+        "commits": 61,
+        "insertions": 46058,
+        "deletions": 38918
       },
       "tags": [
         "automation",
@@ -1155,12 +1215,18 @@
           "commits": 22,
           "insertions": 12558,
           "deletions": 228
+        },
+        {
+          "path": "AIVA/mind/agentic",
+          "commits": 7,
+          "insertions": 856,
+          "deletions": 5
         }
       ],
       "totals": {
-        "commits": 53,
-        "insertions": 15585,
-        "deletions": 361
+        "commits": 60,
+        "insertions": 16441,
+        "deletions": 366
       },
       "tags": [
         "benchmark",
@@ -1264,12 +1330,24 @@
           "commits": 21,
           "insertions": 16564,
           "deletions": 786
+        },
+        {
+          "path": "AIVA/mind/agentic",
+          "commits": 6,
+          "insertions": 106,
+          "deletions": 23
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 4,
+          "insertions": 112,
+          "deletions": 17
         }
       ],
       "totals": {
-        "commits": 78,
-        "insertions": 20979,
-        "deletions": 3168
+        "commits": 88,
+        "insertions": 21197,
+        "deletions": 3208
       },
       "tags": [
         "benchmark",
@@ -1419,12 +1497,24 @@
           "commits": 34,
           "insertions": 207677,
           "deletions": 41290
+        },
+        {
+          "path": "AIVA/mind/agentic",
+          "commits": 2,
+          "insertions": 29,
+          "deletions": 1
+        },
+        {
+          "path": "AIVA/mind/memory",
+          "commits": 1,
+          "insertions": 43,
+          "deletions": 8
         }
       ],
       "totals": {
-        "commits": 58,
-        "insertions": 219043,
-        "deletions": 41833
+        "commits": 61,
+        "insertions": 219115,
+        "deletions": 41842
       },
       "tags": [
         "benchmark",
@@ -1725,14 +1815,14 @@
         {
           "path": "diagnostic/scorecard",
           "commits": 30,
-          "insertions": 325598,
-          "deletions": 4774
+          "insertions": 325097,
+          "deletions": 4711
         }
       ],
       "totals": {
         "commits": 34,
-        "insertions": 325800,
-        "deletions": 4803
+        "insertions": 325299,
+        "deletions": 4740
       },
       "tags": [
         "benchmark",
@@ -1763,8 +1853,8 @@
         {
           "path": "diagnostic/scorecard",
           "commits": 30,
-          "insertions": 136845,
-          "deletions": 10066
+          "insertions": 135954,
+          "deletions": 10016
         },
         {
           "path": "rnd_lab",
@@ -1775,8 +1865,8 @@
       ],
       "totals": {
         "commits": 34,
-        "insertions": 137519,
-        "deletions": 10079
+        "insertions": 136628,
+        "deletions": 10029
       },
       "tags": [
         "benchmark",
@@ -1806,14 +1896,14 @@
         {
           "path": "diagnostic/scorecard",
           "commits": 77,
-          "insertions": 392575,
-          "deletions": 40446
+          "insertions": 350043,
+          "deletions": 39063
         }
       ],
       "totals": {
         "commits": 90,
-        "insertions": 392748,
-        "deletions": 40514
+        "insertions": 350216,
+        "deletions": 39131
       },
       "tags": [
         "automation",
@@ -1844,8 +1934,8 @@
         {
           "path": "capability/canvas",
           "commits": 22,
-          "insertions": 22811,
-          "deletions": 587
+          "insertions": 11418,
+          "deletions": 311
         },
         {
           "path": "capability/imaging",
@@ -1856,14 +1946,14 @@
         {
           "path": "diagnostic/scorecard",
           "commits": 51,
-          "insertions": 421574,
-          "deletions": 100674
+          "insertions": 396528,
+          "deletions": 100644
         }
       ],
       "totals": {
         "commits": 95,
-        "insertions": 445158,
-        "deletions": 101368
+        "insertions": 408719,
+        "deletions": 101062
       },
       "tags": [
         "benchmark",
@@ -1888,8 +1978,8 @@
         {
           "path": "diagnostic/scorecard",
           "commits": 28,
-          "insertions": 101636,
-          "deletions": 4996
+          "insertions": 90145,
+          "deletions": 4748
         },
         {
           "path": "rnd_lab",
@@ -1900,8 +1990,8 @@
       ],
       "totals": {
         "commits": 37,
-        "insertions": 106508,
-        "deletions": 5351
+        "insertions": 95017,
+        "deletions": 5103
       },
       "tags": [
         "benchmark",
@@ -1980,14 +2070,14 @@
         {
           "path": "diagnostic/scorecard",
           "commits": 15,
-          "insertions": 114244,
-          "deletions": 3507
+          "insertions": 17858,
+          "deletions": 3316
         }
       ],
       "totals": {
         "commits": 23,
-        "insertions": 119288,
-        "deletions": 4905
+        "insertions": 22902,
+        "deletions": 4714
       },
       "tags": [
         "automation",
@@ -2046,7 +2136,7 @@
       ],
       "drafting": null,
       "sections": 3,
-      "words": 119
+      "words": 123
     }
   ]
 }
