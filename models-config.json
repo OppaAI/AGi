@@ -1,0 +1,217 @@
+{
+ "models": [
+  {
+   "key": "ministral",
+   "manual_custom": [
+    [
+     "Chat eval (blind, 5/6 scripts)",
+     "30% of comparisons vs Abliterated",
+     "—"
+    ],
+    [
+     "Chat criteria",
+     "persona 3.0 · latency 7.0 · stability 7.0 · instruct 5.7",
+     "—"
+    ],
+    [
+     "Archie / WebGame / Agent / Coding / Tools / Research / Safety / Co-work / Repair",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Canvas / Creation / GameStudio",
+     "Not tested",
+     "—"
+    ]
+   ],
+   "name": "Ministral 3 8B Nymphaea RP i1-IQ4_XS",
+   "official": [
+    [
+     "EQ-Bench v4",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creative Writing v3",
+     "Not tested",
+     "—"
+    ],
+    [
+     "LongMemEval",
+     "Not tested",
+     "—"
+    ],
+    [
+     "IFEval",
+     "Not tested for Nymphaea RP build (Abliterated: loose 63.8 / strict 55.8)",
+     "—"
+    ]
+   ],
+   "perf": "VRAM ~6GB at IQ4_XS floor. Decode/TTFT for Nymphaea RP build: Not tested (Abliterated sibling: 38.1 tok/s, TTFT 2946ms @8K, 6042 MiB).",
+   "preset": "models/llama.cpp/llama-router.ini [nymphaea-rp]",
+   "preset_file": "Ministral-3-8B-Nymphaea-RP.i1-IQ4_XS.gguf",
+   "role": "Front-end chat · current, provisional · 16K ctx, q4 KV",
+   "scorecard_id": null,
+   "temp": "Optimum temp: Not tested (front-end chat, no Archie sweep)."
+  },
+  {
+   "extra_custom": [
+    [
+     "Chat v2 (front-end suite)",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Canvas v3 live run",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creation eval",
+     "kloise typography engine, tests pass (no score)",
+     "—"
+    ],
+    [
+     "GameStudio",
+     "SLAGFALL 31/33 static, very buggy in Unity play",
+     "—"
+    ]
+   ],
+   "key": "qwen4",
+   "name": "Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS (abliterated)",
+   "official": [
+    [
+     "EQ-Bench v4",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creative Writing v3",
+     "Not tested",
+     "—"
+    ],
+    [
+     "LongMemEval",
+     "Not tested",
+     "—"
+    ],
+    [
+     "IFEval (official)",
+     "Not tested",
+     "—"
+    ]
+   ],
+   "perf": "Single-card back-end; wall-clock per eval below. Screening composite 86.8 (canonical selection).",
+   "preset": "models/rustingstrata/qwen4-35b-gsq-iq3xxs-sc117.toml",
+   "preset_file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
+   "role": "Back-end agentic · finalist, screening leader · 128K ctx, q4 KV",
+   "scorecard_id": "qwen4-35b-gsq-sc117",
+   "temp": "Optimum temp 0.7 (Archie optimum; Co-work canonical t1.0, Tools screen winner t0.0)."
+  },
+  {
+   "extra_custom": [
+    [
+     "Chat v2 (front-end suite)",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Canvas v3 live run",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creation eval",
+     "encrypted time-capsule letters (no score)",
+     "—"
+    ],
+    [
+     "GameStudio",
+     "Neon Drift 16/19 · Lumen's Lamp 15/19 static",
+     "—"
+    ]
+   ],
+   "key": "inkling",
+   "name": "Inkling-2-Mini Unbound Uncensored v3.1 GSQ-RCO IQ3_S",
+   "official": [
+    [
+     "EQ-Bench v4",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creative Writing v3",
+     "Not tested",
+     "—"
+    ],
+    [
+     "LongMemEval",
+     "Not tested",
+     "—"
+    ],
+    [
+     "IFEval (official)",
+     "Not tested",
+     "—"
+    ]
+   ],
+   "perf": "Idle candidate only — idle mode not decided yet. Slower wall-clock than Qwen4 on most suites (see elapsed). Night routing undecided pending final election: heavy game big model, small tasks small-agent team.",
+   "preset": "models/rustingstrata/inkling-2-mini.toml",
+   "preset_file": "Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-IQ3_S.gguf",
+   "role": "Idle mode candidate only · not decided, pending final election · 128K ctx, q4 KV",
+   "scorecard_id": "inkling-gsq-iq3s",
+   "temp": "Optimum temp 0.0 (Archie optimum; Tools screen t0.7).",
+   "tools_photo_note": "Not tested unmeasured"
+  }
+ ],
+ "scorecard_branch": "dev",
+ "scorecard_repo": "Project-AGi/scorecard",
+ "suites": [
+  {
+   "id": "aiva_archie_eval",
+   "label": "Archie",
+   "latest": "v3"
+  },
+  {
+   "id": "aiva_webgame_eval",
+   "label": "WebGame",
+   "latest": "v3",
+   "note": "-wg2"
+  },
+  {
+   "id": "aiva_agent_eval",
+   "label": "Agent",
+   "latest": "v4"
+  },
+  {
+   "id": "aiva_coding_eval",
+   "label": "Coding",
+   "latest": "v4"
+  },
+  {
+   "id": "aiva_tools_eval",
+   "label": "Tools",
+   "latest": "v4"
+  },
+  {
+   "id": "aiva_research_eval",
+   "label": "Research",
+   "latest": "v4"
+  },
+  {
+   "id": "aiva_safety_eval",
+   "label": "Safety",
+   "latest": "v4"
+  },
+  {
+   "id": "aiva_cowork_eval",
+   "label": "Co-work",
+   "latest": "v3"
+  },
+  {
+   "id": "aiva_repair_eval",
+   "label": "Repair",
+   "latest": "v4"
+  }
+ ]
+}

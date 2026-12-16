@@ -72,6 +72,18 @@ jobs:
             git checkout -- roadmap-data.json 2>/dev/null || true
           fi
 
+      # Refresh models-data.json from scorecard canonical results for
+      # the deploy artifact only (no commit-back). Shortlist is
+      # models-config.json; failure deploys committed snapshot.
+      - name: Sync models from scorecard
+        env:
+          GH_TOKEN: ${{ secrets.ROADMAP_PAT }}
+        run: |
+          if ! python3 scripts/update-models.py --write; then
+            echo "::warning::Models sync failed; deploying committed models-data.json snapshot."
+            git checkout -- models-data.json 2>/dev/null || true
+          fi
+
       - name: Stage the front door
         run: |
           mkdir -p _site/AIVA _site/assets _site/docs/journal
@@ -80,6 +92,7 @@ jobs:
           cp roadmap-data.json _site/
           cp journal.html _site/
           cp models.html _site/
+          cp models-data.json _site/
           cp journal-index.json _site/
           cp -r docs/journal/. _site/docs/journal/
           cp AIVA/install.sh _site/AIVA/
