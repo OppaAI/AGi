@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Models — Project AGi</title>
+  <meta name="description" content="Current Grace model candidates: front-end chat, back-end agentic, and idle mode. Screening eliminates, final election decides.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080a'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' fill='%235eead4' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05080a;
+      --panel: rgba(8, 15, 18, 0.86);
+      --panel-2: rgba(14, 25, 28, 0.94);
+      --border: #173a38;
+      --border-strong: #2b5b55;
+      --text: #d9f4ee;
+      --muted: #9dc2bb;
+      --teal: #5eead4;
+      --cyan: #67e8f9;
+      --amber: #f0c674;
+      --green: #86efac;
+      --blue: #a5b8ff;
+      --mono: "Courier Prime", "Share Tech Mono", "Courier New", monospace;
+      --display: "Share Tech Mono", "Courier Prime", "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--mono); color: var(--text); line-height: 1.55;
+      background: var(--bg) url('assets/aiva-bg.jpg') center 15% / cover no-repeat fixed;
+    }
+    .veil {
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(5, 8, 10, 0.62), rgba(5, 8, 10, 0.88) 55%, rgba(5, 8, 10, 0.97)),
+        repeating-linear-gradient(0deg, rgba(94, 234, 212, 0.035) 0 1px, transparent 1px 4px);
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 0 24px 72px; }
+    .skip-link { position: absolute; left: -999px; top: 0; background: var(--teal); color: #04110f; padding: 8px 14px; z-index: 20; }
+    .skip-link:focus { left: 8px; top: 8px; }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+    .topnav {
+      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between;
+      gap: 16px; align-items: center; flex-wrap: wrap; padding: 14px 4px; margin: 0 -4px;
+      background: rgba(5, 8, 10, 0.88); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); font-size: 13px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .topnav .nav-left { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .topnav nav { display: flex; gap: 16px; flex-wrap: wrap; }
+    header { padding: 36px 0 22px; max-width: 920px; }
+    .eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-family: var(--display); font-size: clamp(1.7rem, 4vw, 2.8rem); line-height: 0.98; margin: 0 0 14px; color: #f2fffd; text-shadow: 0 0 26px rgba(94, 234, 212, 0.16); }
+    .sub { color: #a9c9c3; font-size: 0.95rem; margin: 0; max-width: 820px; }
+    .group { display: flex; align-items: baseline; gap: 14px; margin: 28px 0 10px; }
+    .group h2 { font-family: var(--display); font-size: 1.05rem; margin: 0; color: #f2fffd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .card {
+      border: 1px solid var(--border); border-left: 4px solid var(--border);
+      background: var(--panel); border-radius: 11px; padding: 8px 10px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    }
+    .card.current { border-left-color: var(--green); }
+    .card.finalist { border-left-color: var(--amber); }
+    .card.candidate { border-left-color: var(--blue); }
+    .card h3 { margin: 0 0 4px; font-size: 0.88rem; line-height: 1.35; font-family: var(--display); }
+    .card h3 a { color: #effffa; }
+    .card h3 a:hover { color: var(--teal); }
+    .card p { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .status {
+      display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .status.current { color: #3fb950; border-color: #26513a; background: #12221a; }
+    .status.finalist { color: #f0c674; border-color: #4a3d22; background: #241f14; }
+    .status.candidate { color: #b9c8ff; border-color: #2b3b66; background: #171f33; }
+    .note { color: var(--muted); font-size: 0.9rem; max-width: 820px; margin-top: 28px; }
+    footer { margin-top: 44px; border-top: 1px solid var(--border); padding-top: 16px; color: var(--muted); font-size: 12.5px; }
+    footer nav { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .topnav nav { display: none; } }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to models</a>
+<div class="veil">
+  <main id="content">
+    <div class="topnav">
+      <div class="nav-left">
+        <a href="index.html">← AIVA</a>
+        <nav aria-label="Models sections">
+          <a href="#front-end">Front-end</a>
+          <a href="#back-end">Back-end</a>
+          <a href="#idle">Idle</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="journal.html">Journal</a>
+        </nav>
+      </div>
+    </div>
+
+    <header>
+      <div class="eyebrow">// AGi / MODELS / CURRENT CANDIDATES</div>
+      <h1>Models</h1>
+      <p class="sub">Grace runs more than one model: one talks, one does agentic work, one works while idle. Screening eliminates models that cannot do the task; final election decides. This page is the shortlist, not the scoreboard — full results live in the scorecard repo.</p>
+    </header>
+
+    <section id="front-end" aria-labelledby="front-end-heading">
+      <div class="group"><h2 id="front-end-heading">Front-end chat</h2></div>
+      <div class="grid">
+        <article class="card current">
+          <h3><a href="https://github.com/Project-AGi/scorecard" target="_blank" rel="noopener" aria-label="Ministral RP — current, provisional">Ministral RP</a></h3>
+          <span class="status current">Current · provisional</span>
+          <p>Ministral 3 8B RP. Grace's voice in direct conversation — kept for its tone.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="back-end" aria-labelledby="back-end-heading">
+      <div class="group"><h2 id="back-end-heading">Back-end agentic</h2></div>
+      <div class="grid">
+        <article class="card finalist">
+          <h3><a href="https://github.com/Project-AGi/scorecard" target="_blank" rel="noopener" aria-label="Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS — finalist, screening leader">Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS</a></h3>
+          <span class="status finalist">Finalist · screening leader</span>
+          <p>Planning, reasoning, tools, multi-step work behind the conversation.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="idle" aria-labelledby="idle-heading">
+      <div class="group"><h2 id="idle-heading">Idle mode</h2></div>
+      <div class="grid">
+        <article class="card candidate">
+          <h3><a href="https://github.com/Project-AGi/scorecard" target="_blank" rel="noopener" aria-label="Inkling-2-mini — idle candidate">Inkling-2-mini</a></h3>
+          <span class="status candidate">Idle candidate</span>
+          <p>Night work on leftover tasks, picked by task shape.</p>
+        </article>
+      </div>
+      <p class="note">Idle routing follows the leftover night tasks: a full working game goes to a big model; a few smaller goals or tasks go to a team of small agents, each doing what it is best at.</p>
+    </section>
+
+    <footer>
+      <nav aria-label="Footer">
+        <a href="index.html">AIVA</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="journal.html">Journal</a>
+        <a href="https://github.com/Project-AGi/scorecard">Scorecard</a>
+        <a href="https://github.com/OppaAI/AGi">GitHub</a>
+      </nav>
+      <p>Candidates change as screening and final election progress; the decision record lives with the scorecard results.</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

@@ -79,6 +79,7 @@ jobs:
           cp roadmap.html _site/
           cp roadmap-data.json _site/
           cp journal.html _site/
+          cp models.html _site/
           cp journal-index.json _site/
           cp -r docs/journal/. _site/docs/journal/
           cp AIVA/install.sh _site/AIVA/
