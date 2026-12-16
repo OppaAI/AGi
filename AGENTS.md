@@ -9,15 +9,6 @@ door and `.github/workflows/` holds CI. Project-AGi is the GitHub org holding
 the module repos; that set is open-ended and grows without bound.
 `docs/ARCHITECTURE.md` is the authoritative runtime map.
 
-## Project agenda
-
-For deliberate work, read `agenda/OVERVIEW.md`, `ROADMAP.md`, `STATUS.md`, and
-`BACKLOG.md` before starting. Capture new ideas with
-`agi-capture "..."` into `agenda/inbox/`, then return to the task. Update
-`agenda/STATUS.md` and the relevant GitHub Project #7 item at the end; do not
-duplicate the full task list in both. For agent handoffs and the research note
-convention, see `agenda/README.md`.
-
 ## Modules
 
 Project-AGi is the org; each repo is a module candidate, and the set grows to
@@ -92,6 +83,9 @@ After a `colcon build` you can instead `source AIVA/shell/install/setup.bash`.
 
 ## Pitfalls
 
+- Confirm with the user before deleting anything (weights, files, presets,
+  symlinks) when the target or scope is not unambiguous; list the exact
+  paths and sizes first and wait for an explicit go.
 - AIVA/launch.sh starts the Telepathy receptor and Console, not AuRoRA; AIVA
   chat uses `/telepathic/response`, not AuRoRA's TMS topics.
 - Ports are fixed: 9931 llama router, 8080 RustingStrata (optional, off),
