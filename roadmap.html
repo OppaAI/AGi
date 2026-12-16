@@ -497,43 +497,6 @@
 
     footer p { margin: 6px 0; }
 
-    .roadmap-layout {
-      display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .side-rail {
-      position: sticky;
-      top: 76px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      border-radius: 11px;
-      padding: 14px;
-      font-size: 12.5px;
-    }
-    .side-rail-title {
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-    .side-rail .btn { width: 100%; text-align: center; margin-bottom: 8px; }
-    .side-rail .side-note {
-      color: var(--muted);
-      font-size: 11.5px;
-      line-height: 1.45;
-      margin: 8px 0 10px;
-    }
-    .side-rail .side-link {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .side-rail .side-link:hover { color: var(--cyan); }
-    .side-content { min-width: 0; }
 
     .phase-table-section {
       margin: 18px 0 8px;
@@ -593,11 +556,6 @@
     #phase-table .dates { color: var(--muted); white-space: nowrap; }
     #phase-table[hidden], .phase-table-section[hidden] { display: none; }
 
-    @media (max-width: 1100px) {
-      .roadmap-layout { display: block; }
-      .side-rail { display: none; }
-    }
-
     @media (max-width: 640px) {
       main { padding: 0 16px 56px; }
       header { padding: 38px 0 24px; }
@@ -642,14 +600,6 @@
       </div>
     </div>
 
-    <div class="roadmap-layout">
-      <aside class="side-rail" aria-label="Roadmap sidebar">
-        <div class="side-rail-title">Roadmap</div>
-        <a class="btn primary" href="journal.html">Journal</a>
-        <p class="side-note">Dev journal from docs/journal, rendered the same way as journal.html.</p>
-        <a class="side-link" href="https://github.com/orgs/Project-AGi/projects/1/views/1" target="_blank" rel="noopener">Open live board</a>
-      </aside>
-      <div class="side-content">
 
     <header>
       <div class="eyebrow">// AGi / ROADMAP / PUBLIC READOUT</div>
@@ -702,8 +652,6 @@
       <p id="snapshot-note">GitHub is the only source of truth. This is a static snapshot; use the live board for the latest changes.</p>
       <p>OppaAI / AGi — built for the autonomous robot and companion work.</p>
     </footer>
-      </div>
-    </div>
   </main>
 </div>
 
