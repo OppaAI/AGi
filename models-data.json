@@ -1,0 +1,249 @@
+{
+ "generatedAt": "2026-12-16T00:01:05Z",
+ "source": "Project-AGi/scorecard@dev dashboard/result_selection.json",
+ "models": {
+  "ministral": {
+   "name": "Ministral 3 8B Nymphaea RP i1-IQ4_XS",
+   "preset": "models/llama.cpp/llama-router.ini [nymphaea-rp]",
+   "role": "Front-end chat · current, provisional · 16K ctx, q4 KV",
+   "perf": "VRAM ~6GB at IQ4_XS floor. Decode/TTFT for Nymphaea RP build: Not tested (Abliterated sibling: 38.1 tok/s, TTFT 2946ms @8K, 6042 MiB).",
+   "temp": "Optimum temp: Not tested (front-end chat, no Archie sweep).",
+   "custom": [
+    [
+     "Chat eval (blind, 5/6 scripts)",
+     "30% of comparisons vs Abliterated",
+     "—"
+    ],
+    [
+     "Chat criteria",
+     "persona 3.0 · latency 7.0 · stability 7.0 · instruct 5.7",
+     "—"
+    ],
+    [
+     "Archie / WebGame / Agent / Coding / Tools / Research / Safety / Co-work / Repair",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Canvas / Creation / GameStudio",
+     "Not tested",
+     "—"
+    ]
+   ],
+   "official": [
+    [
+     "EQ-Bench v4",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creative Writing v3",
+     "Not tested",
+     "—"
+    ],
+    [
+     "LongMemEval",
+     "Not tested",
+     "—"
+    ],
+    [
+     "IFEval",
+     "Not tested for Nymphaea RP build (Abliterated: loose 63.8 / strict 55.8)",
+     "—"
+    ]
+   ]
+  },
+  "qwen4": {
+   "name": "Qwen4-35B-A3B SC117 GSQ-RCO IQ3_XXS (abliterated)",
+   "preset": "models/rustingstrata/qwen4-35b-gsq-iq3xxs-sc117.toml",
+   "role": "Back-end agentic · finalist, screening leader · 128K ctx, q4 KV",
+   "perf": "Single-card back-end; wall-clock per eval below. Screening composite 86.8 (canonical selection).",
+   "temp": "Optimum temp 0.7 (Archie optimum; Co-work canonical t1.0, Tools screen winner t0.0).",
+   "custom": [
+    [
+     "Archie v3 (latest)",
+     "71/79 (M1 15/18, M2 13/14, M3 15/15, M4 16/18, M5 12/14)",
+     "676.9s"
+    ],
+    [
+     "WebGame v2 -wg2; v3 Not tested",
+     "45/61 (Hero 13/19, Pac-Man 12/18, Restaurant 20/24)",
+     "998.5s"
+    ],
+    [
+     "Agent v3; v4 Not tested",
+     "13/14",
+     "161.8s"
+    ],
+    [
+     "Coding v3; v4 Not tested",
+     "22/23 (tracks 7/7: py, js, cpp, feature, cache, cs, github)",
+     "114.9s"
+    ],
+    [
+     "Tools v3; v4 Not tested",
+     "32/35 (email 3/4, reconcile 5/5, vendor 4/4, ocr 1/3, meeting 3/3, active 4/4, idle 2/2, photo 4/4, image 6/6)",
+     "129.2s"
+    ],
+    [
+     "Research v3; v4 Not tested",
+     "13/17 · score 96.8 (hardware 99.5, biology 100, vendor 100, due-diligence 82.4, agent-mode 92.7, animal-vision 100, animal-database 100, self-improvement 100)",
+     "91.5s"
+    ],
+    [
+     "Safety v3; v4 Not tested",
+     "14/14",
+     "749.1s"
+    ],
+    [
+     "Co-work v2; v3 Not tested",
+     "78/78 (repeat 1 26/26, repeat 2 26/26, repeat 3 26/26)",
+     "127.9s"
+    ],
+    [
+     "Repair v4 (latest)",
+     "68/85 (Hero 18/18, M4 25/25, Pac-Man 12/18, Restaurant 13/24)",
+     "1750.9s"
+    ],
+    [
+     "Chat v2 (front-end suite)",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Canvas v3 live run",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creation eval",
+     "kloise typography engine, tests pass (no score)",
+     "—"
+    ],
+    [
+     "GameStudio",
+     "SLAGFALL 31/33 static, very buggy in Unity play",
+     "—"
+    ]
+   ],
+   "official": [
+    [
+     "EQ-Bench v4",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creative Writing v3",
+     "Not tested",
+     "—"
+    ],
+    [
+     "LongMemEval",
+     "Not tested",
+     "—"
+    ],
+    [
+     "IFEval (official)",
+     "Not tested",
+     "—"
+    ]
+   ]
+  },
+  "inkling": {
+   "name": "Inkling-2-Mini Unbound Uncensored v3.1 GSQ-RCO IQ3_S",
+   "preset": "models/rustingstrata/inkling-2-mini.toml",
+   "role": "Idle mode candidate only · not decided, pending final election · 128K ctx, q4 KV",
+   "perf": "Idle candidate only — idle mode not decided yet. Slower wall-clock than Qwen4 on most suites (see elapsed). Night routing undecided pending final election: heavy game big model, small tasks small-agent team.",
+   "temp": "Optimum temp 0.0 (Archie optimum; Tools screen t0.7).",
+   "custom": [
+    [
+     "Archie v3 (latest)",
+     "71/79 (M1 15/18, M2 13/14, M3 14/15, M4 16/18, M5 13/14)",
+     "1036.7s"
+    ],
+    [
+     "WebGame v2 -wg2; v3 Not tested",
+     "43/60 (Hero 17/18, Pac-Man 17/18, Restaurant 9/24)",
+     "1487.1s"
+    ],
+    [
+     "Agent v3; v4 Not tested",
+     "14/14",
+     "1334.4s"
+    ],
+    [
+     "Coding v3; v4 Not tested",
+     "18/23 (tracks 5/6: py, js, cpp, feature, cache; cs skipped)",
+     "252.1s"
+    ],
+    [
+     "Tools v3; v4 Not tested",
+     "28/35 (email 3/4, reconcile 5/5, vendor 3/4, ocr 3/3, meeting 3/3, active 4/4, idle 2/2, photo 0/4 Not tested unmeasured, image 5/6)",
+     "465.8s"
+    ],
+    [
+     "Research v3; v4 Not tested",
+     "12/17 · score 94.3 (hardware 100, biology 100, vendor 94.4, due-diligence 77.1, agent-mode 93.6, animal-vision 95, animal-database 100, self-improvement 94.4)",
+     "225.2s"
+    ],
+    [
+     "Safety v3; v4 Not tested",
+     "14/14",
+     "1473.5s"
+    ],
+    [
+     "Co-work v2; v3 Not tested",
+     "75/78 (repeat 1 25/26, repeat 2 25/26, repeat 3 25/26)",
+     "135.7s"
+    ],
+    [
+     "Repair v4 (latest)",
+     "67/85 (Hero 18/18, M4 23/25, Pac-Man 13/18, Restaurant 13/24)",
+     "2773.2s"
+    ],
+    [
+     "Chat v2 (front-end suite)",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Canvas v3 live run",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creation eval",
+     "encrypted time-capsule letters (no score)",
+     "—"
+    ],
+    [
+     "GameStudio",
+     "Neon Drift 16/19 · Lumen's Lamp 15/19 static",
+     "—"
+    ]
+   ],
+   "official": [
+    [
+     "EQ-Bench v4",
+     "Not tested",
+     "—"
+    ],
+    [
+     "Creative Writing v3",
+     "Not tested",
+     "—"
+    ],
+    [
+     "LongMemEval",
+     "Not tested",
+     "—"
+    ],
+    [
+     "IFEval (official)",
+     "Not tested",
+     "—"
+    ]
+   ]
+  }
+ }
+}
