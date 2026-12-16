@@ -74,7 +74,7 @@ def row(suite, cell, model):
     bd = breakdown(suite["id"], files, model)
     if bd: score += f" ({bd})"
     ver, latest = cell["version"], suite["latest"]
-    if ver == latest:
+    if int(ver[1:]) >= int(latest[1:]):
         label = f"{suite['label']} {ver} (latest)"
     else:
         extra = f" {suite['note']}" if suite.get("note") else ""
