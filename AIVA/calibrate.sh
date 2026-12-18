@@ -14,13 +14,12 @@ Usage:
 
   Runs the full documented sweep (baseline -> chunk -> short -> spec ->
   n-gram -> MTP/draft -> vram -> device -> kv -> ctx) for one preset.
-  <name> is the preset stem in AGi/models/rustingstrata/ (e.g. cyber-tiel).
+  <name> is the preset stem in AGi/models/rustingstrata/ (e.g. inkling-2-mini).
 
   Examples:
-    AIVA/calibrate.sh --model=cyber-tiel
-    AIVA/calibrate.sh --model=caveling-2-mini --no-mtp \
-        --draft-model /home/oppa-ai/AGi/models/caveling-gsq-iq3s/dspark-Inkling-2-Mini-Q8_0.gguf
-    AIVA/calibrate.sh --model=occamy-ornith --dry-run
+    AIVA/calibrate.sh --model=inkling-2-mini
+    AIVA/calibrate.sh --model=qwen4-35b-gsq-iq3xxs-sc117 --no-mtp
+    AIVA/calibrate.sh --model=swift --dry-run
 
   Resume is automatic: finished labels are skipped, so re-running the same
   command continues after a crash. Presets are NOT modified; the winner is
