@@ -2137,6 +2137,234 @@
       "drafting": null,
       "sections": 3,
       "words": 123
+    },
+    {
+      "date": "2026-12-15",
+      "label": "Dec 15, 2026",
+      "title": "Dev Journal \u2014 Dec 15, 2026",
+      "file": "docs/journal/Dec-2026/12-15-2026.md",
+      "window": {
+        "since": "2026-12-15 00:00:00 -0700",
+        "until": "2026-12-15 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 53,
+          "insertions": 8711,
+          "deletions": 2994
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 3,
+          "insertions": 6,
+          "deletions": 0
+        }
+      ],
+      "totals": {
+        "commits": 56,
+        "insertions": 8717,
+        "deletions": 2994
+      },
+      "tags": [
+        "automation",
+        "benchmark",
+        "docs",
+        "models"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 384
+    },
+    {
+      "date": "2026-12-16",
+      "label": "Dec 16, 2026",
+      "title": "Dev Journal \u2014 Dec 16, 2026",
+      "file": "docs/journal/Dec-2026/12-16-2026.md",
+      "window": {
+        "since": "2026-12-16 00:00:00 -0700",
+        "until": "2026-12-16 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 2,
+          "insertions": 18399,
+          "deletions": 0
+        },
+        {
+          "path": "../AuRoRA",
+          "commits": 21,
+          "insertions": 5477,
+          "deletions": 203
+        }
+      ],
+      "totals": {
+        "commits": 23,
+        "insertions": 23876,
+        "deletions": 203
+      },
+      "tags": [
+        "automation",
+        "benchmark",
+        "eval",
+        "models"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 458
+    },
+    {
+      "date": "2026-12-17",
+      "label": "Dec 17, 2026",
+      "title": "Dev Journal \u2014 Dec 17, 2026",
+      "file": "docs/journal/Dec-2026/12-17-2026.md",
+      "window": {
+        "since": "2026-12-17 00:00:00 -0700",
+        "until": "2026-12-17 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 5,
+          "deletions": 143
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 2,
+          "insertions": 16975,
+          "deletions": 6
+        },
+        {
+          "path": "../AuRoRA",
+          "commits": 3,
+          "insertions": 1195,
+          "deletions": 10
+        }
+      ],
+      "totals": {
+        "commits": 6,
+        "insertions": 18175,
+        "deletions": 159
+      },
+      "tags": [
+        "benchmark",
+        "docs",
+        "eval",
+        "persona"
+      ],
+      "drafting": null,
+      "sections": 4,
+      "words": 233
+    },
+    {
+      "date": "2026-12-18",
+      "label": "Dec 18, 2026",
+      "title": "Dev Journal \u2014 Dec 18, 2026",
+      "file": "docs/journal/Dec-2026/12-18-2026.md",
+      "window": {
+        "since": "2026-12-18 00:00:00 -0700",
+        "until": "2026-12-18 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 1,
+          "insertions": 70260,
+          "deletions": 0
+        }
+      ],
+      "totals": {
+        "commits": 1,
+        "insertions": 70260,
+        "deletions": 0
+      },
+      "tags": [
+        "benchmark",
+        "canvas",
+        "docs",
+        "eval"
+      ],
+      "drafting": null,
+      "sections": 3,
+      "words": 144
+    },
+    {
+      "date": "2026-12-19",
+      "label": "Dec 19, 2026",
+      "title": "Dev Journal \u2014 Dec 19, 2026",
+      "file": "docs/journal/Dec-2026/12-19-2026.md",
+      "window": {
+        "since": "2026-12-19 00:00:00 -0700",
+        "until": "2026-12-19 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 50,
+          "insertions": 204074,
+          "deletions": 200267
+        },
+        {
+          "path": "../AuRoRA",
+          "commits": 37,
+          "insertions": 7198,
+          "deletions": 1620
+        }
+      ],
+      "totals": {
+        "commits": 87,
+        "insertions": 211272,
+        "deletions": 201887
+      },
+      "tags": [
+        "automation",
+        "benchmark",
+        "eval",
+        "harness"
+      ],
+      "drafting": null,
+      "sections": 5,
+      "words": 460
+    },
+    {
+      "date": "2026-12-20",
+      "label": "Dec 20, 2026",
+      "title": "Dev Journal \u2014 Dec 20, 2026",
+      "file": "docs/journal/Dec-2026/12-20-2026.md",
+      "window": {
+        "since": "2026-12-20 00:00:00 -0700",
+        "until": "2026-12-20 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 144,
+          "deletions": 0
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 1,
+          "insertions": 1797,
+          "deletions": 16
+        }
+      ],
+      "totals": {
+        "commits": 2,
+        "insertions": 1941,
+        "deletions": 16
+      },
+      "tags": [
+        "benchmark",
+        "docs",
+        "eval",
+        "models"
+      ],
+      "drafting": null,
+      "sections": 3,
+      "words": 238
     }
   ]
 }
