@@ -1,0 +1,17 @@
+# RustingStrata preset for NemoChonk Nano 95B A7B (Mistral 5 Nano) GSQ-RCO IQ3_XXS
+# Intake smoke test (2026-12-21): weights at /opt/agi/models/nemochonk-nano-95b-a7b
+# (40.6 GB IQ3_XXS + mmproj). Untuned — single-GPU will not fit (dev0,1 required).
+model = "/opt/agi/models/nemochonk-nano-95b-a7b/NemoChonk-Nano-95B-A7B-Preview-NSFW-Uncensored-GSQ-RCO-IQ3_XXS.gguf"
+mmproj = "/opt/agi/models/nemochonk-nano-95b-a7b/mmproj-Mistral-5-Nano-95B-A7B-Q8_0.gguf"
+gpu = true
+device = "0,1"
+ctx = 16384
+chunk = 256
+short = 32
+mtp = 0
+spec_type = "ngram-simple"
+thinking_budget = 2048
+vram_margin = 512
+kv = "q4"
+alias = "nemochonk-nano-95b-a7b"
+addr = "127.0.0.1:8080"
