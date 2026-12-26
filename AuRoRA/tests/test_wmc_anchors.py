@@ -61,6 +61,7 @@ def test_coordinator_accepts_working_memory_eviction_list():
     from unittest.mock import Mock
     from scs.mcc import MemoryCoordinationCore
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger = Mock()
     node._chunk_sampler = Mock()
     node._static_anchors = None
@@ -74,7 +75,7 @@ def test_coordinator_accepts_working_memory_eviction_list():
     asyncio.run(node.register_memory(SimpleNamespace(text='hello', role='assistant')))
     node.wmc.fill_pmt.assert_called_once_with(pmt)
     assert pmt.retention_score == 0.6
-    node._encoding_engine.encode_engram.assert_called_once_with('full exchange')
+    assert node.wmc.induce.call_args.kwargs['encode_vector'] == node._encoding_engine.encode_engram
 
 
 def test_evicted_trace_uses_generated_at_for_binding():
@@ -82,6 +83,7 @@ def test_evicted_trace_uses_generated_at_for_binding():
     from unittest.mock import Mock
     from scs.mcc import MemoryCoordinationCore
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger = Mock()
     node.emc = Mock()
     timestamp = datetime(2026, 1, 2, tzinfo=timezone.utc)
@@ -109,6 +111,7 @@ def test_user_and_assistant_exchange_reaches_episodic_binding():
     from gms.csb import SSS
     from scs.mcc import MemoryCoordinationCore
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger = Mock()
     node._chunk_sampler = Mock()
     node._chunk_sampler.probe.return_value = 4
@@ -129,8 +132,9 @@ def test_user_and_assistant_exchange_reaches_episodic_binding():
     assert pmt.vector == [1.0, 0.0]
     assert pmt.anchored
     assert 'Hi' in pmt.trace and 'Hello' in pmt.trace
-    user_id, timestamp, trace = node.emc.bind_pmt.call_args.args
-    assert user_id == 'oppa' and timestamp == pmt.generated_at.isoformat() and trace == pmt.trace
+    assert node.emc.bind_pmt.call_args.kwargs == {
+        'user_id': 'oppa', 'timestamp': pmt.generated_at.isoformat(), 'trace': pmt.trace}
+    assert pmt.episodic_bound
 
 
 def test_cluster_collapse_moves_vectors_and_preserves_unmatched_clusters():
@@ -159,6 +163,7 @@ def test_close_flushes_timestamp_and_always_drains_pending_work():
     from unittest.mock import Mock
     from scs.mcc import MemoryCoordinationCore
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger, node.emc, node.wmc = Mock(), Mock(), Mock()
     node._score_pmt_at_induction = Mock(return_value=(True, 1.0))
     timestamp = datetime(2026, 1, 2, tzinfo=timezone.utc)
@@ -182,6 +187,7 @@ def test_timeout_does_not_stage_late_episode(monkeypatch):
     from scs.mcc import MemoryCoordinationCore, SCS
     from scs.emc import EpisodicBuffer
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger, node.wmc, node.emc, node._chunk_sampler = Mock(), Mock(), Mock(), Mock()
     node._chunk_sampler.probe.return_value = 1
     node.wmc.recall_pmt_schema.return_value = []
@@ -213,6 +219,7 @@ def test_reset_clears_stale_dynamic_anchor():
     from unittest.mock import Mock
     from scs.mcc import MemoryCoordinationCore
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger, node.wmc = Mock(), Mock()
     node._dynamic_anchor = [1.0]
     node._build_dynamic_anchor([], [])
@@ -244,6 +251,7 @@ def test_failed_eviction_binding_does_not_drop_following_memories():
     from unittest.mock import Mock
     from scs.mcc import MemoryCoordinationCore
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger, node.emc = Mock(), Mock()
     node.emc.bind_pmt.side_effect = [RuntimeError('one failure'), True]
     when = datetime(2026, 1, 2, tzinfo=timezone.utc)
@@ -260,6 +268,7 @@ def test_recall_error_still_returns_working_context():
     from scs.mcc import MemoryCoordinationCore
     from scs.emc import EpisodicBuffer
     node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
     node.logger, node.wmc, node.emc, node._chunk_sampler = Mock(), Mock(), Mock(), Mock()
     node._chunk_sampler.probe.return_value = 1
     node.wmc.recall_pmt_schema.return_value = []
@@ -271,3 +280,73 @@ def test_recall_error_still_returns_working_context():
         context = asyncio.run(node.assemble_memory_context('oppa', 'hello'))
     assert context == [{'role': 'user', 'content': 'working memory'}]
     node.logger.warning.assert_called()
+
+
+def test_concurrent_binding_and_close_write_one_copy():
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import datetime, timezone
+    from unittest.mock import Mock
+    from scs.mcc import MemoryCoordinationCore
+    node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
+    node.logger, node.wmc, node.emc = Mock(), Mock(), Mock()
+    node._score_pmt_at_induction = Mock(return_value=(True, 1.0))
+    pmt = SimpleNamespace(user_id='oppa', generated_at=datetime.now(timezone.utc), trace='hello')
+    node.wmc.forget_pmt_schema.return_value = [pmt]
+    entered, release, closed = threading.Event(), threading.Event(), threading.Event()
+    def bind(**kwargs):
+        entered.set()
+        assert release.wait(2)
+        return True
+    node.emc.bind_pmt.side_effect = bind
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        node._executor = executor
+        node._schedule_binding(node._bind_pmt_once, pmt)
+        assert entered.wait(2)
+        thread = threading.Thread(target=lambda: (node.close(), closed.set()))
+        thread.start()
+        assert not closed.wait(0.05)
+        release.set()
+        thread.join(2)
+        assert closed.is_set()
+    node.emc.bind_pmt.assert_called_once()
+    node.emc.terminate.assert_called_once()
+
+
+def test_failed_binding_is_retried_on_close():
+    from datetime import datetime, timezone
+    from unittest.mock import Mock
+    from scs.mcc import MemoryCoordinationCore
+    node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    node._init_binding_state()
+    node.logger, node.wmc, node.emc = Mock(), Mock(), Mock()
+    node._score_pmt_at_induction = Mock(return_value=(True, 1.0))
+    node.wmc.forget_pmt_schema.return_value = []
+    node.emc.bind_pmt.side_effect = [False, True]
+    pmt = SimpleNamespace(user_id='oppa', generated_at=datetime.now(timezone.utc), trace='hello')
+    assert not node._bind_pmt_once(pmt)
+    node.close()
+    assert node.emc.bind_pmt.call_count == 2
+    assert pmt.episodic_bound
+    assert not node._failed_bindings
+
+
+def test_topic_boundary_keeps_both_completed_turns():
+    from unittest.mock import Mock
+    from gms.csb import SSS
+    wmc = WorkingMemoryCortex(logger=Mock(), chunk_sampler=Mock())
+    wmc.chunk_sampler.probe.return_value = 4
+    def turn(text, vector):
+        assert wmc.induce(SSS(role='user', content=text, user_id='oppa'), None) is None
+        pmt = wmc.induce(SSS(role='assistant', content='reply', user_id='oppa'), None,
+                         encode_vector=lambda trace: vector)
+        wmc.fill_pmt(pmt)
+        return pmt
+    first = turn('first topic', [1.0, 0.0])
+    second = turn('different topic', [0.0, 1.0])
+    assert not first.topic_boundary
+    assert second.topic_boundary
+    assert wmc.recall_pmt_schema() == [first, second]
+    assert wmc._cluster_registry[first.cluster_id] == [[1.0, 0.0]]
+    assert wmc._cluster_registry[second.cluster_id] == [[0.0, 1.0]]

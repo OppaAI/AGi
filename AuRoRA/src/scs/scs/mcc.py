@@ -55,8 +55,9 @@ Public interface:
 
 # System components
 import asyncio                                      # for fire-and-forget episodic binding and EMC recall timeout racing
-from concurrent.futures import ThreadPoolExecutor   # for type hint on executor parameter
-from datetime import datetime, timedelta            # for ISO wall-clock timestamps — (TODO) M1.6 replaces with hrs.blc
+from concurrent.futures import ThreadPoolExecutor, wait   # for type hint on executor parameter
+from datetime import datetime, timedelta
+import threading            # for ISO wall-clock timestamps — (TODO) M1.6 replaces with hrs.blc
 import numpy as np                                  # for building vector anchor
 
 # AGi components
@@ -89,6 +90,7 @@ class MemoryCoordinationCore:
         """
         self.logger = logger            # logger forwarded from CNC — all MCC methods emit through this handle
         self._executor = executor       # thread pool for blocking operations
+        self._init_binding_state()
 
         # Construct shared encoding engine — owned by MCC, passed to all cortices
         self._encoding_engine = EncodingEngine(             # one model load — shared across EMC, SMC, PMC
@@ -159,6 +161,7 @@ class MemoryCoordinationCore:
         induced_pmt: PMT | None = self.wmc.induce(
             sss            = sss,
             static_anchors = self._static_anchors,   # cached at bootup
+            encode_vector = self._encoding_engine.encode_engram,
         )
 
         if induced_pmt is None:                                                                     # user turn — PMT slot was empty, no eviction
@@ -171,23 +174,17 @@ class MemoryCoordinationCore:
 
         # Score filled PMT at induction — only fires on assistant turn (filled_pmt is None on user turn)
         if filled_pmt is not None:                                                                  # assistant turn only — user turn returns None
-            filled_pmt.vector = self._encoding_engine.encode_engram(filled_pmt.trace)
             pending_binding, score = self._score_pmt_at_induction(filled_pmt)                       # 5+1-factor induction gate — biological analogue: hippocampal tagging during experience
             filled_pmt.retention_score = score                                                      # cache composite score — WMC eviction priority key
             if pending_binding:                                                                     # PMT scored above induction threshold — bind to EMC immediately
                 filled_pmt.anchored = True                                                          # mark as hard-gated — protected from WMC eviction
-                _ = asyncio.get_running_loop().run_in_executor(                                     # recruit dormant thread — binding never blocks active cognition
-                    self._executor, self.emc.bind_pmt,                                              # async bind to EMC via executor
-                    filled_pmt.user_id, filled_pmt.generated_at.isoformat(), filled_pmt.trace                      # pass PMT identity, timestamp, and formatted trace
-                )
+                self._schedule_binding(self._bind_pmt_once, filled_pmt)
                 self.logger.debug("MCC induction path → EMC binding (high salience)")               # log immediate binding via induction gate
 
         # Bind evicted PMTs to episodic buffer
         # Run and forget — never blocks active cognition
         if evicted_pmts:                                                                            # evicted PMTs present — hand off to episodic buffer
-            _ = asyncio.get_running_loop().run_in_executor(                                         # recruit a dormant thread — binding never blocks active cognition
-                self._executor, self._bind_to_episodic_buffer, evicted_pmts                         # bind evicted PMTs to episodic buffer
-            )
+            self._schedule_binding(self._bind_to_episodic_buffer, evicted_pmts)
             self.logger.debug(                                                                      # log the binding transition of evicted PMTs to episodic buffer
                 f"MCC bound {len(evicted_pmts)} evicted PMT(s) → episodic buffer"
             )
@@ -203,14 +200,48 @@ class MemoryCoordinationCore:
             evicted_pmts (list[PMT]) : List of evicted PMTs from WMC
         """
         for evicted_pmt in evicted_pmts:
+            self._bind_pmt_once(evicted_pmt)
+
+    def _init_binding_state(self) -> None:
+        self._binding_lock = threading.Lock()
+        self._pending_lock = threading.Lock()
+        self._pending_bindings = set()
+        self._failed_bindings = {}
+        self._binding_closing = False
+
+    def _schedule_binding(self, function, *args) -> None:
+        with self._pending_lock:
+            if self._binding_closing:
+                raise RuntimeError("Memory coordinator is shutting down")
+            future = self._executor.submit(function, *args)
+            self._pending_bindings.add(future)
+        def complete(done):
+            with self._pending_lock:
+                self._pending_bindings.discard(done)
+            if done.exception() is not None:
+                self.logger.error(f"MCC binding task failed: {done.exception()}")
+        future.add_done_callback(complete)
+
+    def _bind_pmt_once(self, pmt: PMT) -> bool:
+        # A single lock coordinates immediate, eviction, and shutdown writes.
+        with self._binding_lock:
+            if getattr(pmt, 'episodic_bound', False):
+                return True
             try:
-                self.emc.bind_pmt(
-                    user_id=evicted_pmt.user_id,
-                    timestamp=evicted_pmt.generated_at.isoformat(),
-                    trace=evicted_pmt.trace,
+                saved = self.emc.bind_pmt(
+                    user_id=pmt.user_id,
+                    timestamp=pmt.generated_at.isoformat(),
+                    trace=pmt.trace,
                 )
             except Exception as error:
                 self.logger.error(f"MCC binding lapse for one PMT: {error}")
+                saved = False
+            if saved:
+                pmt.episodic_bound = True
+                self._failed_bindings.pop(id(pmt), None)
+                return True
+            self._failed_bindings[id(pmt)] = pmt
+            return False
 
     async def assemble_memory_context(self, user_id: str, user_prompt: str) -> list[dict]:
         """
@@ -339,19 +370,20 @@ class MemoryCoordinationCore:
         Flushes remaining WMC PMTs to EMC before shutdown,
         then waits for encoding cycle to drain before terminating.
         """
-        # Flush remaining WMC PMTs to EMC before shutdown
-        # M1.5 — full induction scoring replaces unconditional flush
-        memory_residue = self.wmc.forget_pmt_schema()                         # retrieve the remaining PMTs in the slots
-        if memory_residue:                                                    # remaining PMTs in WMC at shutdown
-            for i, pmt in enumerate(memory_residue):                          # score each remaining PMT through full induction gate
-                pending_binding, score = self._score_pmt_at_induction(pmt)    # same gate as wake — consistent scoring model
-                if pending_binding:                                           # PMT scored above induction threshold — bind before shutdown
-                    self.emc.bind_pmt(                                        # bind high-salience PMT to episodic buffer
-                        user_id=pmt.user_id,                                  # speaker identity — preserved from original PMT
-                        timestamp=pmt.generated_at.isoformat(),                              # induction timestamp — temporal anchor for recall
-                        trace=pmt.trace,                                      # formatted trace — embedding input and reinstatement
-                    )
-            self.logger.info(f"🧠 MCC flushed {len(memory_residue)} WMC PMT(s) → EMC on shutdown")  # log flush completion before encoding drain
+        # Wait for queued writes before closing the episodic store. This also
+        # prevents a queued eviction from writing after shutdown.
+        with self._pending_lock:
+            self._binding_closing = True
+            pending = tuple(self._pending_bindings)
+        if pending:
+            wait(pending)
+        memory_residue = self.wmc.forget_pmt_schema()
+        for pmt in (*memory_residue, *tuple(self._failed_bindings.values())):
+            pending_binding, _ = self._score_pmt_at_induction(pmt)
+            if pending_binding:
+                self._bind_pmt_once(pmt)
+        if self._failed_bindings:
+            self.logger.error(f"MCC shutdown: {len(self._failed_bindings)} memory binding(s) failed")
         self.emc.drain_encoding_cycle()                                       # drain staged work even with an empty WMC
 
         self.emc.terminate()                                                  # release EMC engram gateway file handles

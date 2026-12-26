@@ -466,8 +466,8 @@ class WorkingMemoryCortex:
         Fail condition (PMT rejected):
             - Cosine sim < EVENT_BOUNDARY_THRESHOLD (event boundary detected)
      
-        Rejection means the PMT is dropped from the induction pipeline entirely.
-        MCC receives None from induce() and decides whether to buffer or discard.
+        A failed comparison marks a topic boundary. The caller retains the
+        completed turn so a topic change cannot erase the exchange.
      
         Biological analogue: prefrontal gating of working memory (O'Reilly & Frank) —
         the PFC actively filters inputs to maintain coherent task representations,
@@ -487,7 +487,7 @@ class WorkingMemoryCortex:
      
         if not admitted:
             self.logger.debug(
-                f"WMC gate: event boundary — PMT rejected "
+                f"WMC gate: event boundary detected "
                 f"(sim={sim:.3f} < threshold={self._EVENT_BOUNDARY_THRESHOLD})"
             )
         return admitted
@@ -694,7 +694,7 @@ class WorkingMemoryCortex:
     # ══════════════════════════════════════════════════════════════════════════════
     #  induce — full induction pipeline
     # ══════════════════════════════════════════════════════════════════════════════
-    def induce(self, sss, static_anchors: list | None):
+    def induce(self, sss, static_anchors: list | None, encode_vector=None):
         """
         Full induction pipeline for one SSS turn.
     
@@ -706,7 +706,7 @@ class WorkingMemoryCortex:
             5. _score_retention        — salience * recency_decay * depth → cached on PMT
     
         Returns None on user turn (staged, not yet complete).
-        Returns None if PMT rejected at dynamic gate (event boundary detected).
+        Completed turns are always retained; a topic boundary is marked on the PMT.
         Returns completed, scored, clustered PMT — caller calls fill_pmt next.
     
         dynamic_anchor is read from self._dynamic_anchor — not passed as parameter.
@@ -725,11 +725,14 @@ class WorkingMemoryCortex:
         if completed is None:
             return None                                         # user turn — staged, nothing to gate or score yet
     
-        # Stage 2 — dynamic workspace gate: cheapest rejection — kill before any centroid math
-        if not self._dynamic_workspace_gate(completed):
-            self.logger.debug("WMC induce: PMT rejected — event boundary detected")
-            return None                                         # topic too distant — MCC decides what to do
-    
+        # Encode the complete exchange before semantic comparisons. An absent
+        # embedding leaves the boundary unknown and admits the turn as usual.
+        if encode_vector is not None:
+            completed.vector = encode_vector(completed.trace)
+        completed.topic_boundary = not self._dynamic_workspace_gate(completed)
+        if completed.topic_boundary:
+            self.logger.debug("WMC induce: topic boundary detected; retaining completed turn")
+
         # Stage 3 — cluster assignment: tag with cluster_id before scoring — no deque insert
         self._semantic_clustering(completed)
     

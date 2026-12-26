@@ -214,6 +214,8 @@ class PMT:
     depth_score     : float         = 0.0   # Factor 3 — logged at eviction boundary
 
     # ── flags ─────────────────────────────────────────────────────────────────
+    topic_boundary  : bool          = False # completed turn differs from the prior workspace
+    episodic_bound  : bool          = False # set only after the episodic staging write succeeds
     anchored        : bool          = False # hard-gated — protected from WMC eviction regardless of retention score
     cluster_id      : int           = -1    # assigned WMC semantic cluster — -1 = unassigned
     smc_candidate   : bool          = False # flagged for Dream Cycle semantic consolidation — TODO: SMC M2
