@@ -207,6 +207,7 @@ class PMT:
 
     # ── scoring ───────────────────────────────────────────────────
     vector          : list[float]   = field(default_factory=list)   # semantic vector — reused at EMC binding, no re-inference
+    chunk_count     : int           = 0     # cached context size for eviction
     retention_score : float         = 0.0   # composite induction score — WMC eviction priority key
     salience_score  : float         = 0.0   # Factor 1 — logged at eviction boundary
     novelty_factor  : float         = 1.0   # Factor 2 multiplier — inspectable at eviction boundary

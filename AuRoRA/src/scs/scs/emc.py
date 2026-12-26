@@ -694,11 +694,11 @@ class EpisodicMemoryCortex:
             for row in rows                                                           # iterate through each row
         ]
 
-    def reinstate_episodes(self, user_id: str, cue: str) -> list[Episode]:
+    def reinstate_episodes(self, user_id: str, cue: str, stage: bool = True) -> list[Episode]:
         """
-        Recall, fragment, sequence, format, and reinstate relevant episodes into the recall stream.
-        Full episodic reinstatement pipeline — MCC calls this once per turn.
-        Primary output is injection into the recall stream for MCC context assembly.
+        Recall, fragment, and sequence relevant episodes.
+        By default, stage the result in the recall stream. A caller with a
+        timeout can pass stage=False and stage only an accepted result.
 
         Pipeline:
             recall_episodes() → relevancy gate → fragment → sequence → format → recall stream
@@ -710,9 +710,10 @@ class EpisodicMemoryCortex:
         Args:
             user_id (str): ID of the user whose engrams to recall.
             cue (str)    : Current user prompt used as recall cue.
+            stage (bool): Whether to immediately publish the result.
 
         Returns:
-            list[Episode]: Reinstated episodes — informational only, primary output is recall stream injection.
+            list[Episode]: Filtered and sequenced episodes.
         """
         # Recall candidates
         raw_episodes: list[Episode] = self.recall_episodes(user_id, cue)                    # recall candidates via RRF dual-path retrieval
@@ -729,8 +730,14 @@ class EpisodicMemoryCortex:
         # Reorder episodes chronologically (oldest → newest)
         episode_scaffold: list[Episode] = self._episodic_scaffold.sequence(episode_scaffold) # sequence episodes in chronological order
 
-        if not episode_scaffold:                                                            # nothing to stage — skip
-            return []                                                                       # return if no filtered episodes
+        if stage:
+            self.stage_reinstated_episodes(episode_scaffold)
+        return episode_scaffold
+
+    def stage_reinstated_episodes(self, episode_scaffold: list[Episode]) -> None:
+        """Publish recalled episodes after the caller has accepted the result."""
+        if not episode_scaffold:
+            return
 
         lines = [                                                                           # system message header
             "Past memories (for context only — these are not the current conversation):",
@@ -747,8 +754,6 @@ class EpisodicMemoryCortex:
             "content": "\n".join(lines)                                                     # join all lines into a single string
         })
 
-        return episode_scaffold                                                             # return filtered episodes
-    
     def assess_emc(self) -> dict:
         """
         Return EMC health and storage stats.

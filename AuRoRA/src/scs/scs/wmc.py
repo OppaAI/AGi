@@ -103,7 +103,7 @@ class WorkingMemoryCortex:
     _RECENCY_HALF_LIFE_SECONDS = 300.0  # TODO: replace with WMC.RECENCY_HALF_LIFE_SECONDS
 
     def __init__(self, logger, chunk_sampler: ChunkSampler,
-                 global_chunk_limit: int = SCS.GLOBAL_CHUNK_LIMIT,
+                 global_chunk_limit: int | None = None,
                  pmt_slot_limit: int = WMC.PMT_SLOT_LIMIT,
                  pmt_slot_buffer: int = WMC.PMT_SLOT_BUFFER
                  ) -> None:
@@ -119,7 +119,7 @@ class WorkingMemoryCortex:
         """
         self.logger                  = logger                # logger forwarded from MCC — all WMC methods emit through this handle
         self.chunk_sampler           = chunk_sampler         # token estimator forwarded from HRM for more accurate token count
-        self.global_chunk_limit: int = global_chunk_limit    # maximum chunks WMC can sustain before eviction
+        self.global_chunk_limit: int = SCS.GLOBAL_CHUNK_LIMIT() if global_chunk_limit is None else global_chunk_limit
         self.pmt_slot_limit: int     = pmt_slot_limit        # maximum PMTs WMC can hold before eviction
         self.pmt_slot_buffer: int    = pmt_slot_buffer       # additional PMT buffer beyond Miller's Law limit
         self._active_pmt: PMT | None = None                  # induced user prompt pending pairing with AI response
@@ -130,7 +130,7 @@ class WorkingMemoryCortex:
         # Clustering and dynamic anchor state — initialized empty at boot
         self._dynamic_anchor: list[float] | None           = None   # running mean vector of all sustained PMTs — updated on fill and eviction
         self._cluster_registry: dict[int, list[list[float]]] = {}   # maps cluster_id → member PMT vectors — used to recompute centroids
-        self._next_cluster_id: int                         = 0      # monotonic counter — never reused, avoids id collision after collapse
+        self._next_cluster_id: int                         = 1      # monotonic counter — never reused, avoids id collision after collapse
         self._cluster_ages: dict[int, datetime]            = {}     # maps cluster_id → timestamp of first PMT — oldest cluster evicted on overflow
 
         self.logger.info(                                    # log entry on WMC initialization with configured capacity
@@ -194,8 +194,8 @@ class WorkingMemoryCortex:
                 # Memory trace identifier
                 trace_id        = "",                                                 # identifier of this PMT "PMT-<source>-<induced_at>
                 user_id         = sss.user_id,                                     # identifier of the user AuRoRA is interacting with
-                robot_id        = "",                                                 # identifier of the AuRoRA robot iteself
-                source          = "",                                                 # origin of the sensory stimulus
+                robot_id        = sss.robot_id,
+                source          = sss.source,
                 
                 # Memory trace lifecycle
                 state           = WMCState.INDUCED,                                # state: which phrase PMT is in (ie. induced to working memory)
@@ -214,7 +214,7 @@ class WorkingMemoryCortex:
             
                 # Retention-decision scores
                 #vector          = sss.vector,                                      # 
-                #salience_score  = sss.urgency,                                     #
+                salience_score  = sss.salience,
             
                 # Flags
                 #anchored        = False,
@@ -263,9 +263,8 @@ class WorkingMemoryCortex:
         if sss.role == "user":
             if self._active_pmt is not None:                                       # double user — append to staged PMT
                 self._active_pmt.trace        += f'\n{sss.user_id} said: "{sss.text}"'  # consistent format — mirror initial trace
-                self._active_pmt.vector        = sss.vector                        # latest user turn wins
                 self._active_pmt.salience_score = max(                             # keep highest urgency across appended turns
-                    self._active_pmt.salience_score, sss.urgency
+                    self._active_pmt.salience_score, sss.salience
                 )
                 self.logger.warning("WMC: second user SSS — appended to staged PMT")
                 return None                                                         # still incomplete — pair not ready
@@ -435,13 +434,13 @@ class WorkingMemoryCortex:
         Returns:
             tuple[float, float] — (depth_score, novelty_score), both in [0.0, 1.0]
         """
-        if static_anchors is None or not pmt.vector:
+        if not static_anchors or not pmt.vector:
             return 0.0, 1.0                                         # no anchor or no vector — depth undefined, novelty maximum
     
-        depth = max(
+        depth = max(0.0, min(1.0, max(
             self._cosine_sim(pmt.vector, anchor)
             for anchor in static_anchors                            # nearest cluster wins — any topic match counts
-        )
+        )))
         novelty = 1.0 - depth                                       # polar opposite — one axis, two poles
     
         return depth, novelty
@@ -547,6 +546,8 @@ class WorkingMemoryCortex:
             best_sim = -1.0
             best_id  = -1
             for cid in self._cluster_registry:
+                if cid == 0:
+                    continue  # reserved for explicitly anchored memories
                 centroid = self._cluster_mean(cid)
                 if centroid is None:
                     continue
@@ -601,23 +602,30 @@ class WorkingMemoryCortex:
             return
 
         oldest_id     = min(candidates, key=lambda cid: candidates[cid])    # oldest by first-PMT timestamp
-        remaining_ids = [cid for cid in self._cluster_registry if cid != oldest_id]
+        remaining_ids = [cid for cid in self._cluster_registry if cid not in (0, oldest_id)]
 
-        for pmt in self._pmt_slot:                                           # re-point affected PMTs in the deque
+        # Plan the move first. If a neighbour has no usable centroid, keep
+        # the original cluster rather than leaving dangling IDs behind.
+        assignments = []
+        for pmt in self._pmt_slot:
             if pmt.cluster_id != oldest_id:
                 continue
-            best_sim = -1.0
-            best_id  = oldest_id                                             # fallback — keeps old id if no neighbour
+            best_sim = float('-inf')
+            best_id = None
             for cid in remaining_ids:
                 centroid = self._cluster_mean(cid)
                 if centroid is None or not pmt.vector:
                     continue
                 sim = self._cosine_sim(pmt.vector, centroid)
                 if sim > best_sim:
-                    best_sim = sim
-                    best_id  = cid
-            pmt.cluster_id = best_id
+                    best_sim, best_id = sim, cid
+            if best_id is None:
+                return
+            assignments.append((pmt, best_id))
 
+        for pmt, best_id in assignments:
+            pmt.cluster_id = best_id
+            self._cluster_registry[best_id].append(pmt.vector)
         del self._cluster_registry[oldest_id]
         del self._cluster_ages[oldest_id]
         self.logger.debug(f"WMC cluster: collapsed cluster {oldest_id} → redistributed to neighbours")
@@ -634,7 +642,7 @@ class WorkingMemoryCortex:
         Cluster-awareness: eviction naturally drains low-score clusters first —
         retention score already encodes relevance, no explicit cluster selection needed.
 
-        Anchored PMTs (cluster_id=0) are eviction-protected — skipped unless slot is anchor-only.
+        Anchored PMTs are eviction-protected — skipped unless the slot is anchor-only.
         Calls _recompute_dynamic_anchor after each remove — slot has mutated.
 
         Args:
@@ -649,7 +657,7 @@ class WorkingMemoryCortex:
             self._sustained_chunks + induced_pmt_chunks > self.global_chunk_limit   # global chunk limit would be exceeded, or
             or len(self._pmt_slot) >= self.pmt_slot_limit + self.pmt_slot_buffer    # PMT slot limit reached
         ):
-            candidates = [p for p in self._pmt_slot if p.cluster_id != 0]          # prefer non-anchored PMTs
+            candidates = [p for p in self._pmt_slot if not p.anchored]          # prefer non-anchored PMTs
             if not candidates:
                 candidates = list(self._pmt_slot)                                   # all anchored — must evict anyway
 
@@ -686,7 +694,7 @@ class WorkingMemoryCortex:
     # ══════════════════════════════════════════════════════════════════════════════
     #  induce — full induction pipeline
     # ══════════════════════════════════════════════════════════════════════════════
-    def induce(self, sss, static_anchors: list | None, dynamic_anchor: list[float] | None = None):
+    def induce(self, sss, static_anchors: list | None):
         """
         Full induction pipeline for one SSS turn.
     
@@ -816,6 +824,8 @@ class WorkingMemoryCortex:
         self._active_vst    = None                                  # discard any incomplete induced VST
         self._sustained_chunks = 0                                   # reset sustained chunk count
         self._dynamic_anchor = None                                  # clear anchor — slot is empty
+        self._cluster_registry.clear()
+        self._cluster_ages.clear()
         self.logger.info(                                            # log the forgetting of the PMT schema from working memory
             f"🧹 WMC forgotten ({len(forgotten_pmt_schema)} PMTs)"
         )

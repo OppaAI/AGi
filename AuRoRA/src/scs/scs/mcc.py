@@ -159,7 +159,6 @@ class MemoryCoordinationCore:
         induced_pmt: PMT | None = self.wmc.induce(
             sss            = sss,
             static_anchors = self._static_anchors,   # cached at bootup
-            dynamic_anchor = self._dynamic_anchor,   # last built in assemble_memory_context
         )
 
         if induced_pmt is None:                                                                     # user turn — PMT slot was empty, no eviction
@@ -167,18 +166,19 @@ class MemoryCoordinationCore:
             return                                                                                      # early exit — no PMT to fill, no eviction
         
         # Fill induced PMT to WMC — returns evicted PMTs synchronously (fast, in-memory)
-        filled_pmt, evicted_pmts = self.wmc.fill_pmt(induced_pmt)                                   # induce turn into WMC — returns filled PMT and any displaced PMTs
+        evicted_pmts = self.wmc.fill_pmt(induced_pmt)
+        filled_pmt = induced_pmt                                   # induce turn into WMC — returns filled PMT and any displaced PMTs
 
         # Score filled PMT at induction — only fires on assistant turn (filled_pmt is None on user turn)
         if filled_pmt is not None:                                                                  # assistant turn only — user turn returns None
-            filled_pmt.vector      = self._encoding_engine.encode_engram(filled_pmt.trace)          # encode trace — clean formatted text, no JSON noise
+            filled_pmt.vector = self._encoding_engine.encode_engram(filled_pmt.trace)
             pending_binding, score = self._score_pmt_at_induction(filled_pmt)                       # 5+1-factor induction gate — biological analogue: hippocampal tagging during experience
             filled_pmt.retention_score = score                                                      # cache composite score — WMC eviction priority key
             if pending_binding:                                                                     # PMT scored above induction threshold — bind to EMC immediately
                 filled_pmt.anchored = True                                                          # mark as hard-gated — protected from WMC eviction
                 _ = asyncio.get_running_loop().run_in_executor(                                     # recruit dormant thread — binding never blocks active cognition
                     self._executor, self.emc.bind_pmt,                                              # async bind to EMC via executor
-                    filled_pmt.user_id, filled_pmt.timestamp, filled_pmt.trace                      # pass PMT identity, timestamp, and formatted trace
+                    filled_pmt.user_id, filled_pmt.generated_at.isoformat(), filled_pmt.trace                      # pass PMT identity, timestamp, and formatted trace
                 )
                 self.logger.debug("MCC induction path → EMC binding (high salience)")               # log immediate binding via induction gate
 
@@ -202,27 +202,16 @@ class MemoryCoordinationCore:
         Args:
             evicted_pmts (list[PMT]) : List of evicted PMTs from WMC
         """
-        try:                                                         # attempt binding evicted PMTs to episodic buffer
-            for evicted_pmt in evicted_pmts:                         # iterate through each evicted PMT
-                # Anchor vector safety net — depth check only, no full composite re-run
-                #depth_score = self._cosine_sim(                      # single cosine sim — last-chance gate at eviction boundary
-                #    evicted_pmt.vector, self._dynamic_anchor
-                #)
-                #if depth_score < SCS.WMC.EVICTION_THRESHOLD:         # below safety net threshold — truly forgotten
-                #    self.logger.debug(                               # log the discarded PMT at eviction boundary
-                #        "MCC eviction safety net — PMT discarded"
-                #    )
-                #    continue                                         # skip — not worth encoding into episodic memory
-                self.emc.bind_pmt(                                   # bind evicted PMT into episodic buffer
-                    user_id=evicted_pmt.user_id,                     # speaker identity of the original PMT
-                    timestamp=evicted_pmt.timestamp,                 # induction timestamp of the original PMT
-                    trace=evicted_pmt.trace,                         # formatted trace — embedding input and reinstatement
+        for evicted_pmt in evicted_pmts:
+            try:
+                self.emc.bind_pmt(
+                    user_id=evicted_pmt.user_id,
+                    timestamp=evicted_pmt.generated_at.isoformat(),
+                    trace=evicted_pmt.trace,
                 )
-        except Exception as e:                                       # if binding lapse occurs, log and continue
-            self.logger.error(                                       # Log the binding lapse
-                f"MCC binding lapse — {len(evicted_pmts)} PMT(s) unbound: {e}",
-            )
-            
+            except Exception as error:
+                self.logger.error(f"MCC binding lapse for one PMT: {error}")
+
     async def assemble_memory_context(self, user_id: str, user_prompt: str) -> list[dict]:
         """
         Assemble the full memory context for the cognitive engine.
@@ -248,13 +237,19 @@ class MemoryCoordinationCore:
         reinstated_episodes: list[Episode] = []                              # holds reinstated episodes from EMC
         try:                                                                 # attempt to recall EMC episodes
             future = asyncio.get_running_loop().run_in_executor(             # recruit a dormant thread — EMC recall blocks on encoding engine
-                self._executor, self.emc.reinstate_episodes, user_id, user_prompt     # reinstate relevant episodes using current prompt as cue
+                self._executor, self.emc.reinstate_episodes, user_id, user_prompt, False     # reinstate relevant episodes using current prompt as cue
             )
             reinstated_episodes = await asyncio.wait_for(                    # await with timeout — recall must not stall inference
                 future, timeout=SCS.EMC.RECALL_TIMEOUT                       # set a time limit for recall of episodic memory traces
             )
         except asyncio.TimeoutError:                                         # recall exceeded time limit — cancel dormant thread
             self.logger.warning("⚠️  EMC recall timed out — proceeding without episodic context")    # log the timeout error while recalling EMC episodes
+        except Exception as error:
+            self.logger.warning(f"EMC recall failed; proceeding without episodic context: {error}")
+
+        # Only publish a result returned within the deadline. A timed-out worker
+        # may still finish, but cannot mutate this or a later conversation.
+        self.emc.stage_reinstated_episodes(reinstated_episodes)
 
         # Reinstate WMC PMTs after EMC episodes — for chronological order in memory context
         self.emc.episodic_buffer.stage_episode_list(recalled_pmts)           # inject recalled WMC PMTs into episodic buffer after EMC episodes — preserves chronological order
@@ -335,6 +330,7 @@ class MemoryCoordinationCore:
             - Procedural memory (PMC) — permanent (future)
         """
         self.wmc.forget_pmt_schema()                        # clear all sustained PMTs from working memory
+        self._dynamic_anchor = None
         self.logger.info("🧹 Working memory forgotten")     # log entry on successful working memory forgetting
 
     def close(self) -> None:
@@ -352,11 +348,11 @@ class MemoryCoordinationCore:
                 if pending_binding:                                           # PMT scored above induction threshold — bind before shutdown
                     self.emc.bind_pmt(                                        # bind high-salience PMT to episodic buffer
                         user_id=pmt.user_id,                                  # speaker identity — preserved from original PMT
-                        timestamp=pmt.timestamp,                              # induction timestamp — temporal anchor for recall
+                        timestamp=pmt.generated_at.isoformat(),                              # induction timestamp — temporal anchor for recall
                         trace=pmt.trace,                                      # formatted trace — embedding input and reinstatement
                     )
             self.logger.info(f"🧠 MCC flushed {len(memory_residue)} WMC PMT(s) → EMC on shutdown")  # log flush completion before encoding drain
-            self.emc.drain_encoding_cycle()                                   # wait for binding stream to encode before terminating
+        self.emc.drain_encoding_cycle()                                       # drain staged work even with an empty WMC
 
         self.emc.terminate()                                                  # release EMC engram gateway file handles
         self.logger.info("🗄️  MCC shutdown sequence complete")                # log completion of MCC shutdown
@@ -383,7 +379,8 @@ class MemoryCoordinationCore:
                 vectors.append(np.frombuffer(episode.encoding, dtype=np.float32))# packed bytes → ndarray view, no copy
     
         if not vectors:                                                          # nothing active — anchor is undefined
-            return                                                               # leave self._dynamic_anchor unchanged; caller handles absence
+            self._dynamic_anchor = None
+            return
     
         self._dynamic_anchor = np.mean(vectors, axis=0).tolist()                 # mean population vector → list[float] to match PMT.vector contract
         
