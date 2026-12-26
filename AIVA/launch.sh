@@ -577,7 +577,7 @@ start_llama_backends() {
       error "llama.cpp router did not become healthy; check: journalctl --user -u aiva-brain"
       return 1
     fi
-    success "Router ready  ${C_DIM}(Ministral-3-8B + voyage-4-nano · :$LLM_PORT)${C_RESET}"
+    success "Router ready  ${C_DIM}(:$LLM_PORT)${C_RESET}"
     return 0
   fi
 
@@ -651,6 +651,20 @@ start_strata_backend() {
 if [[ "$START_CHAT" == "1" ]]; then
   start_llama_backends
   start_strata_backend
+  if [[ "${AIVA_TTS_ENABLED:-1}" == "1" ]]; then
+    TTS_PORT="${AIVA_TTS_PORT:-18089}"
+    TTS_BIN="${AIVA_TTS_BIN:-$HOME/omni-demo/bin/speech}"
+    TTS_MODEL="${AIVA_TTS_MODEL:-$HOME/omni-demo/models/irodori/Irodori-TTS-1.3B-v5-Q8_0.gguf}"
+    export AIVA_TTS_PORT
+    if port_busy "$TTS_PORT"; then
+      info "Reusing voice service on :$TTS_PORT."
+    elif [[ -x "$TTS_BIN" && -f "$TTS_MODEL" ]]; then
+      start_service irodori env "LD_LIBRARY_PATH=$(dirname "$TTS_BIN")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+        "$TTS_BIN" serve "$TTS_MODEL" --device "${AIVA_TTS_DEVICE:-Vulkan0}" --host 127.0.0.1 --port "$TTS_PORT"
+    else
+      warn "Irodori is unavailable; chat will continue without voice."
+    fi
+  fi
 fi
 
 start_service rosbridge ros2 launch rosbridge_server rosbridge_websocket_launch.xml address:=127.0.0.1
