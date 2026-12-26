@@ -2151,8 +2151,8 @@
         {
           "path": ".",
           "commits": 53,
-          "insertions": 8711,
-          "deletions": 2994
+          "insertions": 6356,
+          "deletions": 2507
         },
         {
           "path": "diagnostic/scorecard",
@@ -2163,8 +2163,8 @@
       ],
       "totals": {
         "commits": 56,
-        "insertions": 8717,
-        "deletions": 2994
+        "insertions": 6362,
+        "deletions": 2507
       },
       "tags": [
         "automation",
@@ -2269,6 +2269,18 @@
       },
       "repos": [
         {
+          "path": "capability/canvas",
+          "commits": 1,
+          "insertions": 25,
+          "deletions": 7
+        },
+        {
+          "path": "AIVA/telepathy",
+          "commits": 1,
+          "insertions": 19,
+          "deletions": 3
+        },
+        {
           "path": "diagnostic/scorecard",
           "commits": 1,
           "insertions": 70260,
@@ -2276,9 +2288,9 @@
         }
       ],
       "totals": {
-        "commits": 1,
-        "insertions": 70260,
-        "deletions": 0
+        "commits": 3,
+        "insertions": 70304,
+        "deletions": 10
       },
       "tags": [
         "benchmark",
@@ -2303,8 +2315,8 @@
         {
           "path": "diagnostic/scorecard",
           "commits": 50,
-          "insertions": 204074,
-          "deletions": 200267
+          "insertions": 202661,
+          "deletions": 165572
         },
         {
           "path": "../AuRoRA",
@@ -2315,8 +2327,8 @@
       ],
       "totals": {
         "commits": 87,
-        "insertions": 211272,
-        "deletions": 201887
+        "insertions": 209859,
+        "deletions": 167192
       },
       "tags": [
         "automation",
@@ -2340,21 +2352,21 @@
       "repos": [
         {
           "path": ".",
-          "commits": 1,
-          "insertions": 144,
-          "deletions": 0
+          "commits": 3,
+          "insertions": 383,
+          "deletions": 11
         },
         {
           "path": "diagnostic/scorecard",
-          "commits": 1,
-          "insertions": 1797,
-          "deletions": 16
+          "commits": 14,
+          "insertions": 31645,
+          "deletions": 19856
         }
       ],
       "totals": {
-        "commits": 2,
-        "insertions": 1941,
-        "deletions": 16
+        "commits": 17,
+        "insertions": 32028,
+        "deletions": 19867
       },
       "tags": [
         "benchmark",
@@ -2365,6 +2377,144 @@
       "drafting": null,
       "sections": 3,
       "words": 238
+    },
+    {
+      "date": "2026-12-21",
+      "label": "Dec 21, 2026",
+      "title": "Dev Journal \u2014 Dec 21, 2026",
+      "file": "docs/journal/Dec-2026/12-21-2026.md",
+      "window": {
+        "since": "2026-12-21 00:00:00 -0700",
+        "until": "2026-12-21 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 17,
+          "deletions": 0
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 1,
+          "insertions": 3822,
+          "deletions": 52
+        }
+      ],
+      "totals": {
+        "commits": 2,
+        "insertions": 3839,
+        "deletions": 52
+      },
+      "tags": [
+        "eval",
+        "harness"
+      ],
+      "drafting": "Codex (agent) \u2014 backfill pass \u2014 2026-12-26 UTC",
+      "sections": 3,
+      "words": 87
+    },
+    {
+      "date": "2026-12-22",
+      "label": "Dec 22, 2026",
+      "title": "Dev Journal \u2014 Dec 22, 2026",
+      "file": "docs/journal/Dec-2026/12-22-2026.md",
+      "window": {
+        "since": "2026-12-22 00:00:00 -0700",
+        "until": "2026-12-22 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 4,
+          "insertions": 32455,
+          "deletions": 1034
+        }
+      ],
+      "totals": {
+        "commits": 4,
+        "insertions": 32455,
+        "deletions": 1034
+      },
+      "tags": [
+        "eval",
+        "harness"
+      ],
+      "drafting": "Codex (agent) \u2014 backfill pass \u2014 2026-12-26 UTC",
+      "sections": 2,
+      "words": 59
+    },
+    {
+      "date": "2026-12-23",
+      "label": "Dec 23, 2026",
+      "title": "Dev Journal \u2014 Dec 23, 2026",
+      "file": "docs/journal/Dec-2026/12-23-2026.md",
+      "window": {
+        "since": "2026-12-23 00:00:00 -0700",
+        "until": "2026-12-23 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 1,
+          "insertions": 1,
+          "deletions": 0
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 8,
+          "insertions": 23840,
+          "deletions": 12947
+        }
+      ],
+      "totals": {
+        "commits": 9,
+        "insertions": 23841,
+        "deletions": 12947
+      },
+      "tags": [
+        "eval",
+        "harness"
+      ],
+      "drafting": "Codex (agent) \u2014 backfill pass \u2014 2026-12-26 UTC",
+      "sections": 3,
+      "words": 116
+    },
+    {
+      "date": "2026-12-24",
+      "label": "Dec 24, 2026",
+      "title": "Dev Journal \u2014 Dec 24, 2026",
+      "file": "docs/journal/Dec-2026/12-24-2026.md",
+      "window": {
+        "since": "2026-12-24 00:00:00 -0700",
+        "until": "2026-12-24 23:59:59 -0700"
+      },
+      "repos": [
+        {
+          "path": ".",
+          "commits": 2,
+          "insertions": 1,
+          "deletions": 2
+        },
+        {
+          "path": "diagnostic/scorecard",
+          "commits": 7,
+          "insertions": 41797,
+          "deletions": 12890
+        }
+      ],
+      "totals": {
+        "commits": 9,
+        "insertions": 41798,
+        "deletions": 12892
+      },
+      "tags": [
+        "eval",
+        "harness"
+      ],
+      "drafting": "Codex (agent) \u2014 backfill pass \u2014 2026-12-26 UTC",
+      "sections": 3,
+      "words": 103
     }
   ]
 }
