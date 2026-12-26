@@ -60,11 +60,8 @@ models/**/*.gguf
 models/inkling-2-mini
 models/ministral3-8b
 models/mossimage
-models/occamy-abl-miniplus-v2.1
-models/occamy-ornith-35b-a3b-mtp
 models/qwen4-35b-a3b-uncensored
 models/smollm2-135m
-models/swift-1.5-qwen3.8-27b
 models/voyage-4-nano
 models/qwen4-35b-gsq-iq3xxs-sc117
 models/nanbeige4.3-3b
@@ -74,9 +71,6 @@ models/zaya1.5-8b-diffusion
 models/sensenova-loop-9b
 models/spark-x2.6-4b
 models/lfm3-1.7b
-models/caveling-gsq-iq3s
-models/cyber-tiel-coder-35b-a3b-mtp
-models/occamy-1.0-abliterated-apex-q6k
 
 
 
