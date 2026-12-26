@@ -123,7 +123,12 @@ endpoint is configured.
 | Cypher and Shell's signal-scheme registry | Signal message/codec and scheme selection | No; libraries/message package |
 | Canvas and Imaging | Drawing and image-generation capabilities called by the receptor | No; Python packages (MOSS may run as a sidecar) |
 | llama.cpp router / model server | OpenAI-compatible inference endpoint | No; separate process |
+| Irodori speech.cpp server | Optional local speech synthesis used by Console | No; separate process |
 | `aiva_presence` | Optional HTTP heartbeat process | No |
+
+When enabled, the AIVA launcher starts or reuses the local Irodori service. After a chat reply completes, Console requests speech from its `/api/speech` endpoint, which proxies text to the loopback speech server; the browser plays the returned audio. The composer speaker button mutes playback. The voice service defaults to the existing omni-demo Irodori model and an unconditioned voice; `AIVA_TTS_BIN`, `AIVA_TTS_MODEL`, `AIVA_TTS_PORT`, `AIVA_TTS_DEVICE`, and `AIVA_TTS_VOICE` override these settings. `AIVA_TTS_ENABLED=0` disables launcher startup. The speech model reports Japanese as its supported language, so English quality needs a live check. This implementation speaks after the text response finishes, not as a streaming voice conversation.
+
+Gemma 4 E4B is available as the `gemma-4-e4b` router preset with an 8K context and a multimodal projector. The machine's local `.env` selects it. A router already running with an older preset must be restarted before it can see the new entry. The default Docker setup pins the router to GPU 0 and RustingStrata to GPU 1; Irodori defaults to Vulkan0 and shares the router's GPU. Confirm free VRAM before starting them.
 
 The AIVA launcher does not start the separate AuRoRA robot runtime. AuRoRA's
 SCS, HRM, and legacy TMS packages are not part of AIVA's PC chat path. The

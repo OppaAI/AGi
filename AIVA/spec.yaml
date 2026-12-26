@@ -17,11 +17,11 @@ tracts:
   memory_connect: mind/memory
   canvas_connect: capability/canvas
   imaging_connect: capability/imaging
-  augmented_reality_connect: ../augmented-reality
-  telekinesis_connect: ../capability/telekinesis
-  toolbox_connect: ../capability/toolbox
-  research_connect: ../capability/research
-  scorecard_connect: ../diagnostic/scorecard
+  augmented_reality_connect: augmented-reality
+  telekinesis_connect: capability/telekinesis
+  toolbox_connect: capability/toolbox
+  research_connect: capability/research
+  scorecard_connect: diagnostic/scorecard
   python_environment: .venv
   ros_setup: /opt/ros/jazzy/setup.bash
   llama_cpp_connect: ~/llama.cpp

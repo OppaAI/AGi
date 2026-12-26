@@ -114,7 +114,9 @@ class AIVAWakeup:
         path = Path(value).expanduser()
         if not path.is_absolute():
             base = self.spec_file.parent
-            if name in ("canvas_source", "imaging_source"):
+            if name in ("canvas_source", "imaging_source", "augmented_reality",
+                        "telekinesis_source", "toolbox_source", "research_source",
+                        "scorecard_dir"):
                 base = self.resolve("agi_root")
             path = base / path
         return path.resolve()
