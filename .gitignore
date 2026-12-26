@@ -105,3 +105,5 @@ backups/
 models/agents-a1-4b
 models/minicpm5-2b
 models/neohorse-1-4b
+models/dory2.0-4b
+models/villanova2-15b-a3b-vl
