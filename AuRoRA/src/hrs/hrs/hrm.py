@@ -214,14 +214,14 @@ Rules:
             ENCODING_CYCLE_TIMEOUT: float     = 30.0        # [INTRINSIC] max seconds to wait for encoding thread clean exit on shutdown
             ENCODING_DIM: int                 = 768         # [STATIC]    embedding vector dimensionality
             ENCODING_PRIME_CAPACITY: int      = 256         # [INTRINSIC] max entries in embedding LRU cache
-            ENCODING_PRIME_KEY_LEN: int       = 256         # [INTRINSIC] max characters hashed per cache key
+            ENCODING_PRIME_KEY_LEN: int       = 256         # [LEGACY] retained for encoder constructor compatibility
 
             RECALL_RESERVE: int               = 8192        # [INTRINSIC] tokens reserved in context window for recalled episodes
             RECALL_SURFACE_LIMIT: int         = 3           # [INTRINSIC] max episodes returned per recall query (post-RRF)
             RECALL_POOL: int                  = 15          # [INTRINSIC] per-retriever candidate count — RECALL_SURFACE_LIMIT × RECALL_POOL fed into RRF
             RECALL_TIMEOUT: float             = 2.0         # [INTRINSIC] max seconds for a full recall cycle (query encode + KNN + FTS5 + RRF)
             RECOVERY_BATCH_SIZE: int          = 50          # [INTRINSIC] max unencoded episodes loaded per startup recovery batch
-            RELEVANCE_THRESHOLD: float        = 0.45        # [INTRINSIC] minimum RRF score for an episode to pass recall filter
+            RELEVANCE_THRESHOLD: float        = 0.45        # [INTRINSIC] minimum retrieval match score for an episode to pass recall filter
 
             @classmethod
             def RECALL_DEPTH(cls) -> int:

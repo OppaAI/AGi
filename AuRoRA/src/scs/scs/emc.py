@@ -447,7 +447,8 @@ class EncodingCycle:
                             engram   = _translate_engram(episode),          # translate Episode → engram dict for staging — encoding excluded until consolidation
                             ecx_conn = encoder_conn,                        # connection to episodic buffer
                         )
-                        self._recovered_staging_ids.add(episode.staging_id)
+                        with self._episodic_buffer_lock:
+                            self._recovered_staging_ids.add(episode.staging_id)
       
                 # Encode the episode trace into a semantic vector
                 encoded_episode: list[float] = self._encoding_engine.encode_engram(episode.trace)  # encode trace into semantic vector
@@ -456,8 +457,7 @@ class EncodingCycle:
                     self.logger.warning(                                            # log the warning message of unavailability of the encoding engine
                         f"EMC encode skipped — encoding engine unavailable (date={episode.date})"
                     )
-                    with self._episodic_buffer_lock:                                # hold lock for appendleft
-                        self._episodic_buffer._binding_stream.appendleft(episode)   # requeue for next theta cycle
+                    self._requeue_episode(episode)
                     continue                                                        # continue to the next episode
     
                 # Pack encoded episode vector as fp32 binary for engram storage
@@ -468,8 +468,7 @@ class EncodingCycle:
                 except Exception as error:
                     encoder_conn.rollback()
                     self.logger.warning(f"EMC consolidation failed; retrying staged episode: {error}")
-                    with self._episodic_buffer_lock:
-                        self._episodic_buffer._binding_stream.appendleft(episode)
+                    self._requeue_episode(episode)
                     continue
     
                 self.logger.debug(                                                  # log successful synaptic consolidation of the episode
@@ -479,30 +478,40 @@ class EncodingCycle:
         encoder_conn.close()                                                        # close the encoder connection
         self.logger.info("EMC encoding cycle stopped")                              # log the stop of the EMC encoding cycle
 
+    def _requeue_episode(self, episode: Episode) -> None:
+        """Retry a staged episode without evicting another queued episode."""
+        with self._episodic_buffer_lock:
+            if len(self._episodic_buffer._binding_stream) < EMC.BINDING_STREAM_LIMIT:
+                self._episodic_buffer._binding_stream.appendleft(episode)
+            elif episode.staging_id is not None:
+                # It remains durable on disk and will be found when space opens.
+                self._recovered_staging_ids.discard(episode.staging_id)
+
     def _recover_staged_capacity(self) -> int:
         """Load staged rows into free queue capacity without duplicating queued rows."""
-        with self._episodic_buffer_lock:
-            available = EMC.BINDING_STREAM_LIMIT - len(self._episodic_buffer._binding_stream)
-            if available <= 0:
-                return 0
-            rows = self._ecx.retrieve_staged_batch(
-                batch_size=max(EMC.RECOVERY_BATCH_SIZE, EMC.BINDING_STREAM_LIMIT * 2),
-                offset=0,
-            )
-            recovered = 0
-            for row in rows:
-                staging_id = row["id"]
-                if staging_id in self._recovered_staging_ids:
-                    continue
-                self._episodic_buffer._binding_stream.append(Episode(
-                    staging_id=staging_id, user_id=row["user_id"],
-                    timestamp=row["timestamp"], date=row["date"], trace=row["trace"],
-                ))
-                self._recovered_staging_ids.add(staging_id)
-                recovered += 1
-                if recovered >= available:
-                    break
-            return recovered
+        with self._inscription_lock:
+            with self._episodic_buffer_lock:
+                available = EMC.BINDING_STREAM_LIMIT - len(self._episodic_buffer._binding_stream)
+                if available <= 0:
+                    return 0
+                rows = self._ecx.retrieve_staged_batch(
+                    batch_size=max(EMC.RECOVERY_BATCH_SIZE, EMC.BINDING_STREAM_LIMIT * 2),
+                    offset=0,
+                )
+                recovered = 0
+                for row in rows:
+                    staging_id = row["id"]
+                    if staging_id in self._recovered_staging_ids:
+                        continue
+                    self._episodic_buffer._binding_stream.append(Episode(
+                        staging_id=staging_id, user_id=row["user_id"],
+                        timestamp=row["timestamp"], date=row["date"], trace=row["trace"],
+                    ))
+                    self._recovered_staging_ids.add(staging_id)
+                    recovered += 1
+                    if recovered >= available:
+                        break
+                return recovered
 
     def trigger_theta_rhythm(self) -> None:    
         """
@@ -549,6 +558,9 @@ class EncodingCycle:
                     ecx_conn  = encoder_conn, commit=False,                     # defer commit until all indexes are written
                 )
             encoder_conn.commit()
+            if episode.staging_id is not None:
+                with self._episodic_buffer_lock:
+                    self._recovered_staging_ids.discard(episode.staging_id)
     
     def stop_cycle(self) -> None:
         """Signal the encoding cycle to stop and wait for clean exit."""
@@ -639,26 +651,32 @@ class EpisodicMemoryCortex:
             trace     = self._chunk_sampler.truncate(trace, EMC.EPISODE_CONTENT_LIMIT),         # truncate to engram limit before binding
         )
 
-        try:                                                                                    # attempt to bind the evicted PMT into episodic buffer
-            with self._inscription_lock:
+        # The encoding cycle owns the lock and the set of IDs already queued
+        # or being processed. Staging is the durable commit point.
+        cycle = self._encoding_cycle
+        try:
+            with cycle._inscription_lock:
                 episode.staging_id = self._ecx.stage_engram(_translate_engram(episode))
-                self._recovered_staging_ids.add(episode.staging_id)
-            with self._episodic_buffer_lock:                                                    # hold lock for binding stream append
-                _binding_stream = self.episodic_buffer._binding_stream                          # reference for capacity check
-                if len(_binding_stream) >= EMC.BINDING_STREAM_LIMIT:                            # at capacity — oldest will be silently dropped by deque maxlen
-                    self.logger.warning(                                                        # warn — encoding engine may be offline or falling behind
-                        f"⚠️  EMC binding stream at capacity ({EMC.BINDING_STREAM_LIMIT}) — "
-                        f"oldest episode dropped. Encoding engine may be offline."
-                    )
-                _binding_stream.append(episode)                                                 # queue episode — oldest dropped automatically if at maxlen
-            self._encoding_cycle.trigger_theta_rhythm()                                         # wake encoding cycle — theta rhythm
-            self.logger.debug(                                                                  # log the binding of the evicted PMT into episodic buffer
-                f"EMC buffer ← {self._chunk_sampler.probe(trace)} chunks"
-            )
-            return True                                                                         # indicate successful binding
-        except Exception as e:
-            self.logger.warning(f"EMC binding PMT failed: {e}")                                 # log failure with reason
-            return False                                                                        # indicate failure during binding
+                with self._episodic_buffer_lock:
+                    queue = self.episodic_buffer._binding_stream
+                    if len(queue) < EMC.BINDING_STREAM_LIMIT:
+                        queue.append(episode)
+                        cycle._recovered_staging_ids.add(episode.staging_id)
+                    else:
+                        # Leave it unmarked in SQLite for the recovery scan.
+                        self.logger.warning("EMC binding queue full; staged memory will be recovered")
+        except Exception as error:
+            if episode.staging_id is None:
+                self.logger.warning(f"EMC binding PMT failed: {error}")
+                return False
+            # The staging transaction committed. A retry would create a duplicate.
+            self.logger.warning(f"EMC staged memory but could not queue it: {error}")
+
+        try:
+            cycle.trigger_theta_rhythm()
+        except Exception as error:
+            self.logger.warning(f"EMC staged memory but could not wake encoder: {error}")
+        return True
 
     def recall_episodes(self, user_id: str, cue: str) -> list[Episode]:
         """
@@ -677,7 +695,7 @@ class EpisodicMemoryCortex:
     
         recall_cue: RecallCue = self._encoding_engine.encode_cue(cue)                 # encode cue into vector + raw text for dual-path recall
         rows: list[Episode] = self._ecx.recall_engram(                                # semantic + lexical RRF fusion — handled by MSB
-            user_id, recall_cue, EMC.RECALL_SURFACE_LIMIT, EMC.RECALL_DEPTH
+            user_id, recall_cue, EMC.RECALL_SURFACE_LIMIT, EMC.RECALL_DEPTH()
         )
     
         return [                                                                      # map SQL rows to Episode dataclasses at the EMC boundary
@@ -694,7 +712,7 @@ class EpisodicMemoryCortex:
             for row in rows                                                           # iterate through each row
         ]
 
-    def reinstate_episodes(self, user_id: str, cue: str, stage: bool = True) -> list[Episode]:
+    def reinstate_episodes(self, user_id: str, cue: str, stage: bool = True, relevance_threshold: float | None = None) -> list[Episode]:
         """
         Recall, fragment, and sequence relevant episodes.
         By default, stage the result in the recall stream. A caller with a
@@ -711,6 +729,7 @@ class EpisodicMemoryCortex:
             user_id (str): ID of the user whose engrams to recall.
             cue (str)    : Current user prompt used as recall cue.
             stage (bool): Whether to immediately publish the result.
+            relevance_threshold: Optional threshold for this session.
 
         Returns:
             list[Episode]: Filtered and sequenced episodes.
@@ -718,10 +737,11 @@ class EpisodicMemoryCortex:
         # Recall candidates
         raw_episodes: list[Episode] = self.recall_episodes(user_id, cue)                    # recall candidates via RRF dual-path retrieval
 
-        # Relevancy gate — EMC owns this threshold
+        threshold = EMC.RELEVANCE_THRESHOLD if relevance_threshold is None else relevance_threshold
+        # Relevancy gate — threshold is scoped to this request.
         episode_scaffold: list[Episode] = [                                                 # filter out irrelevant episodes
             episode for episode in raw_episodes                                             # iterate over raw episodes 
-            if episode.relevancy >= EMC.RELEVANCE_THRESHOLD                                 # episode must meet relevance threshold
+            if episode.relevancy >= threshold                                 # episode must meet relevance threshold
         ]
 
         # Memory fragmenting — surface fragments of memory when recall reserve is exceeded
@@ -792,16 +812,18 @@ class EpisodicMemoryCortex:
         Args:
             timeout (float): Max seconds to wait — prevents hanging on shutdown
         """
-        expiry_time = time.time() + timeout                                 # calculate expiry time from now
-        while time.time() < expiry_time:                                    # keep checking until expiry time
-            with self._episodic_buffer_lock:                                # hold lock for accurate count
-                if not self.episodic_buffer._binding_stream:                # binding stream empty — safe to terminate
-                    self.logger.info("✅ EMC binding stream drained")       # log successful drain
-                    return
-            time.sleep(0.1)                                                 # yield — encoding cycle runs on its own thread
-        self.logger.warning(                                                # expiry time reached — some PMTs may be lost
-            "⚠️  EMC drain timeout — some PMTs may not have been consolidated"
-        )
+        # Queued items can already have been popped for encoding. The durable
+        # staging table includes queued, in-flight, and overflowed work.
+        expiry_time = time.monotonic() + timeout
+        self._encoding_cycle.trigger_theta_rhythm()
+        while time.monotonic() < expiry_time:
+            with self._encoding_cycle._inscription_lock:
+                pending = self._ecx.retrieve_staged_batch(batch_size=1, offset=0)
+            if not pending:
+                self.logger.info("✅ EMC staging table drained")
+                return
+            time.sleep(0.1)
+        self.logger.warning("⚠️  EMC drain timeout — staged memories remain for recovery")
 
     def terminate(self) -> None:
         """

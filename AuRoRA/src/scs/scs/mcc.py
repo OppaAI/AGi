@@ -80,7 +80,7 @@ class MemoryCoordinationCore:
     — CNC never touches WMC or EMC directly.
     """
 
-    def __init__(self, logger, executor: ThreadPoolExecutor) -> None:
+    def __init__(self, logger, executor: ThreadPoolExecutor, recall_salience_bias: float = 0.0) -> None:
         """
         Initiatiate the Memory Coordination Core and prepare its memory layers for operation.
 
@@ -91,6 +91,7 @@ class MemoryCoordinationCore:
         self.logger = logger            # logger forwarded from CNC — all MCC methods emit through this handle
         self._executor = executor       # thread pool for blocking operations
         self._init_binding_state()
+        self._recall_threshold = max(0.0, min(1.0, EMC.RELEVANCE_THRESHOLD - recall_salience_bias))
 
         # Construct shared encoding engine — owned by MCC, passed to all cortices
         self._encoding_engine = EncodingEngine(             # one model load — shared across EMC, SMC, PMC
@@ -99,7 +100,7 @@ class MemoryCoordinationCore:
             cue_prefix      = EMC.ENCODING_CUE_PREFIX,      # query prefix for recall cues
             engram_prefix   = EMC.ENCODING_ENGRAM_PREFIX,   # document prefix for engrams
             prime_capacity  = EMC.ENCODING_PRIME_CAPACITY,  # max LRU prime entries before eviction
-            prime_key_len   = EMC.ENCODING_PRIME_KEY_LEN,   # max chars hashed per prime key
+            prime_key_len   = EMC.ENCODING_PRIME_KEY_LEN,   # legacy argument; cache uses the complete input
         )
 
         # Ensure engram gateway exists
@@ -179,7 +180,7 @@ class MemoryCoordinationCore:
             if pending_binding:                                                                     # PMT scored above induction threshold — bind to EMC immediately
                 filled_pmt.anchored = True                                                          # mark as hard-gated — protected from WMC eviction
                 self._schedule_binding(self._bind_pmt_once, filled_pmt)
-                self.logger.debug("MCC induction path → EMC binding (high salience)")               # log immediate binding via induction gate
+                self.logger.debug("MCC induction path → EMC staging (save-all policy)")               # log immediate binding via induction gate
 
         # Bind evicted PMTs to episodic buffer
         # Run and forget — never blocks active cognition
@@ -268,7 +269,8 @@ class MemoryCoordinationCore:
         reinstated_episodes: list[Episode] = []                              # holds reinstated episodes from EMC
         try:                                                                 # attempt to recall EMC episodes
             future = asyncio.get_running_loop().run_in_executor(             # recruit a dormant thread — EMC recall blocks on encoding engine
-                self._executor, self.emc.reinstate_episodes, user_id, user_prompt, False     # reinstate relevant episodes using current prompt as cue
+                self._executor, self.emc.reinstate_episodes, user_id, user_prompt, False,
+                getattr(self, "_recall_threshold", EMC.RELEVANCE_THRESHOLD)     # reinstate relevant episodes using current prompt as cue
             )
             reinstated_episodes = await asyncio.wait_for(                    # await with timeout — recall must not stall inference
                 future, timeout=SCS.EMC.RECALL_TIMEOUT                       # set a time limit for recall of episodic memory traces
@@ -417,18 +419,12 @@ class MemoryCoordinationCore:
         self._dynamic_anchor = np.mean(vectors, axis=0).tolist()                 # mean population vector → list[float] to match PMT.vector contract
         
     def _score_pmt_at_induction(self, pmt: PMT) -> tuple[bool, float]:
+        """Stage every completed turn while preserving WMC's eviction score.
+
+        Importance thresholds are not calibrated, so completed turns are
+        saved rather than discarded.
         """
-        5+1-factor WMC→EMC encoding gate — stub pending anchor init.
-        Biological analogue: hippocampal tagging during experience, in parallel with PFC maintenance.
-    
-        Args:
-            pmt (PMT)                : PMT being scored at induction
-            prev_pmt (PMT | None)    : Previous PMT in slot — None if first turn
-    
-        Returns:
-            tuple[bool, float] : (should_encode, composite_score)
-        """
-        return True, 1.0                                                 # stub — replaced when anchor vectors are initialized
+        return True, pmt.retention_score
 
     def _build_static_anchors(self, days: int = 7) -> None:
         """

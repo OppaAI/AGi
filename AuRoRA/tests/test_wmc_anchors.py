@@ -195,7 +195,7 @@ def test_timeout_does_not_stage_late_episode(monkeypatch):
     node.emc.episodic_buffer = EpisodicBuffer()
     release = threading.Event()
     seen = []
-    def lookup(user, cue, stage):
+    def lookup(user, cue, stage, threshold):
         seen.append(stage)
         release.wait(2)
         return [SimpleNamespace(date='2026-01-02', trace='old reply', encoding=b'')]
@@ -350,3 +350,233 @@ def test_topic_boundary_keeps_both_completed_turns():
     assert wmc.recall_pmt_schema() == [first, second]
     assert wmc._cluster_registry[first.cluster_id] == [[1.0, 0.0]]
     assert wmc._cluster_registry[second.cluster_id] == [[0.0, 1.0]]
+
+
+def test_durable_staging_recovers_after_queue_fills(tmp_path, monkeypatch):
+    import threading
+    from unittest.mock import Mock
+    from scs.emc import EpisodicBuffer, EpisodicMemoryCortex, EncodingCycle, EMC, EMC_SCHEMA
+    from scs.msb import EngramComplex
+    monkeypatch.setattr(EMC, 'BINDING_STREAM_LIMIT', 2)
+    logger = Mock()
+    ecx = EngramComplex(logger, 'EMC', str(tmp_path / 'memory.db'), EMC_SCHEMA, 3)
+    emc = EpisodicMemoryCortex.__new__(EpisodicMemoryCortex)
+    emc.logger, emc._ecx = logger, ecx
+    emc._chunk_sampler = Mock()
+    emc._chunk_sampler.truncate.side_effect = lambda text, limit: text
+    emc._episodic_buffer_lock = threading.Lock()
+    emc.episodic_buffer = EpisodicBuffer()
+    cycle = EncodingCycle.__new__(EncodingCycle)
+    cycle._inscription_lock = threading.RLock()
+    cycle._episodic_buffer_lock = emc._episodic_buffer_lock
+    cycle._episodic_buffer = emc.episodic_buffer
+    cycle._recovered_staging_ids = set()
+    cycle._ecx = ecx
+    cycle.trigger_theta_rhythm = Mock()
+    emc._encoding_cycle = cycle
+    try:
+        for text in ('one', 'two', 'three'):
+            assert emc.bind_pmt('oppa', '2026-01-02T00:00:00Z', text)
+        assert [episode.trace for episode in emc.episodic_buffer._binding_stream] == ['one', 'two']
+        staged = ecx.retrieve_staged_batch(batch_size=10, offset=0)
+        assert [row['trace'] for row in staged] == ['one', 'two', 'three']
+        emc.episodic_buffer._binding_stream.popleft()
+        assert cycle._recover_staged_capacity() == 1
+        assert [episode.trace for episode in emc.episodic_buffer._binding_stream] == ['two', 'three']
+    finally:
+        ecx._ecx_conn.close()
+
+
+def test_requeue_full_preserves_queued_memory_and_marks_retryable(monkeypatch):
+    import threading
+    from scs.emc import EpisodicBuffer, EncodingCycle, Episode, EMC
+    monkeypatch.setattr(EMC, 'BINDING_STREAM_LIMIT', 1)
+    cycle = EncodingCycle.__new__(EncodingCycle)
+    cycle._episodic_buffer_lock = threading.Lock()
+    cycle._episodic_buffer = EpisodicBuffer()
+    queued = Episode(staging_id=1, trace='queued')
+    retry = Episode(staging_id=2, trace='retry')
+    cycle._episodic_buffer._binding_stream.append(queued)
+    cycle._recovered_staging_ids = {1, 2}
+    cycle._requeue_episode(retry)
+    assert list(cycle._episodic_buffer._binding_stream) == [queued]
+    assert cycle._recovered_staging_ids == {1}
+
+
+def test_drain_waits_for_staged_work_even_if_queue_is_empty(monkeypatch):
+    import threading
+    from unittest.mock import Mock
+    from scs.emc import EpisodicMemoryCortex
+    import scs.emc as emc_module
+    emc = EpisodicMemoryCortex.__new__(EpisodicMemoryCortex)
+    emc.logger = Mock()
+    emc._ecx = Mock()
+    emc._ecx.retrieve_staged_batch.side_effect = [[{'id': 1}], []]
+    emc._encoding_cycle = Mock()
+    emc._encoding_cycle._inscription_lock = threading.RLock()
+    monkeypatch.setattr(emc_module.time, 'sleep', lambda _: None)
+    emc.drain_encoding_cycle(timeout=1)
+    assert emc._ecx.retrieve_staged_batch.call_count == 2
+    emc._encoding_cycle.trigger_theta_rhythm.assert_called_once()
+
+
+def test_staging_commit_is_success_even_if_queue_or_wakeup_fails():
+    import threading
+    from unittest.mock import Mock
+    from scs.emc import EpisodicMemoryCortex
+    emc = EpisodicMemoryCortex.__new__(EpisodicMemoryCortex)
+    emc.logger, emc._ecx, emc._chunk_sampler = Mock(), Mock(), Mock()
+    emc._ecx.stage_engram.return_value = 7
+    emc._chunk_sampler.truncate.side_effect = lambda text, limit: text
+    emc._episodic_buffer_lock = threading.Lock()
+    class BrokenQueue:
+        def __len__(self): return 0
+        def append(self, episode): raise RuntimeError('queue failure')
+    emc.episodic_buffer = SimpleNamespace(_binding_stream=BrokenQueue())
+    emc._encoding_cycle = Mock()
+    emc._encoding_cycle._inscription_lock = threading.RLock()
+    emc._encoding_cycle._recovered_staging_ids = set()
+    emc._encoding_cycle.trigger_theta_rhythm.side_effect = RuntimeError('wakeup failure')
+    assert emc.bind_pmt('oppa', '2026-01-02T00:00:00Z', 'keep me')
+    emc._ecx.stage_engram.assert_called_once()
+    assert not emc._encoding_cycle._recovered_staging_ids
+
+
+def test_staging_failure_is_reported_before_queueing():
+    import threading
+    from unittest.mock import Mock
+    from scs.emc import EpisodicBuffer, EpisodicMemoryCortex
+    emc = EpisodicMemoryCortex.__new__(EpisodicMemoryCortex)
+    emc.logger, emc._ecx, emc._chunk_sampler = Mock(), Mock(), Mock()
+    emc._ecx.stage_engram.side_effect = OSError('disk unavailable')
+    emc._chunk_sampler.truncate.side_effect = lambda text, limit: text
+    emc._episodic_buffer_lock = threading.Lock()
+    emc.episodic_buffer = EpisodicBuffer()
+    emc._encoding_cycle = Mock()
+    emc._encoding_cycle._inscription_lock = threading.RLock()
+    emc._encoding_cycle._recovered_staging_ids = set()
+    assert not emc.bind_pmt('oppa', '2026-01-02T00:00:00Z', 'keep me')
+    assert not emc.episodic_buffer._binding_stream
+
+
+def test_episodic_recall_uses_numeric_depth_and_finds_sqlite_memory(tmp_path):
+    from unittest.mock import Mock
+    from scs.emc import Episode, EpisodicMemoryCortex, EMC_SCHEMA, _translate_engram
+    from scs.msb import EngramComplex
+    from scs.stc import RecallCue, pack_vector
+    logger = Mock()
+    ecx = EngramComplex(logger, 'EMC', str(tmp_path / 'recall.db'), EMC_SCHEMA, 3)
+    try:
+        episode = Episode(user_id='oppa', timestamp='2026-01-02T00:00:00Z',
+                          date='2026-01-02', trace='We discussed a blue mug')
+        identifier = ecx.inscribe_engram(_translate_engram(episode, encoding=pack_vector([1.0, 0.0, 0.0])))
+        ecx.inscribe_lexical_index(identifier, episode.trace)
+        emc = EpisodicMemoryCortex.__new__(EpisodicMemoryCortex)
+        emc._ecx = ecx
+        emc._encoding_engine = Mock()
+        emc._encoding_engine.encode_cue.return_value = RecallCue(vector=[], text='mug')
+        result = emc.recall_episodes('oppa', 'mug')
+        assert len(result) == 1
+        assert result[0].trace == episode.trace
+        assert emc.recall_episodes('', 'mug') == []
+        assert len(emc.recall_episodes(None, 'mug')) == 1
+    finally:
+        ecx._ecx_conn.close()
+
+
+def test_lexical_date_range_includes_entire_end_date(tmp_path):
+    from unittest.mock import Mock
+    from scs.emc import Episode, EMC_SCHEMA, _translate_engram
+    from scs.msb import EngramComplex
+    from scs.stc import pack_vector
+    ecx = EngramComplex(Mock(), 'EMC', str(tmp_path / 'dates.db'), EMC_SCHEMA, 3)
+    try:
+        for date, timestamp in [('2026-01-02', '2026-01-02T23:30:00+00:00'),
+                                ('2026-01-03', '2026-01-03T00:00:00+00:00')]:
+            episode = Episode(user_id='oppa', timestamp=timestamp, date=date, trace='blue mug')
+            identifier = ecx.inscribe_engram(_translate_engram(episode, encoding=pack_vector([1.0, 0.0, 0.0])))
+            ecx.inscribe_lexical_index(identifier, episode.trace)
+        matches = ecx._lexical_recall('oppa', 'mug', 10, ('2026-01-02', '2026-01-02'))
+        assert [match['timestamp'] for match in matches] == ['2026-01-02T23:30:00+00:00']
+    finally:
+        ecx._ecx_conn.close()
+
+
+def test_reinstated_turns_preserve_user_words_without_narration():
+    from unittest.mock import Mock
+    from gms.csb import SSS
+    wmc = WorkingMemoryCortex(logger=Mock(), chunk_sampler=Mock())
+    wmc.chunk_sampler.probe.return_value = 4
+    wmc.induce(SSS(role='user', content='First question', user_id='oppa'), None)
+    wmc.induce(SSS(role='user', content='Second thought', user_id='oppa'), None)
+    pmt = wmc.induce(SSS(role='assistant', content='My answer', user_id='oppa'), None)
+    wmc.fill_pmt(pmt)
+    assert pmt.user_prompt == 'First question\nSecond thought'
+    assert pmt.ai_response == 'My answer'
+    assert wmc.reinstate_pmt_schema() == [
+        {'role': 'user', 'content': 'First question\nSecond thought'},
+        {'role': 'assistant', 'content': 'My answer'},
+    ]
+
+
+def test_induction_stages_every_turn_without_overwriting_wmc_score():
+    from scs.mcc import MemoryCoordinationCore
+    node = MemoryCoordinationCore.__new__(MemoryCoordinationCore)
+    assert node._score_pmt_at_induction(SimpleNamespace(retention_score=0.37)) == (True, 0.37)
+
+
+def test_profile_bias_is_session_data_and_invalid_profile_falls_back(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from scs import iru
+    from hrs.hrm import AGi
+    from hrs.hru import UserAccessLevel
+    profile = tmp_path / 'users.yaml'
+    profile.write_text('''users:
+  oppa:
+    name: Oppa
+    known_as: Oppa
+    location: Home
+    access_level: admin
+    memory_salience_bias: 0.15
+  invalid:
+    name: Bad
+    known_as: Bad
+    location: Home
+    access_level: unknown
+''')
+    monkeypatch.setattr(iru, 'GatewayMap', lambda: SimpleNamespace(user_profiles=profile))
+    original_threshold = AGi.SCS.EMC.RELEVANCE_THRESHOLD
+    unit = iru.IdentityRecognitionUnit(Mock())
+    unit.recognize_user('oppa')
+    unit.recognize_user('oppa')
+    assert unit.user_profile.memory_salience_bias == 0.15
+    assert AGi.SCS.EMC.RELEVANCE_THRESHOLD == original_threshold
+    unit.recognize_user('invalid')
+    assert unit.user_profile.access_level == UserAccessLevel.GUEST
+    assert unit.user_profile.user_id == 'demo'
+
+
+def test_recall_threshold_is_selected_per_request():
+    from unittest.mock import Mock
+    from scs.emc import EpisodicBuffer, EpisodicMemoryCortex
+    emc = EpisodicMemoryCortex.__new__(EpisodicMemoryCortex)
+    episode = SimpleNamespace(relevancy=0.6, date='2026-01-02', trace='a memory')
+    emc.recall_episodes = Mock(return_value=[episode])
+    emc._episodic_scaffold = Mock()
+    emc._episodic_scaffold.fragment.side_effect = lambda value: value
+    emc._episodic_scaffold.sequence.side_effect = lambda value: value
+    emc.episodic_buffer = EpisodicBuffer()
+    assert emc.reinstate_episodes('a', 'cue', False, 0.7) == []
+    assert emc.reinstate_episodes('b', 'cue', False, 0.5) == [episode]
+
+
+def test_recall_ranking_keeps_match_strength_for_relevance_gate():
+    from scs.msb import EngramComplex
+    weak = {'id': 1, 'trace': 'unrelated', 'relevancy': 0.1}
+    result = EngramComplex._converge_memories([weak], [], 3)
+    assert result[0]['relevancy'] == 0.1
+    assert weak == {'id': 1, 'trace': 'unrelated', 'relevancy': 0.1}
+    semantic = {'id': 2, 'trace': 'relevant', 'relevancy': 0.3}
+    lexical = {'id': 2, 'trace': 'relevant', 'relevancy': 0.8}
+    result = EngramComplex._converge_memories([semantic], [lexical], 3)
+    assert result[0]['relevancy'] == 0.8

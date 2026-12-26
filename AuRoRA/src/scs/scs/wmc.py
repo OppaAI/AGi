@@ -208,6 +208,7 @@ class WorkingMemoryCortex:
                 #lifetime        = sss.interval,                                   # interval of the PMT construction to 
             
                 # Memory content
+                user_prompt     = sss.text if sss.role == "user" else "[context missing]",
                 content         = content,                                         # empty on user turn — derived on pairing
                 trace           = trace,                                           # partial on user turn — completed on pairing
                 #chunk_count     = 0,                                               # filled on pairing — full pair needed
@@ -263,6 +264,7 @@ class WorkingMemoryCortex:
         if sss.role == "user":
             if self._active_pmt is not None:                                       # double user — append to staged PMT
                 self._active_pmt.trace        += f'\n{sss.user_id} said: "{sss.text}"'  # consistent format — mirror initial trace
+                self._active_pmt.user_prompt += f'\n{sss.text}'
                 self._active_pmt.salience_score = max(                             # keep highest urgency across appended turns
                     self._active_pmt.salience_score, sss.salience
                 )
@@ -287,7 +289,7 @@ class WorkingMemoryCortex:
             # derive content and trace — same path for normal and orphan
             staged_trace = self._active_pmt.trace                                  # partial trace from user turn or placeholder
             content      = json.dumps({                                             # derive JSON pair — pairing complete
-                "user"      : staged_trace,                                         # user turn trace as source of truth
+                "user"      : self._active_pmt.user_prompt,
                 "assistant" : sss.text,
             })
             trace        = f'{staged_trace}\nYou replied: "{sss.text}"'             # complete trace — append assistant turn
@@ -296,6 +298,7 @@ class WorkingMemoryCortex:
                 content = content,
                 trace   = trace,
             )
+            completed.ai_response = sss.text
             self._active_pmt = None                                                # clear staging slot — ready for next exchange
             self.logger.debug("WMC: assistant SSS paired — PMT promoted")
             return completed                                                        # fully formed PMT — ready for gating pipeline

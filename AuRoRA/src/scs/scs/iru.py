@@ -8,17 +8,17 @@ Called once by CNC during ignition — before the cognitive cycle begins.
 
 Responsibilities:
     - Retrieve active user profile from users.yaml
-    - Apply extrinsic user preferences to HRS manifest
+    - Expose extrinsic user preferences to the active session
     - Expose user identity and relational context to CNC and PPU
 
 Architecture:
-    Stateless loader — reads YAML, mutates HRS manifest constants, returns user context.
+    Profile loader — reads YAML and returns user context.
     No ROS2 node — plain Python class, instantiated by CNC at init.
     All paths resolved from HRS manifest constants — no magic strings.
 
 Lifecycle:
     CNC.__init__() → IRU(logger) → iru.recognize_user(user_id)
-                   → AGi.SCS.EMC.RELEVANCE_THRESHOLD adjusted
+                   → recall preference available to the active session
                    → iru.user_profile available to CNC and PPU
                    → iru.user_profile.access_level (UserAccessLevel) governs memory scope and permissions
                    
@@ -34,9 +34,9 @@ Public interface:
 
 # System components
 import yaml                                                     # YAML parsing — loads user profiles from users.yaml
+import math
 
 # AGi components
-from hrs.hrm import AGi                                         # manifest constants — RELEVANCE_THRESHOLD mutated on salience bias
 from hrs.hru import GatewayMap                                  # gateway paths — resolves users.yaml location
 from hrs.hru import UserProfile, DEMO_USER                      # user identity types — shared across whole system
 
@@ -77,8 +77,7 @@ class IdentityRecognitionUnit:
 
     def _retrieve_user_profile(self, user_id: str) -> None:
         """
-        Retrieves the profile of active user and applies extrinsic preferences to the HRS manifest.
-        Mutates AGi.SCS.EMC.RELEVANCE_THRESHOLD if salience bias is set.
+        Retrieve the active user's profile and validate their recall preference.
     
         Args:
             user_id (str): User identifier matching a key in users.yaml
@@ -102,12 +101,14 @@ class IdentityRecognitionUnit:
                 )
                 self._logger.info(f"✅ User recognized — {user_id} ({self._user_profile.access_level.value})")    # log the successful retrieval of the active user profile
     
-                if self._user_profile.memory_salience_bias:                                      # salience bias present — adjust recall threshold
-                    AGi.SCS.EMC.RELEVANCE_THRESHOLD -= self._user_profile.memory_salience_bias   # lower threshold — surfaces more memories for this user
-                    self._logger.info(f"✅ Memory salience bias applied — {user_id}")            # log the succesful adjustment of memory salience for this user
+                bias = float(self._user_profile.memory_salience_bias)
+                if not math.isfinite(bias):
+                    raise ValueError("memory_salience_bias must be finite")
+                self._user_profile.memory_salience_bias = bias
             else:                                                                                # if active user not found,
                 self._logger.warning(f"⚠️  User '{user_id}' not found in users.yaml — using HRS defaults")  # log the warning that active user not found in users.yaml
                 self._user_profile = DEMO_USER                                                   # user not in yaml — load hardcoded demo directly
                 
         except Exception as e:                                                                   # if error occurs during loading of users.yaml
-            self._logger.error(f"❌ Failed to recognize user: {e}")                              # log the error that user not recognized
+            self._logger.error(f"❌ Failed to recognize user: {e}")
+            self._user_profile = DEMO_USER                              # log the error that user not recognized

@@ -27,7 +27,7 @@ Terminology:
     packing         — serialization of a float vector into fp32 binary blob
                       for engram storage
     prime           — LRU encoding cache mapping prime keys to encoding vectors
-    prime key       — MD5 hash of a truncated trace used for prime lookup
+    prime key       — exact encoder prefix and full trace used for prime lookup
 
 Public interface:
     RecallCue -> dataclass
@@ -39,7 +39,6 @@ Public interface:
 """
 # System libraries
 from dataclasses import dataclass                       # for defining data structures
-import hashlib                                          # for prime key generation
 import numpy as np                                      # for vector normalization — normalize_vector
 import struct                                           # for vector packing — pack_vector
 import threading                                        # for background thread hosting the encoding engine
@@ -102,16 +101,16 @@ class EncodingEngine:
             cue_prefix (str)        : Prompt prefix for encoding cues
             engram_prefix (str)     : Prompt prefix for engrams
             prime_capacity (int)    : Maximum number of entries in the encoding prime
-            prime_key_len (int)     : Maximum characters hashed for the prime key
+            prime_key_len (int)     : Legacy setting retained for caller compatibility
         """
         self.logger                         = logger                # logger from cortex — used throughout this class
         self.encoding_engine: str           = encoding_engine       # model name string — passed to SentenceTransformer()
         self._cue_prefix: str               = cue_prefix            # prompt prefix for encoding cues
         self._engram_prefix: str            = engram_prefix         # prompt prefix for engrams
         self._prime_capacity: int           = prime_capacity        # max prime entries before LRU eviction
-        self._prime_key_len: int            = prime_key_len         # max chars hashed for prime key
         self._core                          = None                  # live SentenceTransformer model — None until background load succeeds
-        self._prime: dict[str, list[float]] = {}                    # encoding prime — maps prime key → float vector
+        self._prime: dict[tuple[str, str], list[float]] = {}
+        self._prime_lock = threading.Lock()
         
         # Load encoding engine on separate neural thread, not to block main thread
         threading.Thread(                                           # load model on background thread — init returns immediately
@@ -175,23 +174,25 @@ class EncodingEngine:
             )
             return []                                                                       # empty list signals fallback to lexical recall
 
-        prime_key: str = f"engram:{hashlib.md5((prefix + trace)[:self._prime_key_len].encode()).hexdigest()}"  # prefix included — cue and engram encode separately
-        if prime_key in self._prime:                                                        # O(1) dict lookup
-            return self._prime[prime_key]                                                   # prime hit — skips model inference
+        # Full text is required: matching only the first characters aliases
+        # distinct turns that share a long conversation prefix.
+        prime_key = (prefix, trace)
+        with self._prime_lock:
+            cached = self._prime.get(prime_key)
+            if cached is not None:
+                return cached
 
-        try:                                                                                # attempt to embed the query or engram vector
-            encoded_trace: list[float] = self._core.encode(prefix + trace).tolist()         # model inference — prefix prepended; .tolist() converts ndarray → float list
-            encoded_trace = normalize_vector(encoded_trace)                                 # normalize to unit length — required so L2 == cosine sim in sqlite-vec
-            
-            # Keep prime small — evict oldest if over the encoding prime limit
-            if len(self._prime) >= self._prime_capacity:                                    # prime full — must evict before inserting
-                decayed_prime_key: str = next(iter(self._prime))                            # first key = oldest — dicts preserve insertion order
-                del self._prime[decayed_prime_key]                                          # evict oldest entry
-            self._prime[prime_key] = encoded_trace                                          # store new vector under prime key
-            return encoded_trace                                                            # return encoded and normalized vector
-        except Exception as e:                                                              # if embedding fails,
-            self.logger.debug(f"Encoding error: {e}")                                       # log encoding errors with reason
-            return []                                                                       # same empty list fallback as unavailable guard
+        try:
+            encoded_trace = normalize_vector(self._core.encode(prefix + trace).tolist())
+            if self._prime_capacity > 0:
+                with self._prime_lock:
+                    if prime_key not in self._prime and len(self._prime) >= self._prime_capacity:
+                        del self._prime[next(iter(self._prime))]
+                    self._prime[prime_key] = encoded_trace
+            return encoded_trace
+        except Exception as e:
+            self.logger.debug(f"Encoding error: {e}")
+            return []
 
     def _load_engine(self) -> None:
         """

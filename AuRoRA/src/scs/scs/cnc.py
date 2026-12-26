@@ -145,6 +145,7 @@ class CNC(Node):
         self.mcc: MemoryCoordinationCore = MemoryCoordinationCore(          # boot memory coordination — WMC + EMC, embedding model loads here
             logger=self.get_logger(),
             executor=self._cognitive_executor,
+            recall_salience_bias=self._iru.user_profile.memory_salience_bias,
         )
 
         # Initialize neural thread for parallel operations

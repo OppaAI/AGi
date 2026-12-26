@@ -465,14 +465,17 @@ class EngramComplex:
         """
         try:                                                                    # attempt semantic recall with given cue
             # Filter by user ID
-            user_filter: str = "AND store.user_id = ?" if user_id else ""      # guest: filter by user_id — admin: no filter, accesses all engrams
-            user_params: list = [user_id] if user_id else []                    # guest: bind user_id to placeholder — admin: empty, no binding needed
+            user_filter: str = "AND store.user_id = ?" if user_id is not None else ""      # guest: filter by user_id — admin: no filter, accesses all engrams
+            user_params: list = [user_id] if user_id is not None else []                    # guest: bind user_id to placeholder — admin: empty, no binding needed
 
             date_from, date_to = date_range if(date_range and self._is_temporal) else (None, None) # unpack date range — None if no filter; skip temporal filter if schema has no temporal trace column
             temporal_filter: str = f"""
                 AND (store.{self._blueprint.temporal_trace} >= ? OR ? IS NULL)
                 AND (store.{self._blueprint.temporal_trace} <= ? OR ? IS NULL)
             """ if self._is_temporal else ""                                    # only filter by temporal trace if schema has a temporal trace column
+            # A date-only upper bound includes every timestamp on that day.
+            if isinstance(date_to, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_to):
+                date_to += "\uffff"
             temporal_params: list = [date_from, date_from, date_to, date_to] if self._is_temporal else [] # only pass temporal params if schema has a temporal trace column
 
             matches: list[sqlite3.Row] = self._ecx_conn.execute(                # semantic recall for nearest engrams by L2 distance
@@ -519,8 +522,8 @@ class EngramComplex:
         Returns:
             list[dict]: Engram traces with relevancy and _rank fields appended.
         """
-        user_filter: str = "AND store.user_id = ?" if user_id else ""      # guest: filter by user_id — admin: no filter, accesses all engrams
-        user_params: list = [user_id] if user_id else []                    # guest: bind user_id to placeholder — admin: empty, no binding needed
+        user_filter: str = "AND store.user_id = ?" if user_id is not None else ""      # guest: filter by user_id — admin: no filter, accesses all engrams
+        user_params: list = [user_id] if user_id is not None else []                    # guest: bind user_id to placeholder — admin: empty, no binding needed
 
         clean_cue: str = self._clean_cue(cue)                               # strip punctuation, filter stop words, join with OR
         if not clean_cue:                                                   # if clean_cue is empty or pure whitespace — nothing to recall
@@ -532,6 +535,9 @@ class EngramComplex:
                 AND (store.{self._blueprint.temporal_trace} >= ? OR ? IS NULL)
                 AND (store.{self._blueprint.temporal_trace} <= ? OR ? IS NULL)
             """ if self._is_temporal else ""                                # only filter by temporal trace if schema has a temporal trace column
+            # A date-only upper bound includes every timestamp on that day.
+            if isinstance(date_to, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_to):
+                date_to += "\uffff"
             temporal_params: list = [date_from, date_from, date_to, date_to] if self._is_temporal else [] # only pass temporal params if schema has a temporal trace column
 
             matches: list[sqlite3.Row] = self._ecx_conn.execute(            # FTS5 lexical recall for matching engrams
@@ -630,20 +636,25 @@ class EngramComplex:
 
         Returns:
             list[dict]: list of engrams up to recall depth sorted by descending RRF score,
-                        with 'relevancy' set to normalised RRF score (0.0–1.0)
+                        with 'relevancy' set to the strongest retrieval match score (0.0–1.0).
+        RRF determines ordering; relative rank is not an absolute match score.
         """
         # Build rank lookup schemas and engram pool — 0-based, best = 0
         engram_pool: dict[int, dict] = {}                                       # union of all candidates from both paths — keyed by engram_id
         semantic_rank: dict[int, int] = {}                                      # engram_id → 0-based rank in semantic results
         lexical_rank: dict[int, int] = {}                                       # engram_id → 0-based rank in lexical results
 
+        match_scores: dict[int, float] = {}
+
         for rank, engram in enumerate(semantic_matches):                        # enumerate gives 0-based rank alongside each engram
             semantic_rank[engram["id"]] = rank                                  # stores rank by id — look up during RRF scoring
-            engram_pool[engram["id"]] = engram                                  # add engram to union pool
+            engram_pool[engram["id"]] = dict(engram)
+            match_scores[engram["id"]] = engram.get("relevancy", 0.0)                                  # add engram to union pool
 
         for rank, engram in enumerate(lexical_matches):                         # iterate through each lexical match results
             lexical_rank[engram["id"]] = rank                                   # stores rank by id — looked up during RRF scoring
-            engram_pool.setdefault(engram["id"], engram)                        # setdefault — only add engram if id not already, semantic path takes precedence
+            engram_pool.setdefault(engram["id"], dict(engram))
+            match_scores[engram["id"]] = max(match_scores.get(engram["id"], 0.0), engram.get("relevancy", 0.0))
 
         semantic_miss: int = len(semantic_matches)                              # one beyond last semantic rank — softer penalty than full exclusion for engrams absent from semantic path
         lexical_miss:  int = len(lexical_matches)                               # one beyond last lexical rank — softer penalty than full exclusion for engrams absent from lexical path
@@ -660,14 +671,13 @@ class EngramComplex:
                                             key=lambda engram: engram["rrf_score"], # uses rrf_score as the sorting key
                                             reverse=True)                           # sorts in descending order
 
-        # Normalise RRF scores to 0.0–1.0 for the 'relevancy' field
-        max_rrf: float = sorted_engrams[0]["rrf_score"] if sorted_engrams else 1.0  # best score for normalization — guard against empty list
-    
-        for engram in sorted_engrams[:depth]:                                   # only processes top engrams up to depth
-            engram["relevancy"] = engram["rrf_score"] / max_rrf                 # normalize RRF score to 0.0–1.0
-            engram.pop("_rank", None)                                           # strip internal rank field before surfacing to caller
-            engram.pop("rrf_score", None)                                       # strip internal RRF score before surfacing to caller
-        
+        # First place may still be a weak match. Keep the retrieval signal
+        # for the relevance gate instead of always promoting rank one to 1.0.
+        for engram in sorted_engrams[:depth]:
+            engram["relevancy"] = max(0.0, min(1.0, match_scores.get(engram["id"], 0.0)))
+            engram.pop("_rank", None)
+            engram.pop("rrf_score", None)
+
         return sorted_engrams[:depth]                                           # return top engrams normalized and cleaned
 
     def assess_engram_complex(self) -> dict:
