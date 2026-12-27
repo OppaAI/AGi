@@ -53,24 +53,19 @@ qtcreator-*
 # Catkin custom files
 CATKIN_IGNORE
 
-# Model weights (large binaries)
+# Model weights and machine-specific symlinks (large binaries)
 models/**/*.gguf
-
-# Model directories and machine-specific symlinks
 models/inkling-2-mini
 models/ministral3-8b
 models/mossimage
-models/qwen4-35b-a3b-uncensored
 models/smollm2-135m
 models/voyage-4-nano
 models/qwen4-35b-gsq-iq3xxs-sc117
 models/nanbeige4.3-3b
-models/minicpm5-15b-a2.5b
 models/twil-8b
-models/zaya1.5-8b-diffusion
-models/sensenova-loop-9b
-models/spark-x2.6-4b
-models/lfm3-1.7b
+models/agents-a1-4b
+models/minicpm5-2b
+models/neohorse-1-4b
 
 
 
@@ -96,8 +91,3 @@ AIVA/needle3.cact
 
 # local git bundles / cold backups (never commit)
 backups/
-models/agents-a1-4b
-models/minicpm5-2b
-models/neohorse-1-4b
-models/dory2.0-4b
-models/villanova2-15b-a3b-vl
